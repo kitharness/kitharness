@@ -1,0 +1,741 @@
+{
+	"id": "slide",
+	"kind": "recording",
+	"recorded": "2026-11-18",
+	"driver": "scripted",
+	"driverNote": {
+		"en": "Every call was made by a fixed script (scripts/record-kits.py), not chosen by a model. Kit Slide 0.1.0, served over MCP by kition 0.3.0 (the Kition SDK’s command line).",
+		"zh-cn": "每次调用都由固定脚本（scripts/record-kits.py）发出，不是模型选的。kit：Slide 0.1.0，由 kition 0.3.0（Kition SDK 的命令行）通过 MCP 提供。"
+	},
+	"kit": {
+		"id": "kit.slide",
+		"name": "Slide",
+		"version": "0.1.0",
+		"level": "basic",
+		"interface": "khp/2 kit.slide@0.1.0",
+		"repo": "KitionAI/kition-slide",
+		"build": "source",
+		"commit": "07254159e12bcc4f52ba4f90b540638c57747fa7",
+		"source": "https://github.com/KitionAI/kition-slide/tree/07254159e12bcc4f52ba4f90b540638c57747fa7",
+		"server": "kition-kits 0.1.0",
+		"sdk": "kition 0.3.0 (kit protocol kition-kit/2, index format 1)",
+		"tools": [
+			"slide_inspect",
+			"slide_commands",
+			"slide_run",
+			"slide_draft_ready",
+			"slide_draft_reopen",
+			"slide_query",
+			"slide_batch",
+			"slide_check",
+			"slide_export",
+			"slide_create"
+		]
+	},
+	"file": "Project update.pptx",
+	"fixture": {
+		"en": "A four-slide project update (title, status, a chart, next steps) that this script builds with the kit’s own commands and saves as .pptx before the session starts.",
+		"zh-cn": "一份四页的项目进展（封面、状态、图表、下一步），由本脚本在会话开始前用 kit 自己的命令做好，存成 .pptx。"
+	},
+	"steps": [
+		{
+			"tool": "slide_inspect",
+			"args": {
+				"path": "Project update.pptx",
+				"target": {
+					"slide": 3
+				},
+				"preview": true
+			},
+			"status": "ok",
+			"summary": "Opened `Project update.pptx`: 4 slides, 960 × 540 pt",
+			"note": {
+				"en": "Open the deck on slide 3 and look at it: the shapes as JSON, each with a stable id, and the slide as the kit renders it.",
+				"zh-cn": "打开这份幻灯片，看第 3 页：形状以 JSON 列出，每个都有稳定的 id，再加上 kit 渲染出来的这一页。"
+			},
+			"preview": {
+				"image": "/sessions/slide/0.webp",
+				"width": 960,
+				"height": 540,
+				"alt": {
+					"en": "Slide 3, “Testers per week”: a grey column chart for weeks 42 to 45, as the kit rendered it.",
+					"zh-cn": "kit 渲染的第 3 页“Testers per week”：第 42 到 45 周的灰色柱状图。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"dirty": false,
+				"edit": "…",
+				"interface": "khp/2 kit.slide@0.1.0",
+				"part": {
+					"animations": [],
+					"background": "#FFFFFF",
+					"comments": 0,
+					"design": [],
+					"hidden": false,
+					"id": 263,
+					"index": 2,
+					"layout": "Title Only",
+					"notes": "",
+					"shapes": [
+						{
+							"box": [
+								60.0,
+								29.0,
+								840.0,
+								104.0
+							],
+							"fill": "none",
+							"id": 264,
+							"kind": "placeholder",
+							"name": "Title 1",
+							"placeholder": "title",
+							"preset": "rect",
+							"text": "Testers per week",
+							"toolId": "shape:01a1eed1efd072fba1674f98035015b1"
+						},
+						{
+							"box": [
+								60.0,
+								130.0,
+								840.0,
+								370.0
+							],
+							"chart": {
+								"categories": "[…]",
+								"series": "[…]",
+								"title": "Active testers",
+								"type": "Clustered Column"
+							},
+							"fill": "none",
+							"id": 265,
+							"kind": "chart",
+							"name": "Chart 2",
+							"toolId": "shape:01a1eed1efd874c5a2d963af4bdf821d"
+						}
+					],
+					"title": "Testers per week",
+					"toolId": "slide:263",
+					"transition": null
+				},
+				"path": "Project update.pptx",
+				"preview": {
+					"height": 540,
+					"scale": 1.0,
+					"slide": 3,
+					"slideId": 263,
+					"width": 960
+				},
+				"revision": "sxv0",
+				"summary": "4 slides, 960 × 540 pt"
+			}
+		},
+		{
+			"tool": "slide_commands",
+			"args": {
+				"path": "Project update.pptx",
+				"query": "chart data theme"
+			},
+			"status": "ok",
+			"summary": "No command has every word of `chart data theme`; 23 have some of them; showing the best 12.",
+			"note": {
+				"en": "Search the kit’s command catalogue for the chart’s data and the theme, instead of loading one tool per command.",
+				"zh-cn": "在 kit 的命令目录里搜索图表数据和主题的命令，而不是为每个命令加载一个工具。"
+			},
+			"result": {
+				"allWords": 0,
+				"commands": [
+					{
+						"id": "chart.data",
+						"title": "Edit Data",
+						"description": "Replaces the categories and series values (and any series color, type or waterfall totals given) of chart `id` (else the selected chart)."
+					},
+					{
+						"id": "chart.type",
+						"title": "Change Chart Type",
+						"description": "Changes the chart `id` (else the selected chart) to another chart type, keeping its data; an unknown type is refused."
+					},
+					{
+						"id": "chart.options",
+						"title": "Chart Elements",
+						"description": "Sets which chart elements show (title, legend position, data labels, gridlines), the colour palette (colorful1–4, monochrome1–13; others…"
+					},
+					{
+						"id": "drawing.chart",
+						"title": "Change Chart",
+						"description": "Changes a chart drawing object's kind, title, legend, data labels or data."
+					},
+					{
+						"id": "theme.set",
+						"title": "Themes",
+						"description": "Applies a theme by name (see `theme.list`) to the whole presentation."
+					}
+				],
+				"total": 23
+			}
+		},
+		{
+			"tool": "slide_run",
+			"args": {
+				"path": "Project update.pptx",
+				"draft": true,
+				"steps": [
+					{
+						"command": "chart.data",
+						"params": {
+							"id": "shape:01a1eed1efd874c5a2d963af4bdf821d",
+							"categories": [
+								"Wk 42",
+								"Wk 43",
+								"Wk 44",
+								"Wk 45",
+								"Wk 46"
+							],
+							"series": [
+								{
+									"name": "Active testers",
+									"values": [
+										12,
+										18,
+										26,
+										33,
+										40
+									]
+								}
+							]
+						}
+					},
+					{
+						"command": "theme.set",
+						"params": {
+							"name": "Harbor"
+						}
+					}
+				]
+			},
+			"status": "diagnostics",
+			"summary": "Ran 2 commands on your draft of `Project update.pptx`; the file is unchanged until the person merges the draft.",
+			"note": {
+				"en": "Add this week to the chart and apply the Harbor theme, in a draft: the file stays as it was until a person merges. The answer already reports new diagnostics.",
+				"zh-cn": "给图表加上本周的数据，换成 Harbor 主题，都写进草稿：在有人合并之前文件不变。返回结果里已经报告了新的诊断。"
+			},
+			"result": {
+				"changes": {
+					"changed": [
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"colorMap",
+								"props.name",
+								"theme"
+							],
+							"id": "01a1eed1-f2f7-75c9-bc88-816ba43d7879",
+							"type": "Master"
+						},
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"props.body.autofitInput"
+							],
+							"id": "01a1eed1-f2f7-75c9-bc88-817ba38cabab",
+							"type": "TextBody"
+						},
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"props.body.autofitInput"
+							],
+							"id": "01a1eed1-f2f7-75c9-bc88-817d6ed998bf",
+							"type": "TextBody"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"shapes.0.body.props.body.autofitInput",
+								"shapes.1.body.props.body.autofitInput",
+								"shapes.2.body.props.body.autofitInput"
+							],
+							"id": "layout:00c05c33072b5d0aa42dde7fc90151a2",
+							"type": "Layout"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"shapes.0.body.props.body.autofitInput",
+								"shapes.1.body.props.body.autofitInput",
+								"shapes.2.body.props.body.autofitInput"
+							],
+							"id": "layout:289ae839bf1655dbb6a7273fcc40a634",
+							"type": "Layout"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"shapes.0.body.props.body.autofitInput",
+								"shapes.1.body.props.body.autofitInput",
+								"shapes.2.body.props.body.autofitInput"
+							],
+							"id": "layout:7bb2f00617d15d91ae80bedebb2b77cd",
+							"type": "Layout"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"shapes.0.body.props.body.autofitInput",
+								"shapes.1.body.props.body.autofitInput"
+							],
+							"id": "layout:8dbc7f273ca4564bb69ddeb46a4e9963",
+							"type": "Layout"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"shapes.0.body.props.body.autofitInput",
+								"shapes.1.body.props.body.autofitInput"
+							],
+							"id": "layout:ac459d959b275b71bde884668b095cad",
+							"type": "Layout"
+						},
+						"… 13 more"
+					],
+					"created": [],
+					"deleted": [],
+					"moved": []
+				},
+				"completed": [
+					{
+						"command": "chart.data",
+						"result": 1
+					},
+					{
+						"command": "theme.set",
+						"result": {
+							"theme": "Harbor"
+						}
+					}
+				],
+				"diagnostics": {
+					"new": [
+						{
+							"code": "slide.font-substituted",
+							"message": "The font \"Merriweather\" is not available here; its text is drawn with \"Inter\", so its lines may wrap differently, and apps without it substitute their own font; use an installed family for the same look everywhere.",
+							"severity": "warning",
+							"target": {}
+						},
+						{
+							"code": "slide.font-substituted",
+							"message": "The font \"Open Sans\" is not available here; its text is drawn with \"Inter\", so its lines may wrap differently, and apps without it substitute their own font; use an installed family for the same look everywhere.",
+							"severity": "warning",
+							"target": {}
+						}
+					],
+					"resolved": []
+				},
+				"document": {
+					"canRedo": false,
+					"canUndo": true,
+					"details": {
+						"masters": [
+							{
+								"index": 0,
+								"layouts": "[…]",
+								"name": "Harbor"
+							}
+						],
+						"slideSize": {
+							"height": 540.0,
+							"width": 960.0
+						},
+						"slides": [
+							{
+								"area": "{…}",
+								"index": 0
+							},
+							{
+								"area": "{…}",
+								"index": 1
+							},
+							{
+								"area": "{…}",
+								"index": 2
+							},
+							{
+								"area": "{…}",
+								"index": 3
+							}
+						]
+					},
+					"dirty": true,
+					"draft": true,
+					"path": "Project update.pptx",
+					"summary": "4 slides, 960 × 540 pt"
+				},
+				"draft": true,
+				"revision": "hov1",
+				"saved": false
+			}
+		},
+		{
+			"tool": "slide_check",
+			"args": {
+				"path": "Project update.pptx",
+				"draft": true
+			},
+			"status": "diagnostics",
+			"summary": "Checked your draft of `Project update.pptx`: no errors, 2 warnings, no notes.",
+			"note": {
+				"en": "Check the draft. Harbor’s fonts are not available to the kit, so the slides would be drawn with a stand-in. Each finding has a stable code.",
+				"zh-cn": "检查草稿。kit 没有 Harbor 主题用的字体，幻灯片会用替代字体绘制。每条发现都有稳定的编码。"
+			},
+			"result": {
+				"diagnostics": [
+					{
+						"code": "slide.font-substituted",
+						"message": "The font \"Merriweather\" is not available here; its text is drawn with \"Inter\", so its lines may wrap differently, and apps without it substitute their own font; use an installed family for the same look everywhere.",
+						"severity": "warning",
+						"target": {}
+					},
+					{
+						"code": "slide.font-substituted",
+						"message": "The font \"Open Sans\" is not available here; its text is drawn with \"Inter\", so its lines may wrap differently, and apps without it substitute their own font; use an installed family for the same look everywhere.",
+						"severity": "warning",
+						"target": {}
+					}
+				]
+			}
+		},
+		{
+			"tool": "slide_run",
+			"args": {
+				"path": "Project update.pptx",
+				"draft": true,
+				"steps": [
+					{
+						"command": "theme.fonts",
+						"params": {
+							"name": "Inter"
+						}
+					}
+				]
+			},
+			"status": "ok",
+			"summary": "Ran 1 commands on your draft of `Project update.pptx`; the file is unchanged until the person merges the draft.",
+			"note": {
+				"en": "Keep Harbor’s colours but use a font the kit has. The answer says both warnings are resolved.",
+				"zh-cn": "保留 Harbor 的配色，换成 kit 有的字体。返回结果说两条警告都已解决。"
+			},
+			"result": {
+				"changes": {
+					"changed": [
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"theme.fonts.major.latin",
+								"theme.fonts.minor.latin",
+								"theme.fonts.name"
+							],
+							"id": "01a1eed1-f2f7-75c9-bc88-816ba43d7879",
+							"type": "Master"
+						},
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"props.body.autofitInput"
+							],
+							"id": "01a1eed1-f2f7-75c9-bc88-817ba38cabab",
+							"type": "TextBody"
+						},
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"props.body.autofitInput"
+							],
+							"id": "01a1eed1-f2f7-75c9-bc88-817d6ed998bf",
+							"type": "TextBody"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"shapes.0.body.props.body.autofitInput",
+								"shapes.1.body.props.body.autofitInput",
+								"shapes.2.body.props.body.autofitInput"
+							],
+							"id": "layout:00c05c33072b5d0aa42dde7fc90151a2",
+							"type": "Layout"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"shapes.0.body.props.body.autofitInput",
+								"shapes.1.body.props.body.autofitInput",
+								"shapes.2.body.props.body.autofitInput"
+							],
+							"id": "layout:289ae839bf1655dbb6a7273fcc40a634",
+							"type": "Layout"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"shapes.0.body.props.body.autofitInput",
+								"shapes.1.body.props.body.autofitInput",
+								"shapes.2.body.props.body.autofitInput"
+							],
+							"id": "layout:7bb2f00617d15d91ae80bedebb2b77cd",
+							"type": "Layout"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"shapes.0.body.props.body.autofitInput",
+								"shapes.1.body.props.body.autofitInput"
+							],
+							"id": "layout:8dbc7f273ca4564bb69ddeb46a4e9963",
+							"type": "Layout"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"shapes.0.body.props.body.autofitInput",
+								"shapes.1.body.props.body.autofitInput"
+							],
+							"id": "layout:ac459d959b275b71bde884668b095cad",
+							"type": "Layout"
+						},
+						"… 12 more"
+					],
+					"created": [],
+					"deleted": [],
+					"moved": []
+				},
+				"completed": [
+					{
+						"command": "theme.fonts"
+					}
+				],
+				"diagnostics": {
+					"new": [],
+					"resolved": [
+						{
+							"code": "slide.font-substituted",
+							"message": "The font \"Merriweather\" is not available here; its text is drawn with \"Inter\", so its lines may wrap differently, and apps without it substitute their own font; use an installed family for the same look everywhere.",
+							"severity": "warning",
+							"target": {}
+						},
+						{
+							"code": "slide.font-substituted",
+							"message": "The font \"Open Sans\" is not available here; its text is drawn with \"Inter\", so its lines may wrap differently, and apps without it substitute their own font; use an installed family for the same look everywhere.",
+							"severity": "warning",
+							"target": {}
+						}
+					]
+				},
+				"document": {
+					"canRedo": false,
+					"canUndo": true,
+					"details": {
+						"masters": [
+							{
+								"index": 0,
+								"layouts": "[…]",
+								"name": "Harbor"
+							}
+						],
+						"slideSize": {
+							"height": 540.0,
+							"width": 960.0
+						},
+						"slides": [
+							{
+								"area": "{…}",
+								"index": 0
+							},
+							{
+								"area": "{…}",
+								"index": 1
+							},
+							{
+								"area": "{…}",
+								"index": 2
+							},
+							{
+								"area": "{…}",
+								"index": 3
+							}
+						]
+					},
+					"dirty": true,
+					"draft": true,
+					"path": "Project update.pptx",
+					"summary": "4 slides, 960 × 540 pt"
+				},
+				"draft": true,
+				"revision": "hov2",
+				"saved": false
+			}
+		},
+		{
+			"tool": "slide_inspect",
+			"args": {
+				"path": "Project update.pptx",
+				"target": {
+					"slide": 3
+				},
+				"draft": true,
+				"preview": true
+			},
+			"status": "ok",
+			"summary": "Opened your draft of `Project update.pptx`: 4 slides, 960 × 540 pt",
+			"note": {
+				"en": "Look at the slide again as rendered now: five weeks, in the new theme’s colours.",
+				"zh-cn": "再看一遍现在渲染出来的这一页：五周的数据，新主题的配色。"
+			},
+			"preview": {
+				"image": "/sessions/slide/5.webp",
+				"width": 960,
+				"height": 540,
+				"alt": {
+					"en": "Slide 3 in the draft: the column chart now has five weeks, drawn in Harbor’s blue.",
+					"zh-cn": "草稿中的第 3 页：柱状图现在有五周，用 Harbor 的蓝色绘制。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": true,
+				"dirty": true,
+				"draft": true,
+				"edit": "…",
+				"interface": "khp/2 kit.slide@0.1.0",
+				"part": {
+					"animations": [],
+					"background": "#FFFFFF",
+					"comments": 0,
+					"design": [],
+					"hidden": false,
+					"id": 263,
+					"index": 2,
+					"layout": "Title Only",
+					"notes": "",
+					"shapes": [
+						{
+							"box": [
+								60.0,
+								29.0,
+								840.0,
+								104.0
+							],
+							"fill": "none",
+							"id": 264,
+							"kind": "placeholder",
+							"name": "Title 1",
+							"placeholder": "title",
+							"preset": "rect",
+							"text": "Testers per week",
+							"toolId": "shape:01a1eed1efd072fba1674f98035015b1"
+						},
+						{
+							"box": [
+								60.0,
+								130.0,
+								840.0,
+								370.0
+							],
+							"chart": {
+								"categories": "[…]",
+								"series": "[…]",
+								"title": "Active testers",
+								"type": "Clustered Column"
+							},
+							"fill": "none",
+							"id": 265,
+							"kind": "chart",
+							"name": "Chart 2",
+							"toolId": "shape:01a1eed1efd874c5a2d963af4bdf821d"
+						}
+					],
+					"title": "Testers per week",
+					"toolId": "slide:263",
+					"transition": null
+				},
+				"path": "Project update.pptx",
+				"preview": {
+					"height": 540,
+					"scale": 1.0,
+					"slide": 3,
+					"slideId": 263,
+					"width": 960
+				},
+				"revision": "hov2",
+				"summary": "4 slides, 960 × 540 pt"
+			}
+		},
+		{
+			"tool": "slide_draft_ready",
+			"args": {
+				"path": "Project update.pptx"
+			},
+			"status": "ok",
+			"summary": "Your draft of `Project update.pptx` is ready for review; the person will merge or discard it.",
+			"note": {
+				"en": "Hand the draft to the person. Merging or discarding it is theirs; no tool does it.",
+				"zh-cn": "把草稿交给人审阅。合并还是丢弃由人决定，没有工具能代劳。"
+			},
+			"result": {
+				"path": "Project update.pptx",
+				"state": "ready"
+			}
+		}
+	]
+}

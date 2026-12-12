@@ -1,0 +1,712 @@
+---
+// /cases/ in either language: five case stories and the implementations registry
+// (src/data/implementations.json).
+import docxSession from '../../data/sessions/docx-basic.json';
+import impl from '../../data/implementations.json';
+import Site from '../../layouts/Site.astro';
+import PageHero from '../site/PageHero.astro';
+import Section from '../site/Section.astro';
+import SessionReplay from '../site/SessionReplay.astro';
+import { href, type Lang } from '../site/i18n';
+import CallLog from './CallLog.astro';
+import { fact, reqHref } from './claims';
+
+// The slide recording is written by another card; use it when it is there.
+const sessions = import.meta.glob<{ default: any }>('../../data/sessions/slide.json', { eager: true });
+const slideSession = Object.values(sessions)[0]?.default ?? null;
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const zh = lang === 'zh-cn';
+const L = (en: string, cn: string) => (zh ? cn : en);
+const h = (p: string) => href(lang, p);
+
+const docxFiles = [
+	{ name: 'kit.json', lines: 30, role: L('manifest: tier basic, prefix docx', '清单：basic 等级，前缀 docx') },
+	{ name: 'server.py', lines: 78, role: L('MCP binding, official Python SDK', 'MCP 绑定，官方 Python SDK'), code: true },
+	{ name: 'kit.py', lines: 256, role: L('python-docx adapter, atomic runs', 'python-docx 适配，原子运行'), code: true },
+	{ name: 'schemas.py', lines: 95, role: L('six command schemas', '六个命令的 schema'), code: true },
+	{ name: 'workspace.py', lines: 146, role: L('the workspace boundary', '工作区边界'), code: true },
+	{ name: 'agent/guide.md', lines: 71, role: L('guide for models', '给模型的指南') },
+	{ name: 'agent/checks.json', lines: 1, role: L('empty check catalogue', '空的检查目录') },
+	{ name: 'conformance/edit.json', lines: 6, role: L('steps khp check runs', 'khp check 执行的步骤') },
+];
+const maxLines = Math.max(...docxFiles.map((f) => f.lines));
+
+const docx = impl.implementations.find((i) => i.role === 'example')!;
+const check = docx.check as { status: string; date: string; khpCommit: string; tool: string; platform: string; phases: number[]; attested: string[] };
+const kits = impl.implementations;
+const levelLabel = (l: string) => ({ basic: 'basic', 'agent-ready': 'agent-ready', 'agent-ready-complete': 'agent-ready-complete' })[l] ?? l;
+---
+
+<Site
+	lang={lang}
+	title={L('Cases and implementations', '案例和实现')}
+	description={L(
+		'What KHP looks like in use: a file library turned into a kit, revisions over several turns, three kinds of file behind one tool set, layout judged on the rendered page, a file changed by someone else. And the public implementations.',
+		'KHP 用起来是什么样：一个文件库变成 kit、多轮回头修改、三种文件共用一组工具、按渲染结果判排版、文件被别人改过。以及公开的实现。'
+	)}
+>
+	<PageHero
+		eyebrow={L('Cases', '案例')}
+		title={L('What KHP looks like in use', 'KHP 用起来是什么样')}
+		lead={L(
+			'Five cases, each from a public recording or the specification, and labelled as such. Then the registry of public implementations.',
+			'五个案例，分别来自公开的录制或规范，各自标明来源。然后是公开实现的登记表。'
+		)}
+		actions={[
+			{ label: L('Implementations', '实现登记表'), href: '#registry' },
+			{ label: L('Connect an agent', '让 agent 接入'), href: h('/connect/') },
+		]}
+	>
+		<ol class="toc mono">
+			<li><a href="#library"><span>01</span>{L('A library becomes a kit', '一个库变成 kit')}</a></li>
+			<li><a href="#revisit"><span>02</span>{L('Coming back to an earlier slide', '回头改前面那一页')}</a></li>
+			<li><a href="#unified"><span>03</span>{L('Three kinds of file, one entry', '三种文件，一个入口')}</a></li>
+			<li><a href="#layout"><span>04</span>{L('Layout on the rendered page', '按渲染结果判排版')}</a></li>
+			<li><a href="#outside"><span>05</span>{L('A colleague changed the file', '同事改过了文件')}</a></li>
+		</ol>
+	</PageHero>
+
+	<!-- 01 -->
+	<Section
+		id="library"
+		eyebrow={L('Case 01 · examples/docx-python', '案例 01 · examples/docx-python')}
+		title={L('A library becomes a kit', '一个现成的库变成 kit')}
+		lead={L(
+			`khp’s public example wraps python-docx in an MCP server. About ${fact('docx-kit-lines')} lines of Python give an agent six tools on real .docx files: inspect, commands, run, check, create, and export, at the basic tier.`,
+			`khp 的公开示例把 python-docx 包成一个 MCP 服务器。大约 ${fact('docx-kit-lines')} 行 Python，就让 agent 在真实的 .docx 文件上有了六个工具：inspect、commands、run、check、create、export，达到 basic 等级。`
+		)}
+	>
+		<div class="lib">
+			<div class="lib-side">
+				<figure class="tree">
+					<figcaption class="mono">
+						<span>examples/docx-python/</span>
+						<a href={docx.source}>{L('source', '源码')} ↗</a>
+					</figcaption>
+					<ul>
+						{
+							docxFiles.map((f) => (
+								<li class:list={{ code: f.code }}>
+									<span class="mono fname">{f.name}</span>
+									<span class="frole">{f.role}</span>
+									<span class="fbar" aria-hidden="true">
+										<span style={`--w:${((f.lines / maxLines) * 100).toFixed(1)}%`} />
+									</span>
+									<span class="mono flines">{f.lines}</span>
+								</li>
+							))
+						}
+					</ul>
+					<p class="tree-foot mono">
+						{L(`kit code (highlighted): ${fact('docx-kit-lines')} lines`, `kit 代码（高亮部分）：${fact('docx-kit-lines')} 行`)}
+						<span>wc -l · khp {check.khpCommit.slice(0, 7)}</span>
+					</p>
+				</figure>
+				<div class="checkline">
+					<p class="mono check-cmd">$ khp check --level basic</p>
+					<p class="mono check-res">
+						<span class="pass">passed</span> · {L('phases', '阶段')} {check.phases.join(' ')}
+					</p>
+					<p class="check-meta">
+						{L(
+							`Run on ${check.date} with ${check.tool} built from khp ${check.khpCommit.slice(0, 7)}, as the example’s README describes. A7 and A26 are attested by the kit’s own tests, not by khp check.`,
+							`${check.date} 运行，用的是从 khp ${check.khpCommit.slice(0, 7)} 构建的 ${check.tool}，按示例 README 的步骤。A7 和 A26 由 kit 自己的测试证明，不是 khp check 测的。`
+						)}
+					</p>
+				</div>
+				<ul class="lib-points">
+					<li>{L('Paths cannot leave the workspace: refused the same way whether the file exists or not.', '路径出不了工作区：不管文件存不存在，拒绝的方式都一样。')}</li>
+					<li>{L('A run applies all its steps or none, and says which steps it rolled back.', '一次运行要么全做要么不做，并说明撤回了哪些步骤。')}</li>
+					<li>{L('No renderer, no drafts, no object model: none is needed at basic, and the kit claims none.', '没有渲染器、没有草稿、没有对象模型：basic 等级都不要求，这个 kit 也没有声称。')}</li>
+				</ul>
+			</div>
+			<div class="lib-replay">
+				<SessionReplay session={docxSession as any} lang={lang} label="docx · Report.docx" />
+			</div>
+		</div>
+	</Section>
+
+	<!-- 02 -->
+	<Section
+		id="revisit"
+		tone="raised"
+		eyebrow={L('Case 02 · addressing · A46', '案例 02 · 寻址 · A46')}
+		title={L('Coming back to an earlier slide over several turns', '多轮对话里回头改前面那一页')}
+		lead={L(
+			'A person gives edits one message at a time and returns to an earlier request. An interface that resolves ids against a hidden current slide edits the wrong one. KHP’s addresses mean the same thing in every call (A46), so the edit lands where it was meant.',
+			'人一条一条地提修改，中间又回到前面的某个要求。按隐藏的“当前页”解析 id 的接口，就会改错页。KHP 的地址在每次调用里含义都一样（A46），修改会落在想改的地方。'
+		)}
+	>
+		<div class="revisit">
+			<CallLog
+				class="revisit-log"
+				lang={lang}
+				title={L('the same request, two interfaces', '同一个请求，两种接口')}
+				lines={[
+					{ call: L('person', '人'), args: L('“Back to the title slide: make the date bold.”', '“回到封面：把日期加粗。”'), status: 'muted' },
+					{ call: 'flat_set_bold', args: '{ id: 3 }', result: L('slide 4, shape 3', '第 4 页的形状 3'), status: 'bad', note: L('Id 3 is resolved against the current slide, which is now 4.', 'id 3 按当前页解析，而当前页已经是第 4 页。') },
+					{ call: 'slide_run', args: '{ target: { slide: 1 }, steps: [ … id: 3 … ] }', result: L('slide 1, shape 3', '第 1 页的形状 3'), note: L('The run names its part; the id means the same thing in every call.', '运行写明作用的部分；id 在每次调用里含义都一样。') },
+				]}
+			/>
+		</div>
+	</Section>
+
+	<!-- 03 -->
+	<Section
+		id="unified"
+		eyebrow={L('Case 03 · unified entry · kit_<action>', '案例 03 · 统一入口 · kit_<action>')}
+		title={L('Three kinds of file, one entry', '三种文件，一个入口')}
+		lead={L(
+			'A slide deck, a spreadsheet, and a document in one workspace. A flat server needs a tool for every command of every kit. KHP’s tool set stays the same size, and one set can route by file extension.',
+			'一个工作区里有幻灯片、表格和文档。扁平服务器要为每个 kit 的每个命令各配一个工具。KHP 的工具集大小不变，一组工具还可以按文件扩展名分发。'
+		)}
+	>
+		<div class="unified">
+			<div class="unified-right">
+				<CallLog
+					lang={lang}
+					title={L('one tool set, routed by extension', '一组工具，按扩展名分发')}
+					lines={[
+						{ call: 'kit_inspect', args: '{ path: "plan.pptx" }', result: 'slide' },
+						{ call: 'kit_inspect', args: '{ path: "budget.xlsx" }', result: 'sheet' },
+						{ call: 'kit_run', args: '{ path: "report.docx", steps: [ … ] }', result: 'doc' },
+					]}
+				/>
+			</div>
+		</div>
+	</Section>
+
+	<!-- 04 -->
+	<Section
+		id="layout"
+		tone="raised"
+		eyebrow={L('Case 04 · observation · A39 A55', '案例 04 · 观察 · A39 A55')}
+		title={L('Layout judged on the rendered page', '按渲染出来的页面判排版')}
+		lead={L(
+			'Whether a long title still fits, or body text stays inside its box, shows only on the rendered page. Through a kit, the agent asks for a preview drawn by the kit’s own engine, and the check reports what overflows and which fonts were substituted.',
+			'长标题还放不放得下、正文有没有跑出框，只有在渲染出来的页面上才看得到。通过 kit，agent 可以要一张由 kit 自己的引擎画出的预览；检查会报告哪里溢出、哪些字体被替换了。'
+		)}
+	>
+		<div class="layout">
+			<div class="layout-replay">
+				{
+					slideSession ? (
+						<>
+							<SessionReplay session={slideSession} lang={lang} autoplay={false} label="slide · Project update.pptx" />
+							<p class="replay-cap">
+								{L(
+									'A recorded session on the public Slide reference kit: the agent looks at the rendered slide, edits in a draft, and the check reports substituted fonts before the person sees anything. A scripted client, not a model.',
+									'公开的 Slide 参考实现 kit 上的一段录制：agent 看渲染出来的页面，在草稿里修改；在人看到之前，检查就报告了字体被替换。由脚本驱动，不是模型。'
+								)}
+							</p>
+						</>
+					) : (
+						<CallLog
+							lang={lang}
+							title="slide · deck.pptx"
+							lines={[
+								{ call: 'slide_inspect', args: '{ target: { slide: 3 }, preview: true }', result: 'image/png' },
+								{ call: 'slide_check', args: '{ path: "deck.pptx" }', result: 'slide.text-overflow', status: 'warn' },
+								{ call: 'slide_run', args: '{ steps: [ fix ] }', result: 'ok' },
+							]}
+						/>
+					)
+				}
+			</div>
+		</div>
+	</Section>
+
+	<!-- 05 -->
+	<Section
+		id="outside"
+		eyebrow={L('Case 05 · outside changes · A56', '案例 05 · 外部修改 · A56')}
+		title={L('A colleague changed the file', '同事改过了文件')}
+		lead={L(
+			'Between two of the agent’s calls, someone deletes a slide in their own editor. The agent’s notes of slide numbers are now wrong, and it has no way to see that.',
+			'在 agent 的两次调用之间，有人在自己的编辑器里删了一页。agent 记下的页码已经不对了，而它没有办法看出来。'
+		)}
+	>
+		<div class="outside">
+			<div class="outside-text">
+				<p class="outside-rule">
+					{L('KHP makes the notice a rule:', 'KHP 把这个提示定成了规则：')}
+					<a class="mono" href={reqHref(lang, 'A56')}>A56</a>
+					{L('the next inspect says the file changed outside the agent’s calls, and the next run is refused once. Part ids that survive the rewrite come from', '下一次 inspect 说明文件在 agent 的调用之外被改过，下一次 run 拒绝一次。能在改写后保持不变的部分 id 来自')}
+					<a class="mono" href={reqHref(lang, 'A57')}>A57</a>{L('.', '。')}
+				</p>
+			</div>
+			<CallLog
+				lang={lang}
+				title="slide · deck.pptx"
+				lines={[
+					{ call: L('colleague', '同事'), args: L('deletes slide 2 in their editor', '在自己的编辑器里删了第 2 页'), status: 'muted' },
+					{ call: 'slide_inspect', args: '{ path: "deck.pptx" }', result: 'changedOutside: { slides: 5 → 4 }', status: 'warn', note: L('Said once, with what the kit can tell of the change.', '说一次，附上 kit 能看出的变化。') },
+					{ call: 'slide_run', args: '{ target: { slide: 3 }, … }', result: L('failed · retryable', 'failed · 可重试'), status: 'warn', note: L('Refused once: numbers and ids the agent noted may now name other parts.', '拒绝一次：agent 记下的页码和 id 可能已经指向别的部分。') },
+					{ call: 'slide_inspect', args: '{ path: "deck.pptx" }', result: L('fresh addresses', '新的地址') },
+				]}
+			/>
+		</div>
+	</Section>
+
+	<!-- Registry -->
+	<Section
+		id="registry"
+		tone="raised"
+		eyebrow={L('Implementations', '实现')}
+		title={L('Public implementations', '公开的实现')}
+		lead={L(
+			`Kits whose source is public, with the tier each declares in its kit.json. The reference implementation is developed by the protocol’s maintainer, Kition; the example kit lives in the specification repository, which Kition also maintains. Facts checked on ${impl.verified}.`,
+			`源码公开的 kit，以及各自在 kit.json 里声明的等级。参考实现由协议的维护者 Kition 开发；示例 kit 在规范仓库里，这个仓库也由 Kition 维护。信息核对于 ${impl.verified}。`
+		)}
+	>
+		<div class="table-wrap">
+			<table class="registry">
+				<thead>
+					<tr>
+						<th scope="col">{L('Implementation', '实现')}</th>
+						<th scope="col">{L('Maintainer', '维护者')}</th>
+						<th scope="col">{L('File kinds', '文件类型')}</th>
+						<th scope="col">{L('Declared tier', '声明的等级')}</th>
+						<th scope="col">{L('License', '许可')}</th>
+						<th scope="col">khp check</th>
+					</tr>
+				</thead>
+				<tbody>
+					{
+						kits.map((k) => (
+							<tr class:list={{ example: k.role === 'example' }}>
+								<th scope="row">
+									<a href={k.role === 'example' ? k.source : k.repo}>{k.name}</a>
+									<span class="mono kid">
+										{k.id} · {k.version}
+									</span>
+								</th>
+								<td data-label={L('Maintainer', '维护者')}>{k.role === 'example' ? L('kitharness/kitharness (example)', 'kitharness/kitharness（示例）') : L('Kition (reference)', 'Kition（参考实现）')}</td>
+								<td class="mono exts" data-label={L('File kinds', '文件类型')}>{k.extensions.map((e) => `.${e}`).join(' ')}</td>
+								<td data-label={L('Declared tier', '声明的等级')}>
+									<span class:list={['lvl', 'mono', `lvl-${k.level}`]}>{levelLabel(k.level)}</span>
+								</td>
+								<td class="mono" data-label={L('License', '许可')}>{k.license}</td>
+								<td class="chk" data-label="khp check">
+									{k.check.status === 'passed' ? (
+										<span class="mono pass">
+											{L('passed', '通过')} · {(k.check as any).level}
+											<span class="chk-meta">
+												{(k.check as any).date} · khp {(k.check as any).khpCommit.slice(0, 7)}
+											</span>
+										</span>
+									) : (
+										<span class="declared">{L('declared; report not published here yet', '已声明；报告尚未在此发布')}</span>
+									)}
+								</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+		<p class="table-note">
+			{L(
+				'“Declared” means the tier is what the kit’s manifest claims. A khp check report for the reference kits will be added here when it is published; until then no result is shown for them.',
+				'“已声明”指等级是 kit 清单里写的。参考实现 kit 的 khp check 报告发布后会补在这里；在那之前不显示它们的结果。'
+			)}
+		</p>
+
+		<div class="list-yours" id="list-yours">
+			<div>
+				<p class="eyebrow">{L('How to list your implementation', '怎样登记你的实现')}</p>
+				<h3>{L('Public source and a khp check report', '公开的源码，加一份 khp check 报告')}</h3>
+			</div>
+			<ol>
+				<li>{L('Publish the kit’s source, with kit.json naming the tier it claims (K19).', '公开 kit 的源码，kit.json 里写明它声明的等级（K19）。')}</li>
+				<li>
+					{L('Run khp check at that tier and keep the JSON report (', '在该等级运行 khp check，保存 JSON 报告（')}<code>--report</code>{L('). See ', '）。见')}
+					<a href={h('/conformance/')}>{L('Tiers and khp check', '等级和 khp check')}</a>{L('.', '。')}
+				</li>
+				<li>
+					{L('Open an issue or a pull request on', '在')} <a href="https://github.com/kitharness/kitharness">kitharness/kitharness</a>{' '}
+					{L('with a link to the source and the report. This site’s repository is not public yet, so the maintainer adds the row.', '提一个 issue 或 pull request，附上源码和报告的链接。本站的仓库还没有公开，所以由维护者添加这一行。')}
+				</li>
+			</ol>
+		</div>
+	</Section>
+</Site>
+
+<style>
+	.toc {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: var(--space-7);
+		padding: 0;
+		list-style: none;
+	}
+	.toc a {
+		display: inline-flex;
+		gap: 0.55rem;
+		padding: 0.4rem 0.75rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-pill);
+		background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-muted);
+		text-decoration: none;
+	}
+	.toc a:hover {
+		border-color: var(--color-accent-line);
+		color: var(--color-text);
+	}
+	.toc span {
+		color: var(--color-accent);
+	}
+
+	/* 01 */
+	.lib {
+		display: grid;
+		gap: var(--space-6);
+	}
+	@media (min-width: 72rem) {
+		.lib {
+			grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+			align-items: start;
+		}
+	}
+	.lib-side {
+		display: grid;
+		gap: var(--space-4);
+	}
+	.tree {
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+		overflow: hidden;
+	}
+	.tree figcaption {
+		display: flex;
+		justify-content: space-between;
+		padding: 0.6rem var(--space-4);
+		border-bottom: 1px solid var(--color-border);
+		background: var(--color-surface);
+		font-size: var(--fs-2xs);
+		color: var(--color-text);
+	}
+	.tree figcaption a {
+		text-decoration: none;
+	}
+	.tree ul {
+		list-style: none;
+		margin: 0;
+		padding: var(--space-2) 0;
+	}
+	.tree li {
+		display: grid;
+		grid-template-columns: 9.5rem 1fr 2.2rem;
+		grid-template-areas: 'name role lines' 'name bar lines';
+		column-gap: var(--space-3);
+		align-items: center;
+		padding: 0.35rem var(--space-4);
+		font-size: var(--fs-xs);
+	}
+	@media (max-width: 30rem) {
+		.tree li {
+			grid-template-columns: 1fr 2.2rem;
+			grid-template-areas: 'name lines' 'role role' 'bar bar';
+			row-gap: 0.2rem;
+		}
+	}
+	.fname {
+		grid-area: name;
+		font-size: 0.7rem;
+		color: var(--color-text-muted);
+	}
+	.code .fname {
+		color: var(--color-accent);
+	}
+	.frole {
+		grid-area: role;
+		color: var(--color-text-faint);
+		font-size: var(--fs-2xs);
+	}
+	.fbar {
+		grid-area: bar;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--color-surface-2);
+	}
+	.fbar span {
+		display: block;
+		width: var(--w);
+		height: 100%;
+		border-radius: 2px;
+		background: var(--color-border-strong);
+	}
+	.code .fbar span {
+		background: var(--color-accent);
+	}
+	.flines {
+		grid-area: lines;
+		text-align: right;
+		font-size: 0.7rem;
+		color: var(--color-text-muted);
+	}
+	.tree-foot {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-2);
+		padding: 0.6rem var(--space-4);
+		border-top: 1px solid var(--color-border);
+		font-size: var(--fs-2xs);
+		color: var(--color-text);
+	}
+	.tree-foot span {
+		color: var(--color-text-faint);
+	}
+	.checkline {
+		padding: var(--space-4);
+		border: 1px solid var(--color-accent-line);
+		border-radius: var(--radius-lg);
+		background: linear-gradient(180deg, var(--color-accent-soft), transparent);
+	}
+	.check-cmd {
+		font-size: 0.72rem;
+		color: var(--color-text-muted);
+	}
+	.check-res {
+		margin-top: 0.25rem;
+		font-size: var(--fs-sm);
+		color: var(--color-text);
+	}
+	.pass {
+		color: var(--color-accent);
+		font-weight: 600;
+	}
+	.check-meta {
+		margin-top: var(--space-2);
+		font-size: var(--fs-xs);
+		color: var(--color-text-muted);
+	}
+	.lib-points {
+		margin: 0;
+		padding-left: 1.1rem;
+		display: grid;
+		gap: var(--space-2);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+
+	/* 02 */
+	.revisit {
+		display: grid;
+		gap: var(--space-6);
+	}
+	.unified-right {
+		display: grid;
+		gap: var(--space-5);
+		align-content: start;
+	}
+
+	/* 03 */
+	.unified {
+		display: grid;
+		gap: var(--space-6);
+	}
+
+	/* 04 */
+	.layout {
+		display: grid;
+		gap: var(--space-6);
+	}
+	.replay-cap {
+		margin-top: var(--space-3);
+		font-size: var(--fs-xs);
+		color: var(--color-text-faint);
+	}
+
+	/* 05 */
+	.outside {
+		display: grid;
+		gap: var(--space-6);
+	}
+	@media (min-width: 64rem) {
+		.outside {
+			grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+			align-items: start;
+		}
+	}
+	.outside-rule {
+		margin-top: var(--space-5);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+
+	/* Registry */
+	.table-wrap {
+		overflow-x: auto;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg);
+	}
+	.registry {
+		width: 100%;
+		min-width: 52rem;
+		border-collapse: collapse;
+		font-size: var(--fs-sm);
+	}
+	.registry th,
+	.registry td {
+		padding: 0.7rem var(--space-4);
+		border-bottom: 1px solid var(--color-border);
+		text-align: left;
+		vertical-align: top;
+	}
+	.registry tbody tr:last-child > * {
+		border-bottom: 0;
+	}
+	.registry thead th {
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		font-weight: 500;
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+		background: var(--color-surface);
+	}
+	.registry tbody th {
+		font-weight: 600;
+	}
+	.registry tbody th a {
+		color: var(--color-text);
+		text-decoration: none;
+	}
+	.registry tbody th a:hover {
+		color: var(--color-accent);
+	}
+	.kid {
+		display: block;
+		font-size: var(--fs-2xs);
+		font-weight: 400;
+		color: var(--color-text-faint);
+	}
+	.registry td {
+		color: var(--color-text-muted);
+	}
+	.exts {
+		font-size: 0.7rem;
+		max-width: 14rem;
+	}
+	@media (max-width: 47.99rem) {
+		.table-wrap {
+			overflow: visible;
+		}
+		.registry {
+			min-width: 0;
+		}
+		.registry thead {
+			display: none;
+		}
+		.registry tbody,
+		.registry tr,
+		.registry th,
+		.registry td {
+			display: block;
+		}
+		.registry tr {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			padding: var(--space-3) 0;
+			border-bottom: 1px solid var(--color-border);
+		}
+		.registry tbody tr:last-child {
+			border-bottom: 0;
+		}
+		.registry th,
+		.registry td {
+			padding: 0.3rem var(--space-4);
+			border: 0;
+		}
+		.registry tbody th,
+		.registry td.chk,
+		.registry td.exts {
+			grid-column: 1 / -1;
+		}
+		.registry td::before {
+			content: attr(data-label);
+			display: block;
+			font-family: var(--font-mono);
+			font-size: var(--fs-2xs);
+			letter-spacing: var(--tracking-label);
+			text-transform: uppercase;
+			color: var(--color-text-faint);
+		}
+		.exts {
+			max-width: none;
+		}
+	}
+	.registry tr.example {
+		background: var(--color-accent-soft);
+	}
+	.lvl {
+		display: inline-block;
+		padding: 0.1rem 0.5rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-pill);
+		font-size: var(--fs-2xs);
+		color: var(--color-text);
+		white-space: nowrap;
+	}
+	.lvl-agent-ready,
+	.lvl-agent-ready-complete {
+		border-color: var(--color-accent-line);
+		color: var(--color-accent);
+	}
+	.chk .pass {
+		font-size: var(--fs-xs);
+	}
+	.chk-meta {
+		display: block;
+		font-weight: 400;
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.declared {
+		font-size: var(--fs-xs);
+		color: var(--color-text-faint);
+	}
+	.table-note {
+		margin-top: var(--space-3);
+		max-width: 52rem;
+		font-size: var(--fs-xs);
+		color: var(--color-text-faint);
+	}
+	.list-yours {
+		display: grid;
+		gap: var(--space-5);
+		margin-block: var(--space-7) var(--space-6);
+		padding: var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg);
+	}
+	@media (min-width: 52rem) {
+		.list-yours {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+		}
+	}
+	.list-yours h3 {
+		margin-top: var(--space-2);
+		font-size: var(--fs-lg);
+	}
+	.list-yours ol {
+		margin: 0;
+		padding-left: 1.2rem;
+		display: grid;
+		gap: var(--space-2);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+</style>

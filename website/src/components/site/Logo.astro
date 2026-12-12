@@ -1,0 +1,14 @@
+---
+// Logo: the KHP mark, a "K" drawn as an address line and two branches. Inherits nothing; 24px by default.
+//   <Logo />   <Logo size={32} />
+interface Props {
+	size?: number;
+}
+const { size = 24 } = Astro.props;
+---
+
+<svg class="khp-logo" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+	<rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7" fill="var(--color-accent-soft)" stroke="var(--color-accent-line)" stroke-width="1.5"></rect>
+	<path d="M10 8v16M10 16l8-8M13.2 12.8 21 24" stroke="var(--color-accent)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+	<circle cx="21.5" cy="8.5" r="1.9" fill="var(--color-accent)"></circle>
+</svg>

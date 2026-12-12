@@ -1,0 +1,442 @@
+{
+	"id": "pdf",
+	"kind": "recording",
+	"recorded": "2026-11-18",
+	"driver": "scripted",
+	"driverNote": {
+		"en": "Every call was made by a fixed script (scripts/record-kits.py), not chosen by a model. Kit PDF 0.1.0, served over MCP by kition 0.3.0 (the Kition SDK’s command line).",
+		"zh-cn": "每次调用都由固定脚本（scripts/record-kits.py）发出，不是模型选的。kit：PDF 0.1.0，由 kition 0.3.0（Kition SDK 的命令行）通过 MCP 提供。"
+	},
+	"kit": {
+		"id": "kit.pdf",
+		"name": "PDF",
+		"version": "0.1.0",
+		"level": "basic",
+		"interface": "khp/2 kit.pdf@0.1.0",
+		"repo": "KitionAI/kition-pdf",
+		"build": "source",
+		"commit": "f1003946c65cd7e09d2f8f76a9cfca788f411274",
+		"source": "https://github.com/KitionAI/kition-pdf/tree/f1003946c65cd7e09d2f8f76a9cfca788f411274",
+		"server": "kition-kits 0.1.0",
+		"sdk": "kition 0.3.0 (kit protocol kition-kit/2, index format 1)",
+		"tools": [
+			"pdf_inspect",
+			"pdf_commands",
+			"pdf_run",
+			"pdf_draft_ready",
+			"pdf_draft_reopen",
+			"pdf_query",
+			"pdf_batch",
+			"pdf_check",
+			"pdf_create"
+		]
+	},
+	"file": "Site visit notes.pdf",
+	"fixture": {
+		"en": "A one-page PDF of visit notes, created by this script with the kit’s own commands before the session starts.",
+		"zh-cn": "一页的巡查记录 PDF，由本脚本在会话开始前用 kit 自己的命令生成。"
+	},
+	"steps": [
+		{
+			"tool": "pdf_inspect",
+			"args": {
+				"path": "Site visit notes.pdf",
+				"preview": true,
+				"maxSize": 1200
+			},
+			"status": "ok",
+			"summary": "Opened `Site visit notes.pdf`: 692 × 872",
+			"note": {
+				"en": "Open the PDF: its pages as JSON, and page 1 as the kit renders it.",
+				"zh-cn": "打开这份 PDF：页面以 JSON 列出，再加上 kit 渲染出来的第 1 页。"
+			},
+			"preview": {
+				"image": "/sessions/pdf/0.webp",
+				"width": 520,
+				"height": 270,
+				"alt": {
+					"en": "The top of page 1 as the kit rendered it: visit notes with three short sections.",
+					"zh-cn": "kit 渲染的第 1 页上半部分：一份分三小节的巡查记录。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"details": {
+					"editable": true,
+					"formFields": 0,
+					"name": "Site visit notes.pdf",
+					"pages": [
+						{
+							"area": {
+								"height": 792.0,
+								"width": 612.0,
+								"x": 40.0,
+								"y": 40.0
+							},
+							"index": 0,
+							"label": "1"
+						}
+					],
+					"readOnlyReason": null
+				},
+				"dirty": false,
+				"interface": "khp/2 kit.pdf@0.1.0",
+				"path": "Site visit notes.pdf",
+				"revision": "iqu1",
+				"summary": "692 × 872"
+			}
+		},
+		{
+			"tool": "pdf_commands",
+			"args": {
+				"path": "Site visit notes.pdf",
+				"query": "highlight comment"
+			},
+			"status": "ok",
+			"summary": "2 commands have every word of `highlight comment`, 16 more some of them; showing the best 12.",
+			"note": {
+				"en": "Search the command catalogue for comments: a highlight and a note are annotations, not changes to the page text.",
+				"zh-cn": "在命令目录里搜索批注：高亮和便笺是批注，不改页面上的文字。"
+			},
+			"result": {
+				"allWords": 2,
+				"commands": [
+					{
+						"id": "comment.add",
+						"title": "Add a comment",
+						"description": "Add a comment as Acrobat's commenting tools do."
+					},
+					{
+						"id": "file.compareMark",
+						"title": "Mark differences as comments",
+						"description": "Add the differences from other (older) to doc (newer) as comments in doc: highlights over replaced (blue) and inserted (green) text, notes…"
+					},
+					{
+						"id": "comment.list",
+						"title": "List comments",
+						"description": "Every comment (annotation other than links, form widgets and pop-ups) with its page, index, id, type, author, text, date, rectangle,…"
+					},
+					{
+						"id": "comment.reply",
+						"title": "Reply to a comment",
+						"description": "Add a reply to a comment's thread."
+					},
+					{
+						"id": "comment.setStatus",
+						"title": "Set a comment's status",
+						"description": "Set a comment's review status (Acrobat: Set status), recorded as a status reply."
+					}
+				],
+				"total": 18
+			}
+		},
+		{
+			"tool": "pdf_run",
+			"args": {
+				"path": "Site visit notes.pdf",
+				"draft": true,
+				"steps": [
+					{
+						"command": "comment.add",
+						"params": {
+							"page": 1,
+							"type": "highlight",
+							"find": "water stain on the ceiling above the north stairwell",
+							"color": "#FFE066",
+							"author": "Facilities"
+						}
+					},
+					{
+						"command": "comment.add",
+						"params": {
+							"page": 1,
+							"type": "note",
+							"at": [
+								530,
+								230
+							],
+							"contents": "Ask the roofer to check the drain above the stairwell before December.",
+							"author": "Facilities"
+						}
+					}
+				]
+			},
+			"status": "ok",
+			"summary": "Ran 2 commands on your draft of `Site visit notes.pdf`; the file is unchanged until the person merges the draft.",
+			"note": {
+				"en": "The request: flag the stairwell stain for the roofer. A highlight finds the text on the page, and a note says what to do. Both go to a draft.",
+				"zh-cn": "要求是：把楼梯间的水渍标出来给修屋顶的人看。高亮按文字在页面上找到位置，便笺写明要做什么。两处都写进草稿。"
+			},
+			"result": {
+				"changes": {
+					"changed": [
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"overlay.272f1b9fb0d2a3fa.0",
+								"overlay.272f1b9fb0d2a3fa.1",
+								"overlay.272f1b9fb0d2a3fa.2",
+								"overlay.272f1b9fb0d2a3fa.3",
+								"overlay.272f1b9fb0d2a3fa.4",
+								"overlay.4.object.dict",
+								"~state"
+							],
+							"id": "pdf",
+							"type": "Pdf"
+						}
+					],
+					"created": [
+						{
+							"at": {
+								"field": "comments",
+								"index": 1,
+								"parent": "page:p4"
+							},
+							"fields": [
+								"author",
+								"color",
+								"contents",
+								"id",
+								"index",
+								"locked",
+								"marked",
+								"modified",
+								"… 2 more"
+							],
+							"id": "0f034a64-8e79-4e7b-a3e8-b20d644ca4b7",
+							"type": "Comment",
+							"values": {
+								"author": "Facilities",
+								"color": "#ffd100",
+								"contents": "Ask the roofer to check the drain above the stairwell before December.",
+								"id": "0f034a64-8e79-4e7b-a3e8-b20d644ca4b7",
+								"index": 2,
+								"locked": false,
+								"marked": false,
+								"modified": "D:20261118134019Z",
+								"rect": "[…]",
+								"type": "Text"
+							}
+						},
+						{
+							"at": {
+								"field": "comments",
+								"index": 0,
+								"parent": "page:p4"
+							},
+							"fields": [
+								"author",
+								"color",
+								"id",
+								"index",
+								"locked",
+								"marked",
+								"modified",
+								"rect",
+								"… 1 more"
+							],
+							"id": "a22152e7-bd3c-4990-858f-2df8c2a73cc6",
+							"type": "Comment",
+							"values": {
+								"author": "Facilities",
+								"color": "#ffe066",
+								"id": "a22152e7-bd3c-4990-858f-2df8c2a73cc6",
+								"index": 1,
+								"locked": false,
+								"marked": false,
+								"modified": "D:20261118134019Z",
+								"rect": "[…]",
+								"type": "Highlight"
+							}
+						}
+					],
+					"deleted": [],
+					"moved": []
+				},
+				"completed": [
+					{
+						"command": "comment.add",
+						"result": {
+							"comment": {
+								"id": "a22152e7-bd3c-4990-858f-2df8c2a73cc6",
+								"index": 1,
+								"lines": 1,
+								"page": 1
+							},
+							"dirty": true,
+							"doc": 1,
+							"editable": true,
+							"encrypted": false,
+							"name": "Site visit notes.pdf",
+							"pages": 1,
+							"path": null,
+							"read_only_reason": null,
+							"redo": null,
+							"undo": null
+						}
+					},
+					{
+						"command": "comment.add",
+						"result": {
+							"comment": {
+								"id": "0f034a64-8e79-4e7b-a3e8-b20d644ca4b7",
+								"index": 2,
+								"page": 1
+							},
+							"dirty": true,
+							"doc": 1,
+							"editable": true,
+							"encrypted": false,
+							"name": "Site visit notes.pdf",
+							"pages": 1,
+							"path": null,
+							"read_only_reason": null,
+							"redo": null,
+							"undo": null
+						}
+					}
+				],
+				"diagnostics": {
+					"new": [],
+					"resolved": []
+				},
+				"document": {
+					"canRedo": false,
+					"canUndo": false,
+					"details": {
+						"editable": true,
+						"formFields": 0,
+						"name": "Site visit notes.pdf",
+						"pages": [
+							{
+								"area": "{…}",
+								"index": 0,
+								"label": "1"
+							}
+						],
+						"readOnlyReason": null
+					},
+					"dirty": true,
+					"draft": true,
+					"path": "Site visit notes.pdf",
+					"summary": "692 × 872"
+				},
+				"draft": true,
+				"revision": "jup1",
+				"saved": false
+			}
+		},
+		{
+			"tool": "pdf_check",
+			"args": {
+				"path": "Site visit notes.pdf",
+				"draft": true
+			},
+			"status": "ok",
+			"summary": "Checked your draft of `Site visit notes.pdf`: no errors, no warnings, 2 notes.",
+			"note": {
+				"en": "Check the draft. Only notes: the text uses standard fonts that every viewer supplies.",
+				"zh-cn": "检查草稿。只有提示：文字用的是每个阅读器都自带的标准字体。"
+			},
+			"result": {
+				"diagnostics": [
+					{
+						"code": "pdf.font-not-embedded",
+						"message": "The font Helvetica-Bold is not embedded; it is one of the standard 14 fonts, which viewers supply.",
+						"severity": "info",
+						"target": {
+							"page": 1,
+							"path": "font:Helvetica-Bold"
+						}
+					},
+					{
+						"code": "pdf.font-not-embedded",
+						"message": "The font Helvetica is not embedded; it is one of the standard 14 fonts, which viewers supply.",
+						"severity": "info",
+						"target": {
+							"page": 1,
+							"path": "font:Helvetica"
+						}
+					}
+				]
+			}
+		},
+		{
+			"tool": "pdf_inspect",
+			"args": {
+				"path": "Site visit notes.pdf",
+				"draft": true,
+				"preview": true,
+				"maxSize": 1200
+			},
+			"status": "ok",
+			"summary": "Opened your draft of `Site visit notes.pdf`: 692 × 872",
+			"note": {
+				"en": "Look at the page again as rendered now: the highlight and the note icon.",
+				"zh-cn": "再看一遍现在渲染出来的页面：高亮和便笺图标。"
+			},
+			"preview": {
+				"image": "/sessions/pdf/4.webp",
+				"width": 520,
+				"height": 270,
+				"alt": {
+					"en": "The top of page 1 in the draft: the sentence about the water stain is highlighted in yellow, with a note icon beside it.",
+					"zh-cn": "草稿中第 1 页的上半部分：关于水渍的那句话被标成黄色，旁边有一个便笺图标。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"details": {
+					"editable": true,
+					"formFields": 0,
+					"name": "Site visit notes.pdf",
+					"pages": [
+						{
+							"area": {
+								"height": 792.0,
+								"width": 612.0,
+								"x": 40.0,
+								"y": 40.0
+							},
+							"index": 0,
+							"label": "1"
+						}
+					],
+					"readOnlyReason": null
+				},
+				"dirty": true,
+				"draft": true,
+				"interface": "khp/2 kit.pdf@0.1.0",
+				"path": "Site visit notes.pdf",
+				"revision": "jup1",
+				"summary": "692 × 872"
+			}
+		},
+		{
+			"tool": "pdf_draft_ready",
+			"args": {
+				"path": "Site visit notes.pdf"
+			},
+			"status": "ok",
+			"summary": "Your draft of `Site visit notes.pdf` is ready for review; the person will merge or discard it.",
+			"note": {
+				"en": "Hand the draft to the person, who merges or discards it.",
+				"zh-cn": "把草稿交给人，由人合并或丢弃。"
+			},
+			"result": {
+				"path": "Site visit notes.pdf",
+				"state": "ready"
+			}
+		}
+	]
+}

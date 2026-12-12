@@ -1,0 +1,9 @@
+{
+	"about": "Numbers shown on the narrative pages that are not experiment results, measured from the kits' own files. Pages read them with fact(id) from src/components/narrative/claims.ts. Experiment results are not shown on this site while the KHP paper is under academic review.",
+	"facts": {
+		"items": [
+			{ "id": "docx-kit-lines", "value": "575", "source": "kitharness/kitharness examples/docx-python at 4ccec93: kit.py 256 + workspace.py 146 + schemas.py 95 + server.py 78 lines (wc -l)" },
+			{ "id": "kits-reference", "value": "16", "source": "kition-<name>/kit.json of the 16 public reference kits" }
+		]
+	}
+}

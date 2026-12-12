@@ -1,0 +1,89 @@
+---
+/**
+ * Card: a bordered block, a link when `href` is set. Use inside CardGrid.
+ *   <Card title="Tools" eyebrow="inspect · run · check" href="/spec/agent/#1-tools">
+ *     The fixed tool set every kit offers.
+ *   </Card>
+ * Props: title, eyebrow (mono label above the title), href, cta (link text shown at the bottom
+ * when `href` is set), headingLevel (3 by default). Slots: default (body), `visual` (above the title).
+ */
+interface Props {
+	title?: string;
+	eyebrow?: string;
+	href?: string;
+	cta?: string;
+	headingLevel?: 2 | 3 | 4;
+	class?: string;
+}
+const { title, eyebrow, href, cta, headingLevel = 3, class: className } = Astro.props;
+const Tag = href ? 'a' : 'div';
+const H = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+---
+
+<Tag class:list={['card', { 'is-link': href }, className]} href={href}>
+	{Astro.slots.has('visual') && <div class="card-visual"><slot name="visual" /></div>}
+	{eyebrow && <p class="card-eyebrow">{eyebrow}</p>}
+	{title && <H class="card-title">{title}</H>}
+	<div class="card-body"><slot /></div>
+	{href && cta && <span class="card-cta">{cta} <span class="arrow" aria-hidden="true">→</span></span>}
+</Tag>
+
+<style>
+	.card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		padding: var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+		color: var(--color-text-muted);
+		font-size: var(--fs-sm);
+		line-height: 1.6;
+		text-decoration: none;
+		transition:
+			border-color var(--dur) var(--ease),
+			background-color var(--dur) var(--ease),
+			transform var(--dur) var(--ease);
+	}
+	.is-link:hover {
+		border-color: var(--color-accent-line);
+		background: var(--color-surface);
+	}
+	.card-eyebrow {
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		letter-spacing: 0.04em;
+		color: var(--color-accent);
+	}
+	.card-title {
+		font-size: var(--fs-md);
+		font-weight: 620;
+		color: var(--color-text);
+	}
+	.card-body {
+		flex: 1;
+	}
+	.card-body :global(p + p) {
+		margin-top: var(--space-2);
+	}
+	.card-cta {
+		margin-top: var(--space-2);
+		color: var(--color-accent);
+		font-weight: 560;
+	}
+	.card-cta .arrow {
+		display: inline-block;
+		transition: transform var(--dur) var(--ease);
+	}
+	.is-link:hover .card-cta .arrow {
+		transform: translateX(3px);
+	}
+	.card-visual {
+		margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-2);
+		border-bottom: 1px solid var(--color-border);
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+		overflow: hidden;
+	}
+</style>

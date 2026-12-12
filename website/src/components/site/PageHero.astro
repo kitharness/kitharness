@@ -1,0 +1,73 @@
+---
+/**
+ * PageHero: the top of an inner custom page. Title, lead, optional actions, on the faint grid.
+ *   <PageHero eyebrow="Why" title="Agents can write code; files are another matter."
+ *     lead="One or two sentences." actions={[{ label: 'Read the spec', href: '/spec/' }]} />
+ * Props: title, eyebrow (mono label), lead, actions ({ label, href, variant?: 'primary' | 'ghost' }[];
+ * the first is primary by default). Default slot: anything under the actions (tags, a status line).
+ */
+interface Action {
+	label: string;
+	href: string;
+	variant?: 'primary' | 'ghost';
+}
+interface Props {
+	title: string;
+	eyebrow?: string;
+	lead?: string;
+	actions?: Action[];
+}
+const { title, eyebrow, lead, actions = [] } = Astro.props;
+---
+
+<header class="page-hero grid-bg">
+	<div class="container">
+		{eyebrow && <p class="eyebrow">{eyebrow}</p>}
+		<h1>{title}</h1>
+		{lead && <p class="lead">{lead}</p>}
+		{
+			actions.length > 0 && (
+				<div class="actions">
+					{actions.map((a, i) => (
+						<a class:list={['btn', (a.variant ?? (i === 0 ? 'primary' : 'ghost')) === 'primary' ? 'btn-primary' : 'btn-ghost']} href={a.href}>
+							{a.label}
+							{i === 0 && <span class="arrow" aria-hidden="true">→</span>}
+						</a>
+					))}
+				</div>
+			)
+		}
+		<slot />
+	</div>
+</header>
+
+<style>
+	.page-hero {
+		padding-block: clamp(4rem, 3rem + 5vw, 7.5rem) clamp(3rem, 2rem + 3vw, 5rem);
+		border-bottom: 1px solid var(--color-border);
+	}
+	h1 {
+		margin-top: var(--space-4);
+		max-width: 22ch;
+		font-size: var(--fs-display);
+		line-height: var(--lh-tight);
+		font-weight: 660;
+		letter-spacing: -0.035em;
+	}
+	:global(:lang(zh-CN)) h1 {
+		max-width: 16em;
+		letter-spacing: -0.01em;
+		line-height: 1.2;
+	}
+	.lead {
+		margin-top: var(--space-5);
+		max-width: 40rem;
+		font-size: var(--fs-lg);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-6);
+	}
+</style>

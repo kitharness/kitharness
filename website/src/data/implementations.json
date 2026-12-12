@@ -1,0 +1,341 @@
+{
+	"about": "Public KHP implementations listed on /cases/#registry. Facts verified on 2026-11-18: each kit.json read from the public repository's default branch (gh api repos/<repo>/contents/kit.json), visibility from gh repo view --json visibility, licence from the repository's LICENSE (Apache License 2.0) and kit.json's license. Only public sources are listed. The example check has its own date. The reference entries record tiers only and make no claim about the current protocol month.",
+	"verified": "2026-11-18",
+	"implementations": [
+		{
+			"id": "org.example.docx-python",
+			"name": "DOCX Python example",
+			"role": "example",
+			"maintainer": "kitharness/kitharness",
+			"repo": "https://github.com/kitharness/kitharness",
+			"source": "https://github.com/kitharness/kitharness/tree/main/examples/docx-python",
+			"version": "0.1.0",
+			"khp": "202612",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"docx"
+			],
+			"check": {
+				"status": "passed",
+				"level": "basic",
+				"date": "2026-12-11",
+				"khpCommit": "4ccec93e836b9c5023f7e18547b02e40f9357095",
+				"tool": "@kitharness/conformance 0.1.0",
+				"platform": "arm64-darwin",
+				"sandboxed": false,
+				"phases": [
+					1,
+					2,
+					3,
+					4,
+					5,
+					6,
+					9,
+					11,
+					12
+				],
+				"attested": [
+					"A7",
+					"A26"
+				],
+				"how": "Built tools/conformance at that commit and ran the DOCX example with generated fixtures at the basic tier, including probes."
+			}
+		},
+		{
+			"id": "kit.note",
+			"name": "Note",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-note",
+			"source": "https://github.com/KitionAI/kition-note/blob/HEAD/kit.json",
+			"version": "0.3.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"md",
+				"markdown"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.table",
+			"name": "Table",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-table",
+			"source": "https://github.com/KitionAI/kition-table/blob/HEAD/kit.json",
+			"version": "0.4.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"ktable"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.board",
+			"name": "Board",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-board",
+			"source": "https://github.com/KitionAI/kition-board/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"kboard"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.doc",
+			"name": "Doc",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-doc",
+			"source": "https://github.com/KitionAI/kition-doc/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"docx",
+				"html",
+				"htm"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.sheet",
+			"name": "Sheet",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-sheet",
+			"source": "https://github.com/KitionAI/kition-sheet/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"xlsx",
+				"xlsm",
+				"xltx",
+				"xltm",
+				"xls",
+				"xlt",
+				"et",
+				"ett",
+				"xlsb",
+				"ods",
+				"csv"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.slide",
+			"name": "Slide",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-slide",
+			"source": "https://github.com/KitionAI/kition-slide/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"kslide",
+				"pptx"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.pdf",
+			"name": "PDF",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-pdf",
+			"source": "https://github.com/KitionAI/kition-pdf/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"pdf"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.html",
+			"name": "HTML",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-html",
+			"source": "https://github.com/KitionAI/kition-html/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"html",
+				"htm"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.photo",
+			"name": "Photo",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-photo",
+			"source": "https://github.com/KitionAI/kition-photo/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"psd",
+				"psb",
+				"kphoto"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.vector",
+			"name": "Vector",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-vector",
+			"source": "https://github.com/KitionAI/kition-vector/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"kvector",
+				"svg",
+				"ai",
+				"eps"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.layout",
+			"name": "Layout",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-layout",
+			"source": "https://github.com/KitionAI/kition-layout/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"klayout",
+				"idml"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.design",
+			"name": "Design",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-design",
+			"source": "https://github.com/KitionAI/kition-design/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "agent-ready",
+			"license": "Apache-2.0",
+			"extensions": [
+				"kdesign",
+				"fig",
+				"sketch"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.film",
+			"name": "Film",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-film",
+			"source": "https://github.com/KitionAI/kition-film/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"kfilm"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.motion",
+			"name": "Motion",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-motion",
+			"source": "https://github.com/KitionAI/kition-motion/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"kmotion"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.cad",
+			"name": "CAD",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-cad",
+			"source": "https://github.com/KitionAI/kition-cad/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"dxf"
+			],
+			"check": {
+				"status": "declared"
+			}
+		},
+		{
+			"id": "kit.scene",
+			"name": "Scene",
+			"role": "reference",
+			"maintainer": "Kition",
+			"repo": "https://github.com/KitionAI/kition-scene",
+			"source": "https://github.com/KitionAI/kition-scene/blob/HEAD/kit.json",
+			"version": "0.1.0",
+			"level": "basic",
+			"license": "Apache-2.0",
+			"extensions": [
+				"kscene"
+			],
+			"check": {
+				"status": "declared"
+			}
+		}
+	]
+}

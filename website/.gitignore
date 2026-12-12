@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+
+# Built from spec/, CHANGES.md and examples/docx-python/ at the repository root.
+/src/content/docs/spec/
+/src/content/docs/implement.mdx
+/src/content/docs/conformance.mdx
+/src/content/docs/zh-cn/implement.mdx
+/src/content/docs/zh-cn/conformance.mdx
+/src/data/spec-source.json
+/src/data/example-kit.json
+/src/data/changes.json

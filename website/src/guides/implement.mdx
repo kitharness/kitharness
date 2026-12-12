@@ -1,0 +1,171 @@
+---
+title: Implement a kit
+description: What a basic KHP kit needs, step by step, each step shown in khp's public docx-python example kit, how to test it with khp check, and what the Agent-ready tier adds.
+editUrl: false
+---
+
+import StepRail from '../../components/docs/StepRail.astro';
+import SourceExcerpt from '../../components/docs/SourceExcerpt.astro';
+
+A basic kit needs no particular data model, no real preview, and no editor: wrapping an existing
+file library in an MCP server that follows the specification is enough. This page is a reading
+guide; the requirements themselves are in the [specification](/spec/agent/), by id.
+
+Each step is shown in a real kit:
+[`examples/docx-python`](https://github.com/kitharness/kitharness/tree/main/examples/docx-python) in the
+specification repository, a basic kit of about 600 lines of Python that wraps python-docx with
+the official MCP Python SDK and passes `khp check` at basic. The excerpts are copied from it at
+commit `{{exampleCommit}}`; each links to its lines on GitHub.
+
+<StepRail lang="en" steps={[
+	{ href: '#1-name-the-kit', n: 1, label: 'Name', phase: 'Manifest' },
+	{ href: '#2-write-the-manifest', n: 2, label: 'kit.json', phase: 'Manifest' },
+	{ href: '#3-serve-the-basic-tools-over-mcp', n: 3, label: 'Four tools', phase: 'Tools' },
+	{ href: '#4-keep-the-rules', n: 4, label: 'Errors and safety', phase: 'Rules' },
+	{ href: '#5-add-conformance-fixtures', n: 5, label: 'Fixtures', phase: 'Check' },
+	{ href: '#6-test-it', n: 6, label: 'khp check', phase: 'Check' },
+]} />
+
+## 1. Name the kit
+
+- `id`: a reverse-domain identifier unique to the kit, such as `com.acme.gantt` (K1). `kit.<name>`
+  is reserved for kits published by the protocol's maintainer.
+- `agent.prefix`: the tool prefix. `docx` gives `docx_inspect`, `docx_run`, and so on (A2).
+
+<SourceExcerpt file="kit.json" lines="2-5" lang="en" note="org.example is a documentation identifier: a kit you distribute uses a domain of its own." />
+
+## 2. Write the manifest
+
+`kit.json` at the root of the kit's package ([the kit manifest](/spec/manifest/)) says which files
+the kit opens, creates, and exports, what its agent surface has, and the tier it claims. Say what
+the library actually does: the example has no drafts and no object model, declares `layout`
+because DOCX is paginated (it cannot lay pages out, which basic does not require), and declares
+`links` because a DOCX can refer to other files (K21).
+
+<SourceExcerpt file="kit.json" lines="7-29" lang="en" />
+
+Serve the same content as the MCP resource `khp://kits/<id>/kit.json` (K20). Claim only the
+tier the kit passes with `khp check` (K19). The specification's
+[worked example](/spec/#4-one-example) shows a manifest at Agent-ready, with drafts.
+
+## 3. Serve the basic tools over MCP
+
+The server starts on one workspace folder and serves, over stdio by default:
+
+| Tool | Does |
+| --- | --- |
+| `<prefix>_inspect` | The document as JSON, with its content and addresses; a preview is optional at this tier |
+| `<prefix>_commands` | The agent-facing commands, each with a parameter schema, and whether each can run now; a search never answers nothing (A49) |
+| `<prefix>_run` | 1 to 50 command steps; a failed run changes nothing (A53) |
+| `<prefix>_check` | Diagnostics about the document; it may answer an empty list at this tier, and it never changes the file (A21) |
+| `<prefix>_draft_ready`, `<prefix>_draft_reopen` | Only when the manifest declares `agent.drafts` (A12, A35) |
+
+Every tool publishes an `inputSchema` and an `outputSchema`, and the output schema accepts the
+error result too (A18). The full argument list is in
+[section 1.1](/spec/agent/#11-arguments).
+
+The example's MCP binding is thin. It lists the tools from one table and sends every call to the
+adapter, which validates the arguments itself so that a bad call still gets a structured error;
+each result carries `structuredContent`, the same JSON as text, and `isError` on failure:
+
+<SourceExcerpt file="server.py" lines="40-50" lang="en" />
+
+Each output schema is the tool's result fields plus `error`, so the same schema accepts a failure:
+
+<SourceExcerpt file="schemas.py" lines="87-95" lang="en" />
+
+## 4. Keep the rules
+
+- **Paths.** Every file parameter is relative to the workspace. A path through `..`, an absolute
+  path, a symbolic link, or a hidden segment fails the whole call with `not-allowed`, and nothing
+  runs (A29). Created and exported files never replace an existing file (A30, A41).
+- **Errors.** A failed call answers `error: { code, message, index?, retryable? }` with one of the
+  codes A18 lists, leaves the file as it was, and says how to recover (A48).
+- **Drafts.** No tool merges or discards a draft; only a person does (A14).
+- **Policy.** Agent calls get the same policy as a person's edits (A9).
+
+The example checks every path before the library sees it, and gives the same answer for a file
+that exists and one that does not:
+
+<SourceExcerpt file="workspace.py" lines="35-44" lang="en" note="The file is then opened from the workspace's directory handle with O_NOFOLLOW at every level, so a symbolic link is refused even if it appears after this check." />
+
+A run edits a detached copy of the document and saves once at the end, so a failing step leaves
+the file and the session as they were, and the error names the step:
+
+<SourceExcerpt file="kit.py" lines="182-186" lang="en" />
+
+## 5. Add conformance fixtures
+
+Beside `kit.json`, a `conformance/` folder holds the files `khp check` works on
+([fixtures](/spec/conformance/#fixtures)):
+
+| File | For |
+| --- | --- |
+| `basic.<ext>` | A document that opens, edits, and saves with no `error` diagnostics |
+| `edit.json` | `{ "steps": [{ "command", "params" }] }` that change `basic.<ext>` |
+| `links-outside.<ext>` | For a kit that declares `agent.links`: a document that links a file outside the workspace (K21) |
+| `check-<code>.<ext>` | One per catalogue code, on which the check reports that code (Agent-ready) |
+| `overflow.<ext>` | For a layout kit: text that overflows its box (Agent-ready) |
+| `golden/` | Expected previews of `basic.<ext>` and their tolerance (Agent-ready) |
+
+The example commits `edit.json` and generates its two documents with
+`generate_fixtures.py`, so no binary file is tracked:
+
+<SourceExcerpt file="conformance/edit.json" lines="1-6" lang="en" />
+
+## 6. Test it
+
+`khp check` starts the kit on a fresh copy of the fixtures, names that copy with the literal
+`{workspace}` in the start command, and runs the phases of the tier:
+
+```sh
+khp check --kit "my-kit --workspace {workspace}" --package ./my-kit --level basic
+```
+
+The tool exits 0 when every phase of the tier passes. It is not on npm yet; see
+[Tiers and khp check](/conformance/#running-it-today) for building it from a khp checkout. For the
+example, from the root of that checkout (with the virtual environment of
+[Connect an agent](/connect/#get-the-example-kit)):
+
+```sh
+"$KHP_PYTHON_ENV/bin/python" -B "$REPO_ROOT/examples/docx-python/generate_fixtures.py"
+node tools/conformance/dist/cli.js check \
+  --kit "\"$KHP_PYTHON_ENV/bin/python\" -B \"$REPO_ROOT/examples/docx-python/server.py\" --workspace {workspace} --actor \"Example Owner\"" \
+  --package "$REPO_ROOT/examples/docx-python" \
+  --level basic
+```
+
+A successful run exits with code 0. Its output includes the following lines.
+
+```text
+KHP {{khp}} · org.example.docx-python {{exampleVersion}} · tier basic: passed
+  claim verified: kit.json claims basic; this run tested basic and passed, which verifies the claim (K19)
+  pass  1 manifest
+  pass  2 launch
+  pass  3 tools
+  pass  4 schemas
+  pass  5 act
+  pass  6 verify
+  pass  9 files
+  pass  11 containment
+  pass  12 probes
+  attested by the kit's own tests, not by khp check: A7, A26
+```
+
+The same kit run with `--level agent-ready` fails, as it should: it has no check catalogue, does
+not report changes made outside its calls, and renders no preview.
+
+## Going further: Agent-ready
+
+Agent-ready adds, among others ([section 10](/spec/agent/#10-tiers)): working with no editor
+open (A34); `<prefix>_create` and `<prefix>_export`, and `<prefix>_query` and `<prefix>_batch`
+when the kit has an object model (A35); a schema for every command (A36); no network (A37); a
+real check with a catalogue in `agent/checks.json` (A38, K17); a real preview, attached only on
+request (A39, A55); and noticing a change made to the file outside the agent's calls (A56).
+
+## A complete small example
+
+In the specification repository:
+
+- **[`examples/docx-python`](https://github.com/kitharness/kitharness/tree/main/examples/docx-python)**,
+  the kit on this page: Python, basic. Its README walks through the adapter in six steps.

@@ -1,0 +1,81 @@
+---
+/**
+ * Section: one screen of a custom page, with an optional mono eyebrow, a title and a lead.
+ *   <Section id="defines" eyebrow="02 · The protocol" title="What KHP defines" lead="One sentence.">
+ *     ...content...
+ *   </Section>
+ * Props: id, eyebrow, title, lead, tone ('default' | 'raised': a slightly lighter band with rules),
+ * narrow (prose width), headingLevel (2 by default). Slot `aside` sits right of the header on wide screens.
+ */
+interface Props {
+	id?: string;
+	eyebrow?: string;
+	title?: string;
+	lead?: string;
+	tone?: 'default' | 'raised';
+	narrow?: boolean;
+	headingLevel?: 2 | 3;
+	class?: string;
+}
+const { id, eyebrow, title, lead, tone = 'default', narrow = false, headingLevel = 2, class: className } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const hasHeader = eyebrow || title || lead || Astro.slots.has('aside');
+---
+
+<section id={id} class:list={['section', `tone-${tone}`, className]}>
+	<div class:list={['container', { narrow }]}>
+		{
+			hasHeader && (
+				<header class="section-head">
+					<div>
+						{eyebrow && <p class="eyebrow">{eyebrow}</p>}
+						{title && <H class="section-title">{title}</H>}
+						{lead && <p class="lead section-lead">{lead}</p>}
+					</div>
+					{Astro.slots.has('aside') && (
+						<div class="section-aside">
+							<slot name="aside" />
+						</div>
+					)}
+				</header>
+			)
+		}
+		<slot />
+	</div>
+</section>
+
+<style>
+	.section {
+		padding-block: clamp(4rem, 3rem + 4vw, 7rem);
+	}
+	.tone-raised {
+		background: var(--color-bg-raised);
+		border-block: 1px solid var(--color-border);
+	}
+	.narrow {
+		max-width: calc(var(--width-prose) + 2 * var(--gutter));
+	}
+	.section-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: var(--space-5);
+		margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+	}
+	.section-head > div:first-child {
+		max-width: 46rem;
+	}
+	.section-title {
+		margin-top: var(--space-3);
+		font-size: var(--fs-3xl);
+		line-height: 1.12;
+		font-weight: 640;
+	}
+	.section-lead {
+		margin-top: var(--space-4);
+	}
+	.section-aside {
+		flex-shrink: 0;
+	}
+</style>

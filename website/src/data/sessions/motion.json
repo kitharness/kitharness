@@ -1,0 +1,825 @@
+{
+	"id": "motion",
+	"kind": "recording",
+	"recorded": "2026-11-18",
+	"driver": "scripted",
+	"driverNote": {
+		"en": "Every call was made by a fixed script (scripts/record-kits.py), not chosen by a model. Kit Motion 0.1.0, served over MCP by kition 0.3.0 (the Kition SDK’s command line).",
+		"zh-cn": "每次调用都由固定脚本（scripts/record-kits.py）发出，不是模型选的。kit：Motion 0.1.0，由 kition 0.3.0（Kition SDK 的命令行）通过 MCP 提供。"
+	},
+	"kit": {
+		"id": "kit.motion",
+		"name": "Motion",
+		"version": "0.1.0",
+		"level": "basic",
+		"interface": "khp/2 kit.motion@0.1.0",
+		"repo": "KitionAI/kition-motion",
+		"build": "source",
+		"commit": "16723b1274d4ac28ce15850b860a7622d0ff4cdd",
+		"source": "https://github.com/KitionAI/kition-motion/tree/16723b1274d4ac28ce15850b860a7622d0ff4cdd",
+		"server": "kition-kits 0.1.0",
+		"sdk": "kition 0.3.0 (kit protocol kition-kit/2, index format 1)",
+		"tools": [
+			"motion_inspect",
+			"motion_commands",
+			"motion_run",
+			"motion_draft_ready",
+			"motion_draft_reopen",
+			"motion_query",
+			"motion_batch",
+			"motion_check",
+			"motion_export",
+			"motion_create"
+		]
+	},
+	"file": "Concert title.kmotion",
+	"fixture": {
+		"en": "A four-second title card made by this script with the kit’s own commands before the session starts.",
+		"zh-cn": "一段四秒的标题卡，由本脚本在会话开始前用 kit 自己的命令做好。"
+	},
+	"mediaNote": {
+		"en": "The clips are the kit’s own MP4 exports of the project before the edit and of the draft, scaled to 960 px wide and re-encoded smaller with ffmpeg.",
+		"zh-cn": "视频是 kit 自己导出的 MP4（修改前的项目和草稿），用 ffmpeg 缩到 960 像素宽并重新压缩。"
+	},
+	"steps": [
+		{
+			"tool": "motion_inspect",
+			"args": {
+				"path": "Concert title.kmotion",
+				"preview": true,
+				"target": {
+					"range": [
+						0,
+						3.9
+					],
+					"frames": 6
+				},
+				"maxSize": 1200
+			},
+			"status": "ok",
+			"summary": "Opened `Concert title.kmotion`: 1280 × 720",
+			"note": {
+				"en": "Open the project: its composition and layers as JSON, each with an id, and six frames of the four seconds as the kit renders them. The clip is the kit’s own export of the project as it is.",
+				"zh-cn": "打开这个项目：合成和图层以 JSON 列出，每个都有 id，再加上 kit 渲染的四秒里的六帧。视频是 kit 自己导出的当前项目。"
+			},
+			"preview": {
+				"video": {
+					"mp4": "/sessions/motion/before.mp4",
+					"webm": "/sessions/motion/before.webm",
+					"duration": 4.0
+				},
+				"image": "/sessions/motion/before.webp",
+				"width": 960,
+				"height": 540,
+				"alt": {
+					"en": "The kit’s export of the title card before the edit: the title and the date stand still.",
+					"zh-cn": "kit 导出的修改前的标题卡：标题和日期都是静止的。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": true,
+				"details": {
+					"comp": {
+						"duration": 4.0,
+						"frameRate": 30.0,
+						"height": 720,
+						"id": 1,
+						"name": "Comp 1",
+						"width": 1280
+					},
+					"design": [
+						{
+							"code": "design.flat-background",
+							"message": "The frame is flat: a plain colour or a plain linear gradient, with no vignette, radial light or grain. Judges call such frames flat and template-like. Give the background depth: a radial ramp of its own colour, lighter behind the subject an…",
+							"try": [
+								"effect.apply {\"effect\":\"Gradient Ramp\",\"layers\":[4],\"params\":{\"end\":[1472.0,288.0],\"endColor\":\"#070f17\",\"shape\":1,\"start\":[640.0,288.0],\"startColor\":\"#3a4a58\"}}",
+								"effect.apply {\"effect\":\"CC Vignette\",\"layers\":[4],\"params\":{\"amount\":60}}"
+							]
+						},
+						{
+							"code": "design.no-depth",
+							"message": "No element has a glow or a shadow (\"Date\", \"Title\"), so everything sits flat on the background. A soft outer glow on the key elements (numbers, rings, icons, the title) and a shadow under cards give depth.",
+							"try": [
+								"layer.style.add {\"layers\":[74,35],\"params\":{\"color\":\"#ffffff\",\"opacity\":60,\"size\":25.0},\"style\":\"outerGlow\"}",
+								"layer.style.add {\"layers\":[74,35],\"params\":{\"distance\":9.0,\"opacity\":45,\"size\":22.0},\"style\":\"dropShadow\"}"
+							]
+						},
+						{
+							"code": "design.thin-type",
+							"message": "\"Date\" is set in a light or regular weight; on video, thin type reads faint. Titles look finished in SemiBold or Bold, secondary text in Medium or heavier.",
+							"try": [
+								"layer.setText {layer, style: SemiBold}",
+								"text.fonts {query} (the styles a family has)"
+							]
+						},
+						{
+							"code": "design.static-text",
+							"message": "\"Date\", \"Title\" never move. Text presets give per-word or per-character entrances in one step (text.presets lists them: blurSlide, letterpress, typewriter, …).",
+							"try": [
+								"layer.applyTextPreset {layer, preset}",
+								"text.presets {}"
+							]
+						}
+					],
+					"info": {
+						"background": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"duration": 4.0,
+						"frameRate": 30.0,
+						"height": 720,
+						"id": 1,
+						"layers": [
+							{
+								"animated": "[…]",
+								"blendMode": "Normal",
+								"id": 74,
+								"in": 0.0,
+								"index": 1,
+								"label": "Red",
+								"name": "Date",
+								"out": 4.0,
+								"parent": null,
+								"start": 0.0,
+								"stretch": 100.0,
+								"switches": "{…}",
+								"trackMatte": null,
+								"type": "Text"
+							},
+							{
+								"animated": "[…]",
+								"blendMode": "Normal",
+								"id": 35,
+								"in": 0.0,
+								"index": 2,
+								"label": "Red",
+								"name": "Title",
+								"out": 4.0,
+								"parent": null,
+								"start": 0.0,
+								"stretch": 100.0,
+								"switches": "{…}",
+								"trackMatte": null,
+								"type": "Text"
+							},
+							{
+								"animated": "[…]",
+								"blendMode": "Normal",
+								"id": 4,
+								"in": 0.0,
+								"index": 3,
+								"label": "Red",
+								"name": "Background",
+								"out": 4.0,
+								"parent": null,
+								"start": 0.0,
+								"stretch": 100.0,
+								"switches": "{…}",
+								"trackMatte": null,
+								"type": "Solid"
+							}
+						],
+						"name": "Comp 1",
+						"preserveFrameRate": false,
+						"preserveResolution": false,
+						"width": 1280,
+						"workArea": [
+							0.0,
+							4.0
+						]
+					},
+					"items": 3
+				},
+				"dirty": false,
+				"interface": "khp/2 kit.motion@0.1.0",
+				"path": "Concert title.kmotion",
+				"preview": {
+					"columns": 3,
+					"comp": 1,
+					"frames": [
+						{
+							"frame": 0,
+							"label": "0 s",
+							"time": 0.0
+						},
+						{
+							"frame": 23,
+							"label": "0.767 s",
+							"time": 0.7666666666666667
+						},
+						{
+							"frame": 46,
+							"label": "1.533 s",
+							"time": 1.5333333333333334
+						},
+						{
+							"frame": 70,
+							"label": "2.333 s",
+							"time": 2.3333333333333335
+						},
+						{
+							"frame": 93,
+							"label": "3.1 s",
+							"time": 3.1
+						},
+						{
+							"frame": 117,
+							"label": "3.9 s",
+							"time": 3.9
+						}
+					],
+					"height": 450,
+					"mimeType": "image/png",
+					"rows": 2,
+					"scale": 0.3106770833333333,
+					"width": 1198
+				},
+				"revision": "ydg1",
+				"summary": "1280 × 720"
+			}
+		},
+		{
+			"tool": "motion_commands",
+			"args": {
+				"path": "Concert title.kmotion",
+				"query": "text preset"
+			},
+			"status": "ok",
+			"summary": "2 commands have every word of `text preset`, 61 more some of them; showing the best 12.",
+			"note": {
+				"en": "Search the command catalogue for text animations.",
+				"zh-cn": "在命令目录里搜索文字动画的命令。"
+			},
+			"result": {
+				"allWords": 2,
+				"commands": [
+					{
+						"id": "layer.applyTextPreset",
+						"title": "Apply Text Animation Preset",
+						"description": "Applies a built-in text animation to a text `layer`: `preset` typewriter, fadeUpCharacters, bounceInWords, trackingIn, scramble, blurIn,…"
+					},
+					{
+						"id": "text.presets",
+						"title": "Text Animation Presets",
+						"description": "Lists the built-in text animation presets (id, name, description) layer.applyTextPreset accepts, the promo presets included."
+					},
+					{
+						"id": "animation.browsePresets",
+						"title": "Browse Presets",
+						"description": "Editor window only: opens the animation preset browser."
+					},
+					{
+						"id": "paint.brushPreset",
+						"title": "Brush Preset",
+						"description": "Chooses a brush preset for later paint strokes by index or name (`preset`); without `preset` returns the preset names."
+					},
+					{
+						"id": "paint.presets",
+						"title": "Brush Presets",
+						"description": "Lists the brush presets with index, name, diameter, angle, roundness, hardness and spacing."
+					}
+				],
+				"total": 63
+			}
+		},
+		{
+			"tool": "motion_run",
+			"args": {
+				"path": "Concert title.kmotion",
+				"draft": true,
+				"steps": [
+					{
+						"command": "layer.applyTextPreset",
+						"params": {
+							"layer": 35,
+							"preset": "blurSlide",
+							"start": 0.2
+						}
+					},
+					{
+						"command": "layer.setText",
+						"params": {
+							"layer": 74,
+							"text": "Sunday 19 April, 6 pm",
+							"fill": "#f2c14e"
+						}
+					},
+					{
+						"command": "layer.applyTextPreset",
+						"params": {
+							"layer": 74,
+							"preset": "fadeUpCharacters",
+							"start": 1.0
+						}
+					}
+				]
+			},
+			"status": "ok",
+			"summary": "Ran 3 commands on your draft of `Concert title.kmotion`; the file is unchanged until the person merges the draft.",
+			"note": {
+				"en": "The request: give the title an entrance, change the date and show it in amber, and bring the date in after the title. In a draft.",
+				"zh-cn": "要求是：给标题加一个出场动画，改日期并用琥珀色显示，让日期在标题之后出现。写进草稿。"
+			},
+			"result": {
+				"changes": {
+					"changed": [
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"comp.attrs.motion_blur_samples"
+							],
+							"id": 1,
+							"type": "Item"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"… 2 more"
+							],
+							"fields": [
+								"attrs.switches.motion_blur",
+								"props.children.0.children.4.children",
+								"props.children.0.children.4.children.0",
+								"props.children.0.children.4.children.0.children.0",
+								"props.children.0.children.4.children.0.children.0.children.0",
+								"props.children.0.children.4.children.0.children.0.children.0.children.0",
+								"props.children.0.children.4.children.0.children.0.children.0.children.1",
+								"props.children.0.children.4.children.0.children.1",
+								"… 3 more"
+							],
+							"id": 35,
+							"type": "Layer"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"… 18 more"
+							],
+							"fields": [
+								"props.children.0.children.0.value.v.fill.0",
+								"props.children.0.children.0.value.v.fill.1",
+								"props.children.0.children.0.value.v.fill.2",
+								"props.children.0.children.0.value.v.text",
+								"props.children.0.children.4.children",
+								"props.children.0.children.4.children.0",
+								"props.children.0.children.4.children.0.children.0",
+								"props.children.0.children.4.children.0.children.0.children.0",
+								"… 19 more"
+							],
+							"id": 74,
+							"type": "Layer"
+						}
+					],
+					"created": [],
+					"deleted": [],
+					"moved": []
+				},
+				"completed": [
+					{
+						"command": "layer.applyTextPreset",
+						"result": {
+							"animators": [
+								97603131801603
+							],
+							"end": 1.0666666666666669,
+							"preset": "blurSlide",
+							"units": "words"
+						}
+					},
+					{
+						"command": "layer.setText"
+					},
+					{
+						"command": "layer.applyTextPreset",
+						"result": {
+							"animators": [
+								97603131801624
+							]
+						}
+					}
+				],
+				"diagnostics": {
+					"new": [],
+					"resolved": [
+						{
+							"code": "motion.static-text",
+							"fix": {
+								"command": "layer.applyTextPreset",
+								"params": "{…}"
+							},
+							"message": "\"Date\" never moves; a text preset gives it a per-word entrance in one step.",
+							"severity": "info",
+							"target": {
+								"path": "comp:1/layer:74"
+							}
+						},
+						{
+							"code": "motion.static-text",
+							"fix": {
+								"command": "layer.applyTextPreset",
+								"params": "{…}"
+							},
+							"message": "\"Title\" never moves; a text preset gives it a per-word entrance in one step.",
+							"severity": "info",
+							"target": {
+								"path": "comp:1/layer:35"
+							}
+						}
+					]
+				},
+				"document": {
+					"canRedo": false,
+					"canUndo": false,
+					"details": {
+						"comp": {
+							"duration": 4.0,
+							"frameRate": 30.0,
+							"height": 720,
+							"id": 1,
+							"name": "Comp 1",
+							"width": 1280
+						},
+						"design": [
+							{
+								"code": "design.flat-background",
+								"message": "The frame is flat: a plain colour or a plain linear gradient, with no vignette, radial light or grain. Judges call such frames flat and template-like. Give the background depth: a radial ramp of its own colour, lighter behind the subject an…",
+								"try": "[…]"
+							},
+							{
+								"code": "design.no-depth",
+								"message": "No element has a glow or a shadow (\"Date\", \"Title\"), so everything sits flat on the background. A soft outer glow on the key elements (numbers, rings, icons, the title) and a shadow under cards give depth.",
+								"try": "[…]"
+							},
+							{
+								"code": "design.thin-type",
+								"message": "\"Date\" is set in a light or regular weight; on video, thin type reads faint. Titles look finished in SemiBold or Bold, secondary text in Medium or heavier.",
+								"try": "[…]"
+							}
+						],
+						"info": {
+							"background": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"duration": 4.0,
+							"frameRate": 30.0,
+							"height": 720,
+							"id": 1,
+							"layers": [
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"name": "Comp 1",
+							"preserveFrameRate": false,
+							"preserveResolution": false,
+							"width": 1280,
+							"workArea": [
+								0.0,
+								4.0
+							]
+						},
+						"items": 3
+					},
+					"dirty": true,
+					"draft": true,
+					"path": "Concert title.kmotion",
+					"summary": "1280 × 720"
+				},
+				"draft": true,
+				"revision": "rik1",
+				"saved": false
+			}
+		},
+		{
+			"tool": "motion_check",
+			"args": {
+				"path": "Concert title.kmotion",
+				"draft": true
+			},
+			"status": "ok",
+			"summary": "Checked your draft of `Concert title.kmotion`: no errors, no warnings, 3 notes.",
+			"note": {
+				"en": "Check the draft.",
+				"zh-cn": "检查草稿。"
+			},
+			"result": {
+				"diagnostics": [
+					{
+						"code": "motion.flat-background",
+						"fix": {
+							"command": "effect.apply",
+							"params": {
+								"effect": "Gradient Ramp",
+								"layers": "[…]",
+								"params": "{…}"
+							}
+						},
+						"message": "The frame is flat (one colour or a linear gradient, no radial light or vignette), which reads as plain; a radial ramp of the background's own colour, lighter behind the subject, gives it depth.",
+						"severity": "info",
+						"target": {
+							"path": "item:1"
+						}
+					},
+					{
+						"code": "motion.no-depth",
+						"fix": {
+							"command": "layer.style.add",
+							"params": {
+								"layers": "[…]",
+								"params": "{…}",
+								"style": "outerGlow"
+							}
+						},
+						"message": "No element has a glow or a shadow (\"Date\", \"Title\"), so everything sits flat on the background; a soft outer glow sized for the frame lifts them.",
+						"severity": "info",
+						"target": {
+							"path": "item:1"
+						}
+					},
+					{
+						"code": "motion.thin-type",
+						"fix": {
+							"command": "layer.setText",
+							"params": {
+								"layer": 74,
+								"style": "Medium"
+							}
+						},
+						"message": "\"Date\" is set in a light or regular weight, which reads faint on video; use Medium or heavier.",
+						"severity": "info",
+						"target": {
+							"path": "comp:1/layer:74"
+						}
+					}
+				]
+			}
+		},
+		{
+			"tool": "motion_inspect",
+			"args": {
+				"path": "Concert title.kmotion",
+				"preview": true,
+				"draft": true,
+				"target": {
+					"range": [
+						0,
+						3.9
+					],
+					"frames": 6
+				},
+				"maxSize": 1200
+			},
+			"status": "ok",
+			"summary": "Opened your draft of `Concert title.kmotion`: 1280 × 720",
+			"note": {
+				"en": "Look at six frames of the draft: the title rises out of a blur word by word, and the date follows.",
+				"zh-cn": "看草稿的六帧：标题一个词一个词地从模糊中升起，日期随后出现。"
+			},
+			"preview": {
+				"image": "/sessions/motion/4.webp",
+				"width": 1198,
+				"height": 450,
+				"alt": {
+					"en": "Six frames of the draft: “Spring concert” slides up out of a blur, then “Sunday 19 April, 6 pm” fades up in amber.",
+					"zh-cn": "草稿的六帧：“Spring concert”从模糊中滑上来，随后“Sunday 19 April, 6 pm”以琥珀色渐显。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"details": {
+					"comp": {
+						"duration": 4.0,
+						"frameRate": 30.0,
+						"height": 720,
+						"id": 1,
+						"name": "Comp 1",
+						"width": 1280
+					},
+					"design": [
+						{
+							"code": "design.flat-background",
+							"message": "The frame is flat: a plain colour or a plain linear gradient, with no vignette, radial light or grain. Judges call such frames flat and template-like. Give the background depth: a radial ramp of its own colour, lighter behind the subject an…",
+							"try": [
+								"effect.apply {\"effect\":\"Gradient Ramp\",\"layers\":[4],\"params\":{\"end\":[1472.0,288.0],\"endColor\":\"#070f17\",\"shape\":1,\"start\":[640.0,288.0],\"startColor\":\"#3a4a58\"}}",
+								"effect.apply {\"effect\":\"CC Vignette\",\"layers\":[4],\"params\":{\"amount\":60}}"
+							]
+						},
+						{
+							"code": "design.no-depth",
+							"message": "No element has a glow or a shadow (\"Date\", \"Title\"), so everything sits flat on the background. A soft outer glow on the key elements (numbers, rings, icons, the title) and a shadow under cards give depth.",
+							"try": [
+								"layer.style.add {\"layers\":[74,35],\"params\":{\"color\":\"#ffffff\",\"opacity\":60,\"size\":25.0},\"style\":\"outerGlow\"}",
+								"layer.style.add {\"layers\":[74,35],\"params\":{\"distance\":9.0,\"opacity\":45,\"size\":22.0},\"style\":\"dropShadow\"}"
+							]
+						},
+						{
+							"code": "design.thin-type",
+							"message": "\"Date\" is set in a light or regular weight; on video, thin type reads faint. Titles look finished in SemiBold or Bold, secondary text in Medium or heavier.",
+							"try": [
+								"layer.setText {layer, style: SemiBold}",
+								"text.fonts {query} (the styles a family has)"
+							]
+						}
+					],
+					"info": {
+						"background": [
+							0.0,
+							0.0,
+							0.0
+						],
+						"duration": 4.0,
+						"frameRate": 30.0,
+						"height": 720,
+						"id": 1,
+						"layers": [
+							{
+								"animated": "[…]",
+								"blendMode": "Normal",
+								"id": 74,
+								"in": 0.0,
+								"index": 1,
+								"label": "Red",
+								"name": "Date",
+								"out": 4.0,
+								"parent": null,
+								"start": 0.0,
+								"stretch": 100.0,
+								"switches": "{…}",
+								"trackMatte": null,
+								"type": "Text"
+							},
+							{
+								"animated": "[…]",
+								"blendMode": "Normal",
+								"id": 35,
+								"in": 0.0,
+								"index": 2,
+								"label": "Red",
+								"name": "Title",
+								"out": 4.0,
+								"parent": null,
+								"start": 0.0,
+								"stretch": 100.0,
+								"switches": "{…}",
+								"trackMatte": null,
+								"type": "Text"
+							},
+							{
+								"animated": "[…]",
+								"blendMode": "Normal",
+								"id": 4,
+								"in": 0.0,
+								"index": 3,
+								"label": "Red",
+								"name": "Background",
+								"out": 4.0,
+								"parent": null,
+								"start": 0.0,
+								"stretch": 100.0,
+								"switches": "{…}",
+								"trackMatte": null,
+								"type": "Solid"
+							}
+						],
+						"name": "Comp 1",
+						"preserveFrameRate": false,
+						"preserveResolution": false,
+						"width": 1280,
+						"workArea": [
+							0.0,
+							4.0
+						]
+					},
+					"items": 3
+				},
+				"dirty": true,
+				"draft": true,
+				"interface": "khp/2 kit.motion@0.1.0",
+				"path": "Concert title.kmotion",
+				"preview": {
+					"columns": 3,
+					"comp": 1,
+					"frames": [
+						{
+							"frame": 0,
+							"label": "0 s",
+							"time": 0.0
+						},
+						{
+							"frame": 23,
+							"label": "0.767 s",
+							"time": 0.7666666666666667
+						},
+						{
+							"frame": 46,
+							"label": "1.533 s",
+							"time": 1.5333333333333334
+						},
+						{
+							"frame": 70,
+							"label": "2.333 s",
+							"time": 2.3333333333333335
+						},
+						{
+							"frame": 93,
+							"label": "3.1 s",
+							"time": 3.1
+						},
+						{
+							"frame": 117,
+							"label": "3.9 s",
+							"time": 3.9
+						}
+					],
+					"height": 450,
+					"mimeType": "image/png",
+					"rows": 2,
+					"scale": 0.3106770833333333,
+					"width": 1198
+				},
+				"revision": "rik1",
+				"summary": "1280 × 720"
+			}
+		},
+		{
+			"tool": "motion_export",
+			"args": {
+				"path": "Concert title.kmotion",
+				"draft": true,
+				"format": "mp4",
+				"to": "after.mp4"
+			},
+			"status": "ok",
+			"summary": "Exported your draft of `Concert title.kmotion` as MP4 to `after.mp4` (446953 bytes).",
+			"note": {
+				"en": "Export the draft as a video: the kit renders every frame. This is the clip shown here.",
+				"zh-cn": "把草稿导出成视频：kit 渲染每一帧。这里播放的就是这段视频。"
+			},
+			"result": {
+				"bytes": 446953,
+				"draft": true,
+				"files": [
+					{
+						"created": true,
+						"path": "after.mp4",
+						"version": "5c9f89ae8b2257ab66029a5b871d2dd4b94f03c6ea836f2f888ef1e80fe2f6a2"
+					}
+				],
+				"format": "mp4",
+				"live": false
+			},
+			"preview": {
+				"video": {
+					"mp4": "/sessions/motion/after.mp4",
+					"webm": "/sessions/motion/after.webm",
+					"duration": 4.0
+				},
+				"image": "/sessions/motion/after.webp",
+				"width": 960,
+				"height": 540,
+				"alt": {
+					"en": "The kit’s export of the draft: the title slides up out of a blur, then the new date fades up in amber.",
+					"zh-cn": "kit 导出的草稿：标题从模糊中滑上来，随后新的日期以琥珀色渐显。"
+				}
+			}
+		},
+		{
+			"tool": "motion_draft_ready",
+			"args": {
+				"path": "Concert title.kmotion"
+			},
+			"status": "ok",
+			"summary": "Your draft of `Concert title.kmotion` is ready for review; the person will merge or discard it.",
+			"note": {
+				"en": "Hand the draft to the person, who merges or discards it.",
+				"zh-cn": "把草稿交给人，由人合并或丢弃。"
+			},
+			"result": {
+				"path": "Concert title.kmotion",
+				"state": "ready"
+			}
+		}
+	]
+}

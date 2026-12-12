@@ -1,0 +1,531 @@
+{
+	"source": "Each kit's kit.json on the main branch of its public repository (KitionAI/kition-<kit>), read 2026-11-18.",
+	"visibility": "All 16 repositories checked public with `gh repo view --json visibility` on 2026-11-18.",
+	"kits": [
+		{
+			"kit": "note",
+			"id": "kit.note",
+			"name": "Note",
+			"version": "0.3.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "markdown",
+					"extensions": [
+						"md",
+						"markdown"
+					],
+					"role": "edit"
+				}
+			],
+			"creates": [
+				"md"
+			],
+			"exports": [
+				"html",
+				"pdf"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-note",
+			"commit": "55958c11da4249af22cf21d2d9cad50179f0c09c"
+		},
+		{
+			"kit": "table",
+			"id": "kit.table",
+			"name": "Table",
+			"version": "0.4.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "ktable",
+					"extensions": [
+						"ktable"
+					],
+					"role": "edit"
+				}
+			],
+			"creates": [
+				"ktable"
+			],
+			"exports": [
+				"csv",
+				"md"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-table",
+			"commit": "d858d1c91e425bd693fe88d9395b563c2c0bc19b"
+		},
+		{
+			"kit": "board",
+			"id": "kit.board",
+			"name": "Board",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "kboard",
+					"extensions": [
+						"kboard"
+					],
+					"role": "edit"
+				}
+			],
+			"creates": [
+				"kboard"
+			],
+			"exports": [
+				"png",
+				"svg",
+				"pdf"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-board",
+			"commit": "d4bc018f1654528dfb181ec8487efa42252eceeb"
+		},
+		{
+			"kit": "doc",
+			"id": "kit.doc",
+			"name": "Doc",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "docx",
+					"extensions": [
+						"docx"
+					],
+					"role": "edit"
+				},
+				{
+					"id": "html",
+					"extensions": [
+						"html",
+						"htm"
+					],
+					"role": "view"
+				}
+			],
+			"creates": [
+				"docx"
+			],
+			"exports": [
+				"pdf",
+				"png"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-doc",
+			"commit": "1b00044864d53042cd32ea0be566db6da5c72e0a"
+		},
+		{
+			"kit": "sheet",
+			"id": "kit.sheet",
+			"name": "Sheet",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "xlsx",
+					"extensions": [
+						"xlsx"
+					],
+					"role": "edit"
+				},
+				{
+					"id": "xlsm",
+					"extensions": [
+						"xlsm"
+					],
+					"role": "edit"
+				},
+				{
+					"id": "xltx",
+					"extensions": [
+						"xltx",
+						"xltm"
+					],
+					"role": "view"
+				},
+				{
+					"id": "xls",
+					"extensions": [
+						"xls",
+						"xlt",
+						"et",
+						"ett"
+					],
+					"role": "view"
+				},
+				{
+					"id": "xlsb",
+					"extensions": [
+						"xlsb"
+					],
+					"role": "view"
+				},
+				{
+					"id": "ods",
+					"extensions": [
+						"ods"
+					],
+					"role": "view"
+				},
+				{
+					"id": "csv",
+					"extensions": [
+						"csv"
+					],
+					"role": "view"
+				}
+			],
+			"creates": [
+				"xlsx"
+			],
+			"exports": [
+				"pdf",
+				"csv",
+				"html",
+				"png",
+				"xltx"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-sheet",
+			"commit": "99a871bb025a9375c669a09d3171186784e0942b"
+		},
+		{
+			"kit": "slide",
+			"id": "kit.slide",
+			"name": "Slide",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "slide",
+					"extensions": [
+						"kslide"
+					],
+					"role": "edit"
+				},
+				{
+					"id": "pptx",
+					"extensions": [
+						"pptx"
+					],
+					"role": "edit"
+				}
+			],
+			"creates": [
+				"kslide"
+			],
+			"exports": [
+				"pdf",
+				"png",
+				"jpg"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-slide",
+			"commit": "07254159e12bcc4f52ba4f90b540638c57747fa7"
+		},
+		{
+			"kit": "pdf",
+			"id": "kit.pdf",
+			"name": "PDF",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "pdf",
+					"extensions": [
+						"pdf"
+					],
+					"role": "edit"
+				}
+			],
+			"creates": [
+				"pdf"
+			],
+			"exports": [],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-pdf",
+			"commit": "f1003946c65cd7e09d2f8f76a9cfca788f411274"
+		},
+		{
+			"kit": "html",
+			"id": "kit.html",
+			"name": "HTML",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "html",
+					"extensions": [
+						"html",
+						"htm"
+					],
+					"role": "edit"
+				}
+			],
+			"creates": [
+				"html"
+			],
+			"exports": [],
+			"drafts": false,
+			"repo": "https://github.com/KitionAI/kition-html",
+			"commit": "023e1811a0fba05f4ef2ee396bd05ec703908225"
+		},
+		{
+			"kit": "photo",
+			"id": "kit.photo",
+			"name": "Photo",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "psd",
+					"extensions": [
+						"psd",
+						"psb"
+					],
+					"role": "edit"
+				},
+				{
+					"id": "photo",
+					"extensions": [
+						"kphoto"
+					],
+					"role": "edit"
+				}
+			],
+			"creates": [
+				"psd"
+			],
+			"exports": [
+				"png",
+				"jpg",
+				"tiff",
+				"webp"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-photo",
+			"commit": "e511ae24a4c01dd4f1463ccf03c7813f6048f374"
+		},
+		{
+			"kit": "vector",
+			"id": "kit.vector",
+			"name": "Vector",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "vector",
+					"extensions": [
+						"kvector"
+					],
+					"role": "edit"
+				},
+				{
+					"id": "vector-import",
+					"extensions": [
+						"svg",
+						"ai",
+						"eps"
+					],
+					"role": "view"
+				}
+			],
+			"creates": [
+				"kvector"
+			],
+			"exports": [
+				"svg",
+				"pdf",
+				"png"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-vector",
+			"commit": "f642e7bbc8ca091fbd91a7145af988eb31600ccc"
+		},
+		{
+			"kit": "layout",
+			"id": "kit.layout",
+			"name": "Layout",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "layout",
+					"extensions": [
+						"klayout"
+					],
+					"role": "edit"
+				},
+				{
+					"id": "layout-import",
+					"extensions": [
+						"idml"
+					],
+					"role": "view"
+				}
+			],
+			"creates": [
+				"klayout"
+			],
+			"exports": [
+				"pdf",
+				"png",
+				"jpg",
+				"html",
+				"idml",
+				"epub"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-layout",
+			"commit": "2f4a94552cde69743d5ca51c5dac83e5107b404d"
+		},
+		{
+			"kit": "design",
+			"id": "kit.design",
+			"name": "Design",
+			"version": "0.1.0",
+			"level": "agent-ready",
+			"formats": [
+				{
+					"id": "design",
+					"extensions": [
+						"kdesign"
+					],
+					"role": "edit"
+				},
+				{
+					"id": "design-import",
+					"extensions": [
+						"fig",
+						"sketch"
+					],
+					"role": "view"
+				}
+			],
+			"creates": [
+				"kdesign"
+			],
+			"exports": [
+				"png",
+				"jpg",
+				"svg",
+				"pdf"
+			],
+			"drafts": false,
+			"repo": "https://github.com/KitionAI/kition-design",
+			"commit": "e127f568552136cfc2a5ce61553ce30652937ac6"
+		},
+		{
+			"kit": "film",
+			"id": "kit.film",
+			"name": "Film",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "film",
+					"extensions": [
+						"kfilm"
+					],
+					"role": "edit"
+				}
+			],
+			"creates": [
+				"kfilm"
+			],
+			"exports": [
+				"mp4"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-film",
+			"commit": "8281b2bb9efa78429f504d671d5d388a2c421276"
+		},
+		{
+			"kit": "motion",
+			"id": "kit.motion",
+			"name": "Motion",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "motion",
+					"extensions": [
+						"kmotion"
+					],
+					"role": "edit"
+				}
+			],
+			"creates": [
+				"kmotion"
+			],
+			"exports": [
+				"mp4"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-motion",
+			"commit": "16723b1274d4ac28ce15850b860a7622d0ff4cdd"
+		},
+		{
+			"kit": "cad",
+			"id": "kit.cad",
+			"name": "CAD",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "cad",
+					"extensions": [
+						"dxf"
+					],
+					"role": "edit"
+				}
+			],
+			"creates": [
+				"dxf"
+			],
+			"exports": [
+				"pdf",
+				"svg",
+				"png"
+			],
+			"drafts": true,
+			"repo": "https://github.com/KitionAI/kition-cad",
+			"commit": "81d3e3cce344a68f4e103e0be6ecd947e6c8e570"
+		},
+		{
+			"kit": "scene",
+			"id": "kit.scene",
+			"name": "Scene",
+			"version": "0.1.0",
+			"level": "basic",
+			"formats": [
+				{
+					"id": "kscene",
+					"extensions": [
+						"kscene"
+					],
+					"role": "edit"
+				}
+			],
+			"creates": [
+				"kscene"
+			],
+			"exports": [
+				"glb",
+				"gltf",
+				"obj",
+				"stl",
+				"fbx",
+				"usda",
+				"usdc",
+				"usdz",
+				"png"
+			],
+			"drafts": false,
+			"repo": "https://github.com/KitionAI/kition-scene",
+			"commit": "afa92f1848b70c14e62a7fbf19bcda7714491246"
+		}
+	]
+}

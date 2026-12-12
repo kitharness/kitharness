@@ -1,0 +1,380 @@
+---
+/**
+ * KitSwitcher: several recorded sessions behind a row of tabs named by file kind, for the home
+ * page's hero. Each tab is one kit; switching swaps the session with a short fade and restarts
+ * its replay. Deep link: `#kit=<id>`. After a replay plays to the end on its own, the next tab
+ * opens, until the reader clicks or types anything (never with reduced motion).
+ *
+ *   <KitSwitcher lang={lang} tabs={[{ id: 'slide', label: 'Slides', ext: '.pptx', icon: 'slide',
+ *     session, href: 'https://github.com/…', line: '…' }, …]} />
+ *
+ * Only the first tab's session is in the page as HTML; the others are inert <template>s, so their
+ * pictures load only when their tab opens. Without JavaScript the first session's steps are
+ * listed and the tabs are plain links (to each kit's repository).
+ */
+import SessionReplay from './SessionReplay.astro';
+import type { Lang } from './i18n';
+
+export interface KitTab {
+	id: string;
+	label: string;
+	ext?: string;
+	icon: 'scene' | 'motion' | 'photo' | 'slide' | 'sheet' | 'doc' | 'pdf' | 'vector' | 'code';
+	session: Record<string, any>;
+	/** Where the tab links without JavaScript (the kit's source). */
+	href: string;
+	/** One line over the replay: what this kit is. */
+	line: string;
+}
+
+interface Props {
+	lang: Lang;
+	tabs: KitTab[];
+	label: string;
+}
+const { lang, tabs, label } = Astro.props;
+const first = tabs[0];
+---
+
+<div class="kits" data-kit-switcher data-pagefind-ignore>
+	<div class="tabs-wrap">
+		<div class="tabs" data-tabs aria-label={label}>
+			{
+				tabs.map((tab, i) => (
+					<a class:list={['tab', { on: i === 0 }]} href={tab.href} id={`kit-tab-${tab.id}`} data-kit={tab.id}>
+						<svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+							{tab.icon === 'scene' && (
+								<>
+									<path d="M10 2.5 16.5 6v8L10 17.5 3.5 14V6z" />
+									<path d="M3.5 6 10 9.5 16.5 6M10 9.5v8" />
+								</>
+							)}
+							{tab.icon === 'motion' && (
+								<>
+									<rect x="2.5" y="4" width="15" height="12" rx="1.5" />
+									<path d="M8.5 7.5v5l4-2.5z" />
+								</>
+							)}
+							{tab.icon === 'photo' && (
+								<>
+									<rect x="2.5" y="3.5" width="15" height="13" rx="1.5" />
+									<circle cx="13" cy="7.5" r="1.5" />
+									<path d="m3 14.5 4.5-5 3.5 3.5 2-2 4 4" />
+								</>
+							)}
+							{tab.icon === 'slide' && (
+								<>
+									<rect x="2.5" y="4" width="15" height="10" rx="1.2" />
+									<path d="M5.5 7.5h6M5.5 10.5h4M10 14v2.5M7 16.5h6" />
+								</>
+							)}
+							{tab.icon === 'sheet' && (
+								<>
+									<rect x="3" y="3" width="14" height="14" rx="1.2" />
+									<path d="M3 7.5h14M3 12h14M8 3v14" />
+								</>
+							)}
+							{tab.icon === 'doc' && (
+								<>
+									<path d="M5 2.5h7l3.5 3.5v11.5H5z" />
+									<path d="M7.5 9h5.5M7.5 11.5h5.5M7.5 14h3.5" />
+								</>
+							)}
+							{tab.icon === 'pdf' && (
+								<>
+									<path d="M5 2.5h7l3.5 3.5v11.5H5z" />
+									<path d="M12 2.5V6h3.5" />
+									<rect x="7" y="9.5" width="6" height="4" rx="0.6" />
+								</>
+							)}
+							{tab.icon === 'vector' && (
+								<>
+									<path d="M3.5 15.5C6 8 14 12 16.5 4.5" />
+									<rect x="2" y="14" width="3" height="3" rx="0.4" />
+									<rect x="15" y="3" width="3" height="3" rx="0.4" />
+									<path d="M3.5 15.5 9 7.5" stroke-dasharray="1.5 1.5" />
+								</>
+							)}
+							{tab.icon === 'code' && (
+								<>
+									<path d="M5 2.5h7l3.5 3.5v11.5H5z" />
+									<path d="M8.5 9.5 7 11.5l1.5 2M11.5 9.5l1.5 2-1.5 2" />
+								</>
+							)}
+						</svg>
+						<span class="tab-label">{tab.label}</span>
+						{tab.ext && <span class="mono tab-ext">{tab.ext}</span>}
+					</a>
+				))
+			}
+		</div>
+	</div>
+	<p class="kit-line" data-kit-line aria-live="polite">{first.line}</p>
+	<div class="stage" data-stage>
+		<div class="pane" data-pane={first.id}>
+			<SessionReplay session={first.session} lang={lang} />
+		</div>
+	</div>
+	{
+		tabs.map((tab) => (
+			<template data-template={tab.id} data-line={tab.line}>
+				<div class="pane" data-pane={tab.id}>
+					<SessionReplay session={tab.session} lang={lang} />
+				</div>
+			</template>
+		))
+	}
+</div>
+
+<script>
+	type Switcher = HTMLElement & { _kits?: boolean };
+
+	function setup(root: Switcher) {
+		if (root._kits) return;
+		root._kits = true;
+		const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-kit]')];
+		const ids = tabs.map((t) => t.dataset.kit!);
+		const list = root.querySelector<HTMLElement>('[data-tabs]')!;
+		const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+		const line = root.querySelector<HTMLElement>('[data-kit-line]')!;
+		const templates = new Map([...root.querySelectorAll<HTMLTemplateElement>('template[data-template]')].map((t) => [t.dataset.template!, t]));
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let current = ids[0];
+		let touched = false;
+		let advance: number | undefined;
+		let swapping: number | undefined;
+
+		list.setAttribute('role', 'tablist');
+		stage.setAttribute('role', 'tabpanel');
+		stage.id = stage.id || 'kit-panel';
+		tabs.forEach((t) => {
+			t.setAttribute('role', 'tab');
+			t.setAttribute('aria-controls', stage.id);
+		});
+
+		function mark() {
+			tabs.forEach((t) => {
+				const on = t.dataset.kit === current;
+				t.classList.toggle('on', on);
+				t.setAttribute('aria-selected', String(on));
+				t.tabIndex = on ? 0 : -1;
+			});
+			stage.setAttribute('aria-labelledby', `kit-tab-${current}`);
+			// Keep the chosen tab visible in the scrolling row, without scrolling the page.
+			const tab = tabs[ids.indexOf(current)];
+			const l = tab.offsetLeft - list.offsetLeft;
+			if (l < list.scrollLeft || l + tab.offsetWidth > list.scrollLeft + list.clientWidth) {
+				list.scrollTo({ left: Math.max(0, l - 24), behavior: reduce ? 'auto' : 'smooth' });
+			}
+		}
+
+		function select(id: string, opts: { user?: boolean; focus?: boolean } = {}) {
+			clearTimeout(advance);
+			if (opts.user) touched = true;
+			if (opts.focus) tabs[ids.indexOf(id)]?.focus();
+			if (opts.user) history.replaceState(null, '', `#kit=${id}`);
+			if (id === current && !swapping) return;
+			current = id;
+			mark();
+			stage.querySelectorAll('[data-replay]').forEach((r) => r.dispatchEvent(new CustomEvent('khp:replay-stop')));
+			const tpl = templates.get(id);
+			if (!tpl) return;
+			line.textContent = tpl.dataset.line ?? '';
+			const swap = () => {
+				swapping = undefined;
+				// Never shrink: a shorter session must not pull the page below it up.
+				stage.style.minHeight = `${Math.max(stage.offsetHeight, parseFloat(stage.style.minHeight) || 0)}px`;
+				stage.replaceChildren(document.importNode(tpl.content, true));
+				const replay = stage.querySelector('[data-replay]');
+				replay?.dispatchEvent(new CustomEvent('khp:replay-mount', { bubbles: true }));
+				stage.classList.remove('is-out');
+			};
+			clearTimeout(swapping);
+			if (reduce) swap();
+			else {
+				stage.classList.add('is-out');
+				swapping = window.setTimeout(swap, 180);
+			}
+		}
+
+		root.classList.add('is-live');
+		mark();
+
+		list.addEventListener('click', (e) => {
+			const tab = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-kit]');
+			if (!tab) return;
+			e.preventDefault();
+			select(tab.dataset.kit!, { user: true });
+		});
+		list.addEventListener('keydown', (e) => {
+			const i = ids.indexOf(current);
+			const to =
+				e.key === 'ArrowRight' ? (i + 1) % ids.length
+				: e.key === 'ArrowLeft' ? (i - 1 + ids.length) % ids.length
+				: e.key === 'Home' ? 0
+				: e.key === 'End' ? ids.length - 1
+				: -1;
+			if (to < 0) return;
+			e.preventDefault();
+			select(ids[to], { user: true, focus: true });
+		});
+
+		// Stop moving on by itself as soon as the reader does anything.
+		const stop = () => {
+			touched = true;
+			clearTimeout(advance);
+		};
+		document.addEventListener('pointerdown', stop, { once: true });
+		root.addEventListener('keydown', stop);
+		root.addEventListener('khp:replay-end', (e) => {
+			if (touched || reduce) return;
+			if (!stage.contains(e.target as Node)) return;
+			advance = window.setTimeout(() => {
+				if (!touched) select(ids[(ids.indexOf(current) + 1) % ids.length]);
+			}, 2600);
+		});
+
+		const fromHash = () => {
+			const m = /^#kit=([\w-]+)$/.exec(location.hash);
+			if (m && ids.includes(m[1]) && m[1] !== current) select(m[1]);
+			if (m) touched = true;
+		};
+		window.addEventListener('hashchange', fromHash);
+		// After the replay script has set up the first session.
+		setTimeout(fromHash, 0);
+	}
+
+	document.querySelectorAll<Switcher>('[data-kit-switcher]').forEach(setup);
+</script>
+
+<style>
+	.kits {
+		min-width: 0;
+	}
+	.tabs-wrap {
+		position: relative;
+		margin-bottom: var(--space-3);
+	}
+	.tabs-wrap::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		width: 2rem;
+		background: linear-gradient(90deg, transparent, var(--color-bg));
+		pointer-events: none;
+	}
+	@media (min-width: 64rem) {
+		.tabs-wrap::after {
+			display: none;
+		}
+	}
+	.tabs {
+		display: flex;
+		gap: 0.35rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+		padding: 0.25rem 2rem 0.25rem 0.1rem;
+		scroll-padding-inline: 1rem;
+	}
+	@media (min-width: 64rem) {
+		.tabs {
+			flex-wrap: wrap;
+			overflow: visible;
+			padding-right: 0;
+		}
+	}
+	.tabs::-webkit-scrollbar {
+		display: none;
+	}
+	.tab {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.5rem 0.85rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-pill);
+		background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+		color: var(--color-text-muted);
+		font-size: var(--fs-sm);
+		font-weight: 520;
+		line-height: 1.2;
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			color var(--dur-fast) var(--ease),
+			border-color var(--dur-fast) var(--ease),
+			background-color var(--dur-fast) var(--ease);
+	}
+	.tab:hover {
+		color: var(--color-text);
+		border-color: var(--color-border-strong);
+	}
+	.is-live .tab.on,
+	.tab.on {
+		color: var(--color-text);
+		border-color: var(--color-accent-line);
+		background: var(--color-accent-soft);
+	}
+	.tab:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+	.icon {
+		width: 16px;
+		height: 16px;
+		flex-shrink: 0;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.tab.on .icon {
+		color: var(--color-accent);
+	}
+	.tab-ext {
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.tab.on .tab-ext {
+		color: var(--color-text-muted);
+	}
+	.kit-line {
+		min-height: 1.5em;
+		margin-bottom: var(--space-3);
+		font-size: var(--fs-xs);
+		color: var(--color-text-muted);
+	}
+	@media (max-width: 40rem) {
+		.kit-line {
+			min-height: 4.5em;
+		}
+	}
+	.stage {
+		transition:
+			opacity 0.18s var(--ease),
+			transform 0.18s var(--ease);
+	}
+	.stage.is-out {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	/* Captions differ in length between kits: reserve room so the page below does not jump. */
+	.stage :global(.caption) {
+		min-height: 4.8em;
+		align-content: flex-start;
+	}
+	@media (max-width: 40rem) {
+		.stage :global(.caption) {
+			min-height: 9.5em;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.stage {
+			transition: none;
+		}
+	}
+</style>

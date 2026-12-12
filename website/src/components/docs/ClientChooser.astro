@@ -1,0 +1,228 @@
+---
+/**
+ * ClientChooser: tabs over rich content (prose, code blocks, headings), for docs pages written in
+ * MDX. Each choice is a named slot; the slot's first heading keeps its anchor, and a link to that
+ * anchor (#codex) opens the matching tab. The choice is remembered under `group` and shared with
+ * CodeTabs of the same group (both store the label in localStorage `khp-tabs:<group>`).
+ * Without JavaScript every panel is shown, one after another, under its own heading.
+ *
+ *   <ClientChooser lang="en" group="mcp-client" choices={[
+ *     { slot: 'claude-code', label: 'Claude Code' },
+ *     { slot: 'codex', label: 'Codex' },
+ *   ]}>
+ *   <div slot="claude-code">
+ *
+ *   ### Claude Code
+ *   …Markdown…
+ *
+ *   </div>
+ *   …
+ *   </ClientChooser>
+ *
+ * Props: choices ({ slot, label, hint? }[]), group (storage key), lang, label (aria label of the tab list).
+ */
+import type { Lang } from '../locale';
+
+interface Choice {
+	slot: string;
+	label: string;
+	hint?: string;
+}
+interface Props {
+	choices: Choice[];
+	lang: Lang;
+	group?: string;
+	label?: string;
+}
+const { choices, group, lang } = Astro.props;
+const label = Astro.props.label ?? (lang === 'zh-cn' ? '选择客户端' : 'Choose a client');
+const uid = `cc-${Math.random().toString(36).slice(2, 8)}`;
+const panels = await Promise.all(choices.map((c) => Astro.slots.render(c.slot)));
+---
+
+<div class="cc" data-client-chooser data-group={group}>
+	<div class="cc-bar" role="tablist" aria-label={label} hidden>
+		{
+			choices.map((c, i) => (
+				<button type="button" role="tab" id={`${uid}-tab-${i}`} aria-controls={`${uid}-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-label={c.label}>
+					<span class="cc-name">{c.label}</span>
+					{c.hint && <span class="cc-hint">{c.hint}</span>}
+				</button>
+			))
+		}
+	</div>
+	{
+		choices.map((c, i) => (
+			<div class="cc-panel" role="tabpanel" id={`${uid}-panel-${i}`} aria-labelledby={`${uid}-tab-${i}`} data-index={i}>
+				<Fragment set:html={panels[i]} />
+			</div>
+		))
+	}
+</div>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-client-chooser]').forEach((root) => {
+		if (root.dataset.ready) return;
+		root.dataset.ready = '1';
+		root.classList.add('is-live');
+		const bar = root.querySelector<HTMLElement>('.cc-bar')!;
+		bar.hidden = false;
+		const tabs = [...bar.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		const panels = [...root.querySelectorAll<HTMLElement>('.cc-panel')];
+		const key = root.dataset.group ? `khp-tabs:${root.dataset.group}` : null;
+		const select = (i: number, store = false) => {
+			tabs.forEach((t, j) => {
+				t.setAttribute('aria-selected', String(i === j));
+				t.tabIndex = i === j ? 0 : -1;
+			});
+			panels.forEach((p, j) => (p.hidden = i !== j));
+			if (store && key) {
+				try {
+					localStorage.setItem(key, tabs[i].dataset.label || '');
+				} catch {}
+			}
+		};
+		// Which panel holds an element with this id (a heading anchor)?
+		const panelOf = (hash: string) => {
+			if (!hash || hash === '#') return -1;
+			let el: Element | null = null;
+			try {
+				el = root.querySelector(`[id="${CSS.escape(decodeURIComponent(hash.slice(1)))}"]`);
+			} catch {}
+			return el ? panels.findIndex((p) => p.contains(el)) : -1;
+		};
+		let start = panelOf(location.hash);
+		if (start < 0 && key) {
+			try {
+				const saved = localStorage.getItem(key);
+				start = tabs.findIndex((t) => t.dataset.label === saved);
+			} catch {}
+		}
+		select(Math.max(0, start));
+		tabs.forEach((tab, i) => {
+			tab.addEventListener('click', () => select(i, true));
+			tab.addEventListener('keydown', (e) => {
+				const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+				if (!d) return;
+				e.preventDefault();
+				const n = (i + d + tabs.length) % tabs.length;
+				tabs[n].focus();
+				select(n, true);
+			});
+		});
+		window.addEventListener('hashchange', () => {
+			const i = panelOf(location.hash);
+			if (i >= 0) {
+				select(i);
+				document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+			}
+		});
+	});
+</script>
+
+<style>
+	.cc {
+		margin-top: 1.25rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+	}
+	.cc-bar {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		gap: 0;
+		border-bottom: 1px solid var(--color-border);
+	}
+	.cc-bar[hidden] {
+		display: none;
+	}
+	.cc-bar button {
+		position: relative;
+		display: grid;
+		gap: 0.1rem;
+		margin: 0;
+		padding: 0.8rem 1rem 0.85rem;
+		border: 0;
+		border-inline-end: 1px solid var(--color-border);
+		background: none;
+		text-align: start;
+		color: var(--color-text-muted);
+		font: inherit;
+		cursor: pointer;
+		transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+	}
+	.cc-bar button:last-child {
+		border-inline-end: 0;
+	}
+	.cc-bar button:hover {
+		color: var(--color-text);
+		background: var(--color-surface);
+	}
+	.cc-bar button[aria-selected='true'] {
+		color: var(--color-text);
+		background: var(--color-bg);
+	}
+	.cc-bar button[aria-selected='true']::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 -1px;
+		height: 2px;
+		background: var(--color-accent);
+	}
+	.cc-name {
+		font-size: var(--fs-sm);
+		font-weight: 600;
+	}
+	.cc-hint {
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.cc-panel {
+		padding: 0.25rem 1.25rem 1.25rem;
+		background: var(--color-bg);
+		border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+	}
+	.cc-panel + .cc-panel {
+		border-top: 1px solid var(--color-border);
+	}
+	.is-live .cc-panel + .cc-panel {
+		border-top: 0;
+	}
+	.cc-panel[hidden] {
+		display: none;
+	}
+	/* With the tabs live, the panel's own heading repeats the tab: keep it for anchors and the table
+	   of contents, but make it a small label. */
+	.is-live .cc-panel > :global(div > .sl-heading-wrapper:first-child) {
+		margin-top: 0.9rem;
+	}
+	.is-live .cc-panel > :global(div > .sl-heading-wrapper:first-child h3) {
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		font-weight: 500;
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+	@media (max-width: 40rem) {
+		.cc-bar button {
+			padding: 0.7rem 0.6rem;
+		}
+		.cc-name {
+			font-size: var(--fs-xs);
+		}
+		.cc-hint {
+			display: none;
+		}
+		.cc-panel {
+			padding-inline: 0.8rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.cc-bar button {
+			transition: none;
+		}
+	}
+</style>

@@ -1,0 +1,1304 @@
+{
+	"id": "photo",
+	"kind": "recording",
+	"recorded": "2026-11-18",
+	"driver": "scripted",
+	"driverNote": {
+		"en": "Every call was made by a fixed script (scripts/record-kits.py), not chosen by a model. Kit Photo 0.1.0, served over MCP by kition 0.3.0 (the Kition SDK’s command line).",
+		"zh-cn": "每次调用都由固定脚本（scripts/record-kits.py）发出，不是模型选的。kit：Photo 0.1.0，由 kition 0.3.0（Kition SDK 的命令行）通过 MCP 提供。"
+	},
+	"kit": {
+		"id": "kit.photo",
+		"name": "Photo",
+		"version": "0.1.0",
+		"level": "basic",
+		"interface": "khp/2 kit.photo@0.1.0",
+		"repo": "KitionAI/kition-photo",
+		"build": "source",
+		"commit": "e511ae24a4c01dd4f1463ccf03c7813f6048f374",
+		"source": "https://github.com/KitionAI/kition-photo/tree/e511ae24a4c01dd4f1463ccf03c7813f6048f374",
+		"server": "kition-kits 0.1.0",
+		"sdk": "kition 0.3.0 (kit protocol kition-kit/2, index format 1)",
+		"tools": [
+			"photo_inspect",
+			"photo_commands",
+			"photo_run",
+			"photo_draft_ready",
+			"photo_draft_reopen",
+			"photo_query",
+			"photo_batch",
+			"photo_check",
+			"photo_export",
+			"photo_create"
+		]
+	},
+	"file": "Hills at dusk.psd",
+	"fixture": {
+		"en": "A 1200 × 800 landscape composed by this script from a gradient and shape layers with the kit’s own commands, before the session starts. No photograph.",
+		"zh-cn": "一张 1200 × 800 的风景，由本脚本在会话开始前用 kit 自己的命令，以渐变和形状图层拼成，不是照片。"
+	},
+	"schemaMismatches": [
+		"photo_inspect: photo_inspect: [1.0, 1.0] is not of type 'number'\n\nFailed validating 'type' in schema[0]['properties']['preview']['properties']['scale']:\n    {'type': 'number'}\n\nOn instance['preview']['scale']:\n    [1.0, 1.0]"
+	],
+	"steps": [
+		{
+			"tool": "photo_inspect",
+			"args": {
+				"path": "Hills at dusk.psd",
+				"preview": true,
+				"maxSize": 1200
+			},
+			"status": "ok",
+			"summary": "Opened `Hills at dusk.psd`: 1200 x 800 px, Rgb, 8-bit, 7 layers",
+			"note": {
+				"en": "Open the image: its layers as JSON, each with an id, and the picture as the kit renders it.",
+				"zh-cn": "打开这张图：图层以 JSON 列出，每个都有 id，再加上 kit 渲染出来的画面。"
+			},
+			"preview": {
+				"image": "/sessions/photo/0.webp",
+				"width": 1200,
+				"height": 800,
+				"alt": {
+					"en": "The image as the kit rendered it: hills at dusk under a pink and orange sky, with a pale sun.",
+					"zh-cn": "kit 渲染的画面：粉橙色天空下黄昏的山丘，一轮淡黄的太阳。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"details": {
+					"channels": {
+						"alpha": [],
+						"colors": [
+							{
+								"name": "Red",
+								"visible": true
+							},
+							{
+								"name": "Green",
+								"visible": true
+							},
+							{
+								"name": "Blue",
+								"visible": true
+							}
+						],
+						"composite": "RGB",
+						"compositeVisible": true,
+						"layerMaskView": null,
+						"quickMask": null
+					},
+					"depth": 8,
+					"height": 800,
+					"lastAppliedComp": null,
+					"layerComps": [],
+					"layers": [
+						{
+							"blend": "Normal",
+							"bounds": [
+								0,
+								700,
+								1200,
+								100
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 7,
+							"kind": "Shape",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Lake",
+							"opacity": 1.0,
+							"shape": {
+								"fill": "#151428",
+								"kind": "rect",
+								"stroke": null
+							},
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								317,
+								470,
+								866,
+								315
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 6,
+							"kind": "Shape",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Near hill",
+							"opacity": 1.0,
+							"shape": {
+								"fill": "#1d1b33",
+								"kind": "polygon",
+								"stroke": null
+							},
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								0,
+								330,
+								640,
+								420
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 5,
+							"kind": "Shape",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Left hill",
+							"opacity": 1.0,
+							"shape": {
+								"fill": "#2a2744",
+								"kind": "polygon",
+								"stroke": null
+							},
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								580,
+								360,
+								620,
+								390
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 4,
+							"kind": "Shape",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Far hill",
+							"opacity": 1.0,
+							"shape": {
+								"fill": "#3a3558",
+								"kind": "polygon",
+								"stroke": null
+							},
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								700,
+								300,
+								240,
+								240
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 3,
+							"kind": "Shape",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Sun",
+							"opacity": 1.0,
+							"shape": {
+								"fill": "#ffd98a",
+								"kind": "ellipse",
+								"stroke": null
+							},
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								0,
+								0,
+								1200,
+								800
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"fillContent": {
+								"gradient": "{…}"
+							},
+							"hasMask": false,
+							"id": 2,
+							"kind": "Fill",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Gradient Fill 1",
+							"opacity": 1.0,
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								0,
+								0,
+								1200,
+								800
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 1,
+							"kind": "Pixel",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": true,
+								"transparency": true
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Background",
+							"opacity": 1.0,
+							"visible": true
+						}
+					],
+					"measurement": {
+						"count": 0,
+						"countGroups": 0,
+						"ruler": null,
+						"scale": "1 pixels = 1.0000 pixels"
+					},
+					"mode": "Rgb",
+					"name": "Hills at dusk.psd",
+					"notes": [],
+					"resolution": 72.0,
+					"timeline": null,
+					"variables": null,
+					"width": 1200
+				},
+				"dirty": false,
+				"interface": "khp/2 kit.photo@0.1.0",
+				"path": "Hills at dusk.psd",
+				"preview": {
+					"background": "transparent",
+					"drawn": {
+						"composite": true
+					},
+					"height": 800,
+					"mapping": "image x = 0 + px / 1, image y = 0 + py / 1",
+					"region": [
+						0,
+						0,
+						1200,
+						800
+					],
+					"scale": [
+						1.0,
+						1.0
+					],
+					"width": 1200
+				},
+				"revision": "wzt1",
+				"summary": "1200 x 800 px, Rgb, 8-bit, 7 layers"
+			}
+		},
+		{
+			"tool": "photo_commands",
+			"args": {
+				"path": "Hills at dusk.psd",
+				"query": "hue saturation adjustment layer"
+			},
+			"status": "ok",
+			"summary": "4 commands have every word of `hue saturation adjustment layer`, 492 more some of them; showing the best 12.",
+			"note": {
+				"en": "Search the command catalogue for an adjustment that changes the colours without touching the layers under it.",
+				"zh-cn": "在命令目录里搜索一种调整：改变颜色，但不改动下面的图层。"
+			},
+			"result": {
+				"allWords": 4,
+				"commands": [
+					{
+						"id": "layer.newAdjustmentLayer.hueSaturation",
+						"title": "Hue/Saturation…",
+						"description": "Adds an editable Hue/Saturation adjustment layer above the active layer, which shifts `hue` (−180–180), `saturation` and `lightness` for…"
+					},
+					{
+						"id": "image.adjustments.hueSaturation",
+						"title": "Hue/Saturation…",
+						"description": "Hue/Saturation on the active pixel layer (inside the selection), destructively: shifts `hue` (−180–180), `saturation` and `lightness` for…"
+					},
+					{
+						"id": "layer.newAdjustmentLayer.vibrance",
+						"title": "Vibrance…",
+						"description": "Adds an editable Vibrance adjustment layer above the active layer, which raises saturation mostly in muted colors and protects skin tones…"
+					},
+					{
+						"id": "image.adjustments.vibrance",
+						"title": "Vibrance…",
+						"description": "Vibrance on the active pixel layer (inside the selection), destructively: raises saturation mostly in muted colors and protects skin tones…"
+					},
+					{
+						"id": "image.adjustments.replaceColor",
+						"title": "Replace Color…",
+						"description": "Selects pixels near `color` within `fuzziness` (0–200) and shifts their `hue`, `saturation` and `lightness`; destructive."
+					}
+				],
+				"total": 496
+			}
+		},
+		{
+			"tool": "photo_run",
+			"args": {
+				"path": "Hills at dusk.psd",
+				"draft": true,
+				"steps": [
+					{
+						"command": "layer.newAdjustmentLayer.hueSaturation",
+						"params": {
+							"hue": -140,
+							"saturation": 10
+						}
+					},
+					{
+						"command": "image.crop",
+						"params": {
+							"x": 0,
+							"y": 125,
+							"width": 1200,
+							"height": 675
+						}
+					},
+					{
+						"command": "text.add",
+						"params": {
+							"x": 64,
+							"y": 150,
+							"text": "Morning in the hills",
+							"size": 60,
+							"color": "#ffffff"
+						}
+					}
+				]
+			},
+			"status": "ok",
+			"summary": "Ran 3 commands on your draft of `Hills at dusk.psd`; the file is unchanged until the person merges the draft.",
+			"note": {
+				"en": "The request: a cool morning version, cropped to 16:9, with a title. An adjustment layer shifts the colours and stays editable; the crop and the title follow. All in a draft.",
+				"zh-cn": "要求是：做一个清冷的早晨版本，裁成 16:9，加上标题。调整图层改变颜色，之后还能再改；然后裁剪、加标题。全部写进草稿。"
+			},
+			"result": {
+				"changes": {
+					"changed": [
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"… 3 more"
+							],
+							"fields": [
+								"tiles.0,2",
+								"tiles.0,3",
+								"tiles.1,2",
+								"tiles.1,3",
+								"tiles.2,2",
+								"tiles.2,3",
+								"tiles.3,2",
+								"tiles.3,3",
+								"… 3 more"
+							],
+							"id": 1,
+							"type": "Layer"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"… 3 more"
+							],
+							"fields": [
+								"props.data.live.rect.1",
+								"props.data.path.subpaths.0.knots.*.anchor.y",
+								"props.data.path.subpaths.0.knots.0.in_ctrl.y",
+								"props.data.path.subpaths.0.knots.0.out_ctrl.y",
+								"props.data.path.subpaths.0.knots.1.in_ctrl.y",
+								"props.data.path.subpaths.0.knots.1.out_ctrl.y",
+								"props.data.path.subpaths.0.knots.2.in_ctrl.y",
+								"props.data.path.subpaths.0.knots.2.out_ctrl.y",
+								"… 3 more"
+							],
+							"id": 3,
+							"type": "Layer"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"… 3 more"
+							],
+							"fields": [
+								"props.data.live.rect.1",
+								"props.data.path.subpaths.0.knots.0.anchor.y",
+								"props.data.path.subpaths.0.knots.0.in_ctrl.y",
+								"props.data.path.subpaths.0.knots.0.out_ctrl.y",
+								"props.data.path.subpaths.0.knots.1.anchor.y",
+								"props.data.path.subpaths.0.knots.1.in_ctrl.y",
+								"props.data.path.subpaths.0.knots.1.out_ctrl.y",
+								"props.data.path.subpaths.0.knots.2.anchor.y",
+								"… 3 more"
+							],
+							"id": 4,
+							"type": "Layer"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"… 3 more"
+							],
+							"fields": [
+								"props.data.live.rect.1",
+								"props.data.path.subpaths.0.knots.0.anchor.y",
+								"props.data.path.subpaths.0.knots.0.in_ctrl.y",
+								"props.data.path.subpaths.0.knots.0.out_ctrl.y",
+								"props.data.path.subpaths.0.knots.1.anchor.y",
+								"props.data.path.subpaths.0.knots.1.in_ctrl.y",
+								"props.data.path.subpaths.0.knots.1.out_ctrl.y",
+								"props.data.path.subpaths.0.knots.2.anchor.y",
+								"… 3 more"
+							],
+							"id": 5,
+							"type": "Layer"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"… 3 more"
+							],
+							"fields": [
+								"props.data.live.rect.1",
+								"props.data.path.subpaths.0.knots.0.anchor.y",
+								"props.data.path.subpaths.0.knots.0.in_ctrl.y",
+								"props.data.path.subpaths.0.knots.0.out_ctrl.y",
+								"props.data.path.subpaths.0.knots.1.anchor.y",
+								"props.data.path.subpaths.0.knots.1.in_ctrl.y",
+								"props.data.path.subpaths.0.knots.1.out_ctrl.y",
+								"props.data.path.subpaths.0.knots.2.anchor.y",
+								"… 3 more"
+							],
+							"id": 6,
+							"type": "Layer"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"props.data.live.rect.1",
+								"props.data.path.subpaths.0.knots.*.anchor.y",
+								"props.data.path.subpaths.0.knots.*.in_ctrl.y",
+								"props.data.path.subpaths.0.knots.*.out_ctrl.y",
+								"~bounds"
+							],
+							"id": 7,
+							"type": "Layer"
+						},
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"height"
+							],
+							"id": "image",
+							"type": "Image"
+						}
+					],
+					"created": [
+						{
+							"at": {
+								"field": "layers",
+								"index": 7,
+								"parent": "image"
+							},
+							"fields": [
+								"blend",
+								"clipped",
+								"effects",
+								"fillOpacity",
+								"kind",
+								"locks",
+								"mask",
+								"mask.props",
+								"… 5 more"
+							],
+							"id": 8,
+							"type": "Layer",
+							"values": {
+								"blend": "Normal",
+								"clipped": false,
+								"effects": "{…}",
+								"fillOpacity": 1,
+								"kind": "adjustment",
+								"locks": "{…}",
+								"mask": "8.mask",
+								"mask.props": "{…}",
+								"name": "Hue/Saturation 1",
+								"number": 8,
+								"opacity": 1,
+								"props": "{…}",
+								"visible": true
+							}
+						},
+						{
+							"at": {
+								"field": "layers",
+								"index": 8,
+								"parent": "image"
+							},
+							"fields": [
+								"blend",
+								"clipped",
+								"effects",
+								"fillOpacity",
+								"kind",
+								"locks",
+								"name",
+								"number",
+								"… 3 more"
+							],
+							"id": 9,
+							"type": "Layer",
+							"values": {
+								"blend": "Normal",
+								"clipped": false,
+								"effects": "{…}",
+								"fillOpacity": 1,
+								"kind": "text",
+								"locks": "{…}",
+								"name": "Morning in the hills",
+								"number": 9,
+								"opacity": 1,
+								"props": "{…}",
+								"visible": true
+							}
+						}
+					],
+					"deleted": [],
+					"moved": []
+				},
+				"completed": [
+					{
+						"command": "layer.newAdjustmentLayer.hueSaturation",
+						"result": {
+							"layer": 8
+						}
+					},
+					{
+						"command": "image.crop",
+						"result": {
+							"height": 675,
+							"width": 1200,
+							"x": 0,
+							"y": 125
+						}
+					},
+					{
+						"command": "text.add",
+						"result": {
+							"bounds": [
+								68,
+								104,
+								532,
+								60
+							],
+							"layer": 9
+						}
+					}
+				],
+				"diagnostics": {
+					"new": [],
+					"resolved": []
+				},
+				"document": {
+					"canRedo": false,
+					"canUndo": false,
+					"details": {
+						"channels": {
+							"alpha": [],
+							"colors": [
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"composite": "RGB",
+							"compositeVisible": true,
+							"layerMaskView": null,
+							"quickMask": null
+						},
+						"depth": 8,
+						"height": 675,
+						"lastAppliedComp": null,
+						"layerComps": [],
+						"layers": [
+							{
+								"blend": "Normal",
+								"bounds": "[…]",
+								"clipped": false,
+								"fill": 1.0,
+								"hasMask": false,
+								"id": 9,
+								"kind": "Type",
+								"labelColor": "none",
+								"linkGroup": null,
+								"locks": "{…}",
+								"maskEnabled": null,
+								"maskLinked": null,
+								"name": "Morning in the hills",
+								"opacity": 1.0,
+								"text": "{…}",
+								"visible": true
+							},
+							{
+								"adjustment": "{…}",
+								"adjustmentKind": "hueSaturation",
+								"adjustmentParams": "{…}",
+								"blend": "Normal",
+								"bounds": null,
+								"clipped": false,
+								"fill": 1.0,
+								"hasMask": true,
+								"id": 8,
+								"kind": "Adjustment",
+								"labelColor": "none",
+								"linkGroup": null,
+								"locks": "{…}",
+								"maskEnabled": true,
+								"maskLinked": true,
+								"name": "Hue/Saturation 1",
+								"opacity": 1.0,
+								"visible": true
+							},
+							{
+								"blend": "Normal",
+								"bounds": "[…]",
+								"clipped": false,
+								"fill": 1.0,
+								"hasMask": false,
+								"id": 7,
+								"kind": "Shape",
+								"labelColor": "none",
+								"linkGroup": null,
+								"locks": "{…}",
+								"maskEnabled": null,
+								"maskLinked": null,
+								"name": "Lake",
+								"opacity": 1.0,
+								"shape": "{…}",
+								"visible": true
+							},
+							{
+								"blend": "Normal",
+								"bounds": "[…]",
+								"clipped": false,
+								"fill": 1.0,
+								"hasMask": false,
+								"id": 6,
+								"kind": "Shape",
+								"labelColor": "none",
+								"linkGroup": null,
+								"locks": "{…}",
+								"maskEnabled": null,
+								"maskLinked": null,
+								"name": "Near hill",
+								"opacity": 1.0,
+								"shape": "{…}",
+								"visible": true
+							},
+							{
+								"blend": "Normal",
+								"bounds": "[…]",
+								"clipped": false,
+								"fill": 1.0,
+								"hasMask": false,
+								"id": 5,
+								"kind": "Shape",
+								"labelColor": "none",
+								"linkGroup": null,
+								"locks": "{…}",
+								"maskEnabled": null,
+								"maskLinked": null,
+								"name": "Left hill",
+								"opacity": 1.0,
+								"shape": "{…}",
+								"visible": true
+							},
+							{
+								"blend": "Normal",
+								"bounds": "[…]",
+								"clipped": false,
+								"fill": 1.0,
+								"hasMask": false,
+								"id": 4,
+								"kind": "Shape",
+								"labelColor": "none",
+								"linkGroup": null,
+								"locks": "{…}",
+								"maskEnabled": null,
+								"maskLinked": null,
+								"name": "Far hill",
+								"opacity": 1.0,
+								"shape": "{…}",
+								"visible": true
+							},
+							{
+								"blend": "Normal",
+								"bounds": "[…]",
+								"clipped": false,
+								"fill": 1.0,
+								"hasMask": false,
+								"id": 3,
+								"kind": "Shape",
+								"labelColor": "none",
+								"linkGroup": null,
+								"locks": "{…}",
+								"maskEnabled": null,
+								"maskLinked": null,
+								"name": "Sun",
+								"opacity": 1.0,
+								"shape": "{…}",
+								"visible": true
+							},
+							{
+								"blend": "Normal",
+								"bounds": "[…]",
+								"clipped": false,
+								"fill": 1.0,
+								"fillContent": "{…}",
+								"hasMask": false,
+								"id": 2,
+								"kind": "Fill",
+								"labelColor": "none",
+								"linkGroup": null,
+								"locks": "{…}",
+								"maskEnabled": null,
+								"maskLinked": null,
+								"name": "Gradient Fill 1",
+								"opacity": 1.0,
+								"visible": true
+							},
+							"… 1 more"
+						],
+						"measurement": {
+							"count": 0,
+							"countGroups": 0,
+							"ruler": null,
+							"scale": "1 pixels = 1.0000 pixels"
+						},
+						"mode": "Rgb",
+						"name": "Hills at dusk.psd",
+						"notes": [],
+						"resolution": 72.0,
+						"timeline": null,
+						"variables": null,
+						"width": 1200
+					},
+					"dirty": true,
+					"draft": true,
+					"path": "Hills at dusk.psd",
+					"summary": "1200 x 675 px, Rgb, 8-bit, 9 layers"
+				},
+				"draft": true,
+				"revision": "cir1",
+				"saved": false
+			}
+		},
+		{
+			"tool": "photo_check",
+			"args": {
+				"path": "Hills at dusk.psd",
+				"draft": true
+			},
+			"status": "ok",
+			"summary": "Checked your draft of `Hills at dusk.psd`: the kit found nothing wrong.",
+			"note": {
+				"en": "Check the draft.",
+				"zh-cn": "检查草稿。"
+			},
+			"result": {
+				"diagnostics": []
+			}
+		},
+		{
+			"tool": "photo_inspect",
+			"args": {
+				"path": "Hills at dusk.psd",
+				"draft": true,
+				"preview": true,
+				"maxSize": 1200
+			},
+			"status": "ok",
+			"summary": "Opened your draft of `Hills at dusk.psd`: 1200 x 675 px, Rgb, 8-bit, 9 layers",
+			"note": {
+				"en": "Look at the image again as rendered now.",
+				"zh-cn": "再看一遍现在渲染出来的画面。"
+			},
+			"preview": {
+				"image": "/sessions/photo/4.webp",
+				"width": 1200,
+				"height": 675,
+				"alt": {
+					"en": "The draft: the same scene shifted to morning colours (a blue sky, green hills, a lilac sun), cropped to 16:9, with the title “Morning in the hills”.",
+					"zh-cn": "草稿：同一个画面换成早晨的颜色（蓝天、绿山、淡紫的太阳），裁成 16:9，加上标题“Morning in the hills”。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"details": {
+					"channels": {
+						"alpha": [],
+						"colors": [
+							{
+								"name": "Red",
+								"visible": true
+							},
+							{
+								"name": "Green",
+								"visible": true
+							},
+							{
+								"name": "Blue",
+								"visible": true
+							}
+						],
+						"composite": "RGB",
+						"compositeVisible": true,
+						"layerMaskView": null,
+						"quickMask": null
+					},
+					"depth": 8,
+					"height": 675,
+					"lastAppliedComp": null,
+					"layerComps": [],
+					"layers": [
+						{
+							"blend": "Normal",
+							"bounds": [
+								68,
+								104,
+								532,
+								60
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 9,
+							"kind": "Type",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Morning in the hills",
+							"opacity": 1.0,
+							"text": {
+								"font": "Inter",
+								"sizePt": 60.0,
+								"text": "Morning in the hills",
+								"weight": 400
+							},
+							"visible": true
+						},
+						{
+							"adjustment": {
+								"HueSaturation": "{…}"
+							},
+							"adjustmentKind": "hueSaturation",
+							"adjustmentParams": {
+								"blues": "{…}",
+								"colorize": false,
+								"cyans": "{…}",
+								"greens": "{…}",
+								"hue": -140.0,
+								"lightness": 0.0,
+								"magentas": "{…}",
+								"reds": "{…}",
+								"saturation": 10.0,
+								"yellows": "{…}"
+							},
+							"blend": "Normal",
+							"bounds": null,
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": true,
+							"id": 8,
+							"kind": "Adjustment",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": true,
+							"maskLinked": true,
+							"name": "Hue/Saturation 1",
+							"opacity": 1.0,
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								0,
+								575,
+								1200,
+								100
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 7,
+							"kind": "Shape",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Lake",
+							"opacity": 1.0,
+							"shape": {
+								"fill": "#151428",
+								"kind": "rect",
+								"stroke": null
+							},
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								317,
+								345,
+								866,
+								315
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 6,
+							"kind": "Shape",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Near hill",
+							"opacity": 1.0,
+							"shape": {
+								"fill": "#1d1b33",
+								"kind": "polygon",
+								"stroke": null
+							},
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								0,
+								205,
+								640,
+								420
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 5,
+							"kind": "Shape",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Left hill",
+							"opacity": 1.0,
+							"shape": {
+								"fill": "#2a2744",
+								"kind": "polygon",
+								"stroke": null
+							},
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								580,
+								235,
+								620,
+								390
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 4,
+							"kind": "Shape",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Far hill",
+							"opacity": 1.0,
+							"shape": {
+								"fill": "#3a3558",
+								"kind": "polygon",
+								"stroke": null
+							},
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								700,
+								175,
+								240,
+								240
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"hasMask": false,
+							"id": 3,
+							"kind": "Shape",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Sun",
+							"opacity": 1.0,
+							"shape": {
+								"fill": "#ffd98a",
+								"kind": "ellipse",
+								"stroke": null
+							},
+							"visible": true
+						},
+						{
+							"blend": "Normal",
+							"bounds": [
+								0,
+								0,
+								1200,
+								675
+							],
+							"clipped": false,
+							"fill": 1.0,
+							"fillContent": {
+								"gradient": "{…}"
+							},
+							"hasMask": false,
+							"id": 2,
+							"kind": "Fill",
+							"labelColor": "none",
+							"linkGroup": null,
+							"locks": {
+								"all": false,
+								"artboard": false,
+								"pixels": false,
+								"position": false,
+								"transparency": false
+							},
+							"maskEnabled": null,
+							"maskLinked": null,
+							"name": "Gradient Fill 1",
+							"opacity": 1.0,
+							"visible": true
+						},
+						"… 1 more"
+					],
+					"measurement": {
+						"count": 0,
+						"countGroups": 0,
+						"ruler": null,
+						"scale": "1 pixels = 1.0000 pixels"
+					},
+					"mode": "Rgb",
+					"name": "Hills at dusk.psd",
+					"notes": [],
+					"resolution": 72.0,
+					"timeline": null,
+					"variables": null,
+					"width": 1200
+				},
+				"dirty": true,
+				"draft": true,
+				"interface": "khp/2 kit.photo@0.1.0",
+				"path": "Hills at dusk.psd",
+				"preview": {
+					"background": "transparent",
+					"drawn": {
+						"composite": true
+					},
+					"height": 675,
+					"mapping": "image x = 0 + px / 1, image y = 0 + py / 1",
+					"region": [
+						0,
+						0,
+						1200,
+						675
+					],
+					"scale": [
+						1.0,
+						1.0
+					],
+					"width": 1200
+				},
+				"revision": "cir1",
+				"summary": "1200 x 675 px, Rgb, 8-bit, 9 layers"
+			}
+		},
+		{
+			"tool": "photo_draft_ready",
+			"args": {
+				"path": "Hills at dusk.psd"
+			},
+			"status": "ok",
+			"summary": "Your draft of `Hills at dusk.psd` is ready for review; the person will merge or discard it.",
+			"note": {
+				"en": "Hand the draft to the person, who merges or discards it. The layers stay editable in the .psd.",
+				"zh-cn": "把草稿交给人，由人合并或丢弃。图层在 .psd 里仍然可以编辑。"
+			},
+			"result": {
+				"path": "Hills at dusk.psd",
+				"state": "ready"
+			}
+		}
+	]
+}

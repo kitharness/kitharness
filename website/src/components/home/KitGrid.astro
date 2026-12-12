@@ -1,0 +1,201 @@
+---
+// "Many kits": the 16 kinds of file the reference implementation's kits serve, read from each
+// kit's kit.json (src/data/kits.json), in a fixed order, each linking to its public repository.
+import kits from '../../data/kits.json';
+import { href, type Lang } from '../site/i18n';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const zh = lang === 'zh-cn';
+const L = (en: string, cn: string) => (zh ? cn : en);
+const names: Record<string, string> = {
+	note: '笔记',
+	table: '数据表',
+	board: '白板',
+	doc: '文档',
+	sheet: '表格',
+	slide: '幻灯片',
+	pdf: 'PDF',
+	html: '网页',
+	photo: '图片',
+	vector: '矢量图',
+	layout: '排版',
+	design: '界面设计',
+	film: '视频剪辑',
+	motion: '动态图形',
+	cad: 'CAD 图纸',
+	scene: '3D 场景',
+};
+const rows = kits.kits.map((k) => {
+	const edit = k.formats.filter((f) => f.role === 'edit').flatMap((f) => f.extensions);
+	const view = k.formats.filter((f) => f.role !== 'edit').flatMap((f) => f.extensions);
+	return { ...k, label: zh ? names[k.kit] ?? k.name : k.name, edit, view };
+});
+---
+
+<section class="kit-grid" aria-labelledby="kits-title" data-pagefind-ignore>
+	<div class="container">
+		<div class="head">
+			<h2 id="kits-title">{L('One protocol, 16 kinds of file', '一套协议，16 类文件')}</h2>
+			<p class="sub">
+				{
+					L(
+						'These are the kits of the reference implementation, built by the protocol’s maintainer, Kition. All of them have public source. khp’s repository adds a small example kit that wraps python-docx. Anyone can build a kit for a kind of file:',
+						'这些是参考实现里的 kit，由协议的维护者 Kition 开发，源码都是公开的。khp 仓库里另有一个包装 python-docx 的小示例 kit。任何人都可以为某一类文件做一个 kit：'
+					)
+				}{' '}
+				<a href={href(lang, '/implement/')}>{L('implement a kit', '实现一个 kit')} →</a>
+			</p>
+		</div>
+		<ul class="grid">
+			{
+				rows.map((k) => (
+					<li>
+						<a href={k.repo} class="kit">
+							<span class="top">
+								<span class="name">{k.label}</span>
+								<span class="mono tier" title={L('The tier this kit’s kit.json declares', '这个 kit 的 kit.json 声明的等级')}>
+									{k.level}
+								</span>
+							</span>
+							<span class="mono exts">
+								{k.edit.map((e) => (
+									<span class="ext">.{e}</span>
+								))}
+								{k.view.length > 0 && (
+									<span class="opens">
+										{L('opens', '可读')} {k.view.slice(0, 4).map((e) => `.${e}`).join(' ')}
+										{k.view.length > 4 && ` +${k.view.length - 4}`}
+									</span>
+								)}
+							</span>
+							<span class="mono meta">
+								{k.id} {k.version}
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+		<p class="foot mono">
+			{L('From each kit’s kit.json, read', '数据来自各 kit 的 kit.json，读取于')} 2026-11-18 · github.com/KitionAI/kition-&lt;kit&gt;
+		</p>
+	</div>
+</section>
+
+<style>
+	.kit-grid {
+		padding-block: clamp(2.5rem, 2rem + 2vw, 4rem);
+		border-top: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--color-border);
+		background: var(--color-bg-raised);
+	}
+	.head {
+		display: grid;
+		gap: var(--space-3);
+		margin-bottom: var(--space-5);
+	}
+	@media (min-width: 64rem) {
+		.head {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+			gap: var(--space-7);
+			align-items: end;
+		}
+	}
+	h2 {
+		font-size: var(--fs-2xl);
+		line-height: var(--lh-tight);
+		letter-spacing: var(--tracking-tight);
+	}
+	.sub {
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+		max-width: 44rem;
+	}
+	.sub a {
+		white-space: nowrap;
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1px;
+		padding: 0;
+		list-style: none;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-border);
+		overflow: hidden;
+	}
+	@media (min-width: 40rem) {
+		.grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 72rem) {
+		.grid {
+			grid-template-columns: repeat(8, minmax(0, 1fr));
+		}
+	}
+	.grid li {
+		display: flex;
+		background: var(--color-bg);
+	}
+	.kit {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		width: 100%;
+		min-height: 6.5rem;
+		padding: 0.8rem 0.85rem 0.75rem;
+		color: var(--color-text);
+		text-decoration: none;
+		transition: background-color var(--dur-fast) var(--ease);
+	}
+	.kit:hover {
+		background: var(--color-surface);
+	}
+	.kit:hover .name {
+		color: var(--color-accent);
+	}
+	.top {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.4rem;
+	}
+	.name {
+		font-weight: 620;
+		font-size: var(--fs-sm);
+	}
+	.tier {
+		padding: 0.05rem 0.35rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		font-size: 0.6rem;
+		color: var(--color-text-muted);
+		white-space: nowrap;
+	}
+	.exts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.15rem 0.45rem;
+		font-size: 0.68rem;
+		color: var(--color-text);
+	}
+	.opens {
+		flex-basis: 100%;
+		color: var(--color-text-faint);
+	}
+	.meta {
+		margin-top: auto;
+		font-size: 0.6rem;
+		color: var(--color-text-faint);
+	}
+	.foot {
+		margin-top: var(--space-3);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+</style>

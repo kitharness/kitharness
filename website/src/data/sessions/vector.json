@@ -1,0 +1,571 @@
+{
+	"id": "vector",
+	"kind": "recording",
+	"recorded": "2026-11-18",
+	"driver": "scripted",
+	"driverNote": {
+		"en": "Every call was made by a fixed script (scripts/record-kits.py), not chosen by a model. Kit Vector 0.1.0, served over MCP by kition 0.3.0 (the Kition SDK’s command line).",
+		"zh-cn": "每次调用都由固定脚本（scripts/record-kits.py）发出，不是模型选的。kit：Vector 0.1.0，由 kition 0.3.0（Kition SDK 的命令行）通过 MCP 提供。"
+	},
+	"kit": {
+		"id": "kit.vector",
+		"name": "Vector",
+		"version": "0.1.0",
+		"level": "basic",
+		"interface": "khp/2 kit.vector@0.1.0",
+		"repo": "KitionAI/kition-vector",
+		"build": "source",
+		"commit": "f642e7bbc8ca091fbd91a7145af988eb31600ccc",
+		"source": "https://github.com/KitionAI/kition-vector/tree/f642e7bbc8ca091fbd91a7145af988eb31600ccc",
+		"server": "kition-kits 0.1.0",
+		"sdk": "kition 0.3.0 (kit protocol kition-kit/2, index format 1)",
+		"tools": [
+			"vector_inspect",
+			"vector_commands",
+			"vector_run",
+			"vector_draft_ready",
+			"vector_draft_reopen",
+			"vector_query",
+			"vector_batch",
+			"vector_check",
+			"vector_export",
+			"vector_create"
+		]
+	},
+	"file": "Open day card.kvector",
+	"fixture": {
+		"en": "An 800 × 500 card drawn by this script with the kit’s own commands before the session starts.",
+		"zh-cn": "一张 800 × 500 的卡片，由本脚本在会话开始前用 kit 自己的命令画好。"
+	},
+	"steps": [
+		{
+			"tool": "vector_inspect",
+			"args": {
+				"path": "Open day card.kvector",
+				"preview": true
+			},
+			"status": "ok",
+			"summary": "Opened `Open day card.kvector`: 800 × 500",
+			"note": {
+				"en": "Open the card: the artboard, layers and objects as JSON, each with an id, and the card as the kit renders it.",
+				"zh-cn": "打开这张卡片：画板、图层和对象以 JSON 列出，每个都有 id，再加上 kit 渲染出来的卡片。"
+			},
+			"preview": {
+				"image": "/sessions/vector/0.webp",
+				"width": 800,
+				"height": 500,
+				"alt": {
+					"en": "The card as the kit rendered it: a dark blue card with the title, the date, and a blue circle.",
+					"zh-cn": "kit 渲染的卡片：深蓝底色，标题、日期，以及一个蓝色的圆。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"details": {
+					"artboards": [
+						{
+							"height": 500.0,
+							"name": "Artboard 1",
+							"width": 800.0,
+							"x": 0.0,
+							"y": 0.0
+						}
+					],
+					"colorMode": "Rgb",
+					"layers": [
+						{
+							"bounds": {
+								"height": 500.0,
+								"width": 840.0,
+								"x": 0.0,
+								"y": 0.0
+							},
+							"children": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"clip": false,
+							"color": "#4f80ff",
+							"dimImages": null,
+							"id": 1,
+							"kind": "Layer",
+							"locked": false,
+							"name": "Layer 1",
+							"preview": true,
+							"printable": true,
+							"template": false,
+							"visible": true
+						}
+					],
+					"objects": 6,
+					"origin": [
+						0.0,
+						0.0
+					],
+					"pasteRemembersLayers": false,
+					"units": "Points"
+				},
+				"dirty": false,
+				"interface": "khp/2 kit.vector@0.1.0",
+				"path": "Open day card.kvector",
+				"revision": "ynt2",
+				"summary": "800 × 500"
+			}
+		},
+		{
+			"tool": "vector_commands",
+			"args": {
+				"path": "Open day card.kvector",
+				"query": "set fill rectangle"
+			},
+			"status": "ok",
+			"summary": "No command has every word of `set fill rectangle`; 216 have some of them; showing the best 12.",
+			"note": {
+				"en": "Search the command catalogue for the fill and for a rectangle.",
+				"zh-cn": "在命令目录里搜索填充和矩形的命令。"
+			},
+			"result": {
+				"allWords": 0,
+				"commands": [
+					{
+						"id": "object.slice.setRect",
+						"title": "Set Slice Rectangle",
+						"description": "Moves or resizes a user slice."
+					},
+					{
+						"id": "paint.setFill",
+						"title": "Fill",
+						"description": "Sets the fill of the selection or ids (or the default fill) to a colour, a swatch, a gradient, a pattern or none; a global or spot swatch…"
+					},
+					{
+						"id": "path.setFillRule",
+						"title": "Fill Rule",
+						"description": "Sets the fill rule (non-zero or even-odd) of the selected or given paths and compound paths."
+					},
+					{
+						"id": "shape.rectangle",
+						"title": "Rectangle",
+						"description": "Draws a rectangle at x, y with width and height (optional corner radius and rotation about its centre) in the current layer with the…"
+					},
+					{
+						"id": "path.rectCut",
+						"title": "Rectangle Cut",
+						"description": "Crops the selected paths to a rectangle as real geometry (not a clipping mask)."
+					}
+				],
+				"total": 216
+			}
+		},
+		{
+			"tool": "vector_run",
+			"args": {
+				"path": "Open day card.kvector",
+				"draft": true,
+				"steps": [
+					{
+						"command": "paint.setFill",
+						"params": {
+							"ids": [
+								3
+							],
+							"color": "#F2C14E"
+						}
+					},
+					{
+						"command": "shape.rectangle",
+						"params": {
+							"x": 60,
+							"y": 410,
+							"width": 150,
+							"height": 44,
+							"radius": 22
+						}
+					},
+					{
+						"command": "text.add",
+						"params": {
+							"x": 82,
+							"y": 440,
+							"text": "Free entry",
+							"size": 20,
+							"color": "#12384D"
+						}
+					}
+				]
+			},
+			"status": "ok",
+			"summary": "Ran 3 commands on your draft of `Open day card.kvector`; the file is unchanged until the person merges the draft.",
+			"note": {
+				"en": "The request: make the circle a warm sun and add a “Free entry” badge. The edits go to a draft; the file stays as it was until a person merges.",
+				"zh-cn": "要求是：把圆改成暖色的太阳，再加一个“Free entry”的标签。修改写进草稿，在有人合并之前文件不变。"
+			},
+			"result": {
+				"changes": {
+					"changed": [
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"appearance.items.0.paint.color.b",
+								"appearance.items.0.paint.color.g",
+								"appearance.items.0.paint.color.r"
+							],
+							"id": 3,
+							"type": "Node"
+						}
+					],
+					"created": [
+						{
+							"at": {
+								"field": "nodes",
+								"index": 5,
+								"parent": "1"
+							},
+							"fields": [
+								"appearance",
+								"data",
+								"id",
+								"locked",
+								"visible"
+							],
+							"id": 7,
+							"type": "Node",
+							"values": {
+								"appearance": "{…}",
+								"data": "…",
+								"id": 7,
+								"locked": false,
+								"visible": true
+							}
+						},
+						{
+							"at": {
+								"field": "nodes",
+								"index": 6,
+								"parent": "1"
+							},
+							"fields": [
+								"data",
+								"id",
+								"locked",
+								"visible"
+							],
+							"id": 8,
+							"type": "Node",
+							"values": {
+								"data": "…",
+								"id": 8,
+								"locked": false,
+								"visible": true
+							}
+						}
+					],
+					"deleted": [],
+					"moved": []
+				},
+				"completed": [
+					{
+						"command": "paint.setFill"
+					},
+					{
+						"command": "shape.rectangle",
+						"result": {
+							"id": 7
+						}
+					},
+					{
+						"command": "text.add",
+						"result": {
+							"id": 8
+						}
+					}
+				],
+				"diagnostics": {
+					"new": [],
+					"resolved": []
+				},
+				"document": {
+					"canRedo": false,
+					"canUndo": false,
+					"details": {
+						"artboards": [
+							{
+								"height": 500.0,
+								"name": "Artboard 1",
+								"width": 800.0,
+								"x": 0.0,
+								"y": 0.0
+							}
+						],
+						"colorMode": "Rgb",
+						"layers": [
+							{
+								"bounds": "{…}",
+								"children": "[…]",
+								"clip": false,
+								"color": "#4f80ff",
+								"dimImages": null,
+								"id": 1,
+								"kind": "Layer",
+								"locked": false,
+								"name": "Layer 1",
+								"preview": true,
+								"printable": true,
+								"template": false,
+								"visible": true
+							}
+						],
+						"objects": 8,
+						"origin": [
+							0.0,
+							0.0
+						],
+						"pasteRemembersLayers": false,
+						"units": "Points"
+					},
+					"dirty": true,
+					"draft": true,
+					"path": "Open day card.kvector",
+					"summary": "800 × 500"
+				},
+				"draft": true,
+				"revision": "fdq1",
+				"saved": false
+			}
+		},
+		{
+			"tool": "vector_run",
+			"args": {
+				"path": "Open day card.kvector",
+				"draft": true,
+				"steps": [
+					{
+						"command": "paint.setFill",
+						"params": {
+							"ids": [
+								7
+							],
+							"color": "#F2C14E"
+						}
+					},
+					{
+						"command": "paint.setStroke",
+						"params": {
+							"ids": [
+								7
+							],
+							"none": true
+						}
+					}
+				]
+			},
+			"status": "ok",
+			"summary": "Ran 2 commands on your draft of `Open day card.kvector`; the file is unchanged until the person merges the draft.",
+			"note": {
+				"en": "Give the new badge the sun’s colour, by the id the last answer gave it.",
+				"zh-cn": "用上一次返回的 id，给新标签填上太阳的颜色。"
+			},
+			"result": {
+				"changes": {
+					"changed": [
+						{
+							"edits": [
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"appearance.items.1.paint.color",
+								"appearance.items.1.paint.type"
+							],
+							"id": 7,
+							"type": "Node"
+						}
+					],
+					"created": [],
+					"deleted": [],
+					"moved": []
+				},
+				"completed": [
+					{
+						"command": "paint.setFill"
+					},
+					{
+						"command": "paint.setStroke"
+					}
+				],
+				"diagnostics": {
+					"new": [],
+					"resolved": []
+				},
+				"document": {
+					"canRedo": false,
+					"canUndo": false,
+					"details": {
+						"artboards": [
+							{
+								"height": 500.0,
+								"name": "Artboard 1",
+								"width": 800.0,
+								"x": 0.0,
+								"y": 0.0
+							}
+						],
+						"colorMode": "Rgb",
+						"layers": [
+							{
+								"bounds": "{…}",
+								"children": "[…]",
+								"clip": false,
+								"color": "#4f80ff",
+								"dimImages": null,
+								"id": 1,
+								"kind": "Layer",
+								"locked": false,
+								"name": "Layer 1",
+								"preview": true,
+								"printable": true,
+								"template": false,
+								"visible": true
+							}
+						],
+						"objects": 8,
+						"origin": [
+							0.0,
+							0.0
+						],
+						"pasteRemembersLayers": false,
+						"units": "Points"
+					},
+					"dirty": true,
+					"draft": true,
+					"path": "Open day card.kvector",
+					"summary": "800 × 500"
+				},
+				"draft": true,
+				"revision": "fdq2",
+				"saved": false
+			}
+		},
+		{
+			"tool": "vector_check",
+			"args": {
+				"path": "Open day card.kvector",
+				"draft": true
+			},
+			"status": "ok",
+			"summary": "Checked your draft of `Open day card.kvector`: the kit found nothing wrong.",
+			"note": {
+				"en": "Check the draft: nothing off the artboard, no missing fonts.",
+				"zh-cn": "检查草稿：没有对象跑出画板，也不缺字体。"
+			},
+			"result": {
+				"diagnostics": []
+			}
+		},
+		{
+			"tool": "vector_inspect",
+			"args": {
+				"path": "Open day card.kvector",
+				"draft": true,
+				"preview": true
+			},
+			"status": "ok",
+			"summary": "Opened your draft of `Open day card.kvector`: 800 × 500",
+			"note": {
+				"en": "Look at the card again as rendered now.",
+				"zh-cn": "再看一遍现在渲染出来的卡片。"
+			},
+			"preview": {
+				"image": "/sessions/vector/5.webp",
+				"width": 800,
+				"height": 500,
+				"alt": {
+					"en": "The card in the draft: the circle is now a yellow sun, and a yellow “Free entry” badge sits under the date.",
+					"zh-cn": "草稿中的卡片：圆变成了黄色的太阳，日期下面多了一个黄色的“Free entry”标签。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"details": {
+					"artboards": [
+						{
+							"height": 500.0,
+							"name": "Artboard 1",
+							"width": 800.0,
+							"x": 0.0,
+							"y": 0.0
+						}
+					],
+					"colorMode": "Rgb",
+					"layers": [
+						{
+							"bounds": {
+								"height": 500.0,
+								"width": 840.0,
+								"x": 0.0,
+								"y": 0.0
+							},
+							"children": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"clip": false,
+							"color": "#4f80ff",
+							"dimImages": null,
+							"id": 1,
+							"kind": "Layer",
+							"locked": false,
+							"name": "Layer 1",
+							"preview": true,
+							"printable": true,
+							"template": false,
+							"visible": true
+						}
+					],
+					"objects": 8,
+					"origin": [
+						0.0,
+						0.0
+					],
+					"pasteRemembersLayers": false,
+					"units": "Points"
+				},
+				"dirty": true,
+				"draft": true,
+				"interface": "khp/2 kit.vector@0.1.0",
+				"path": "Open day card.kvector",
+				"revision": "fdq2",
+				"summary": "800 × 500"
+			}
+		},
+		{
+			"tool": "vector_draft_ready",
+			"args": {
+				"path": "Open day card.kvector"
+			},
+			"status": "ok",
+			"summary": "Your draft of `Open day card.kvector` is ready for review; the person will merge or discard it.",
+			"note": {
+				"en": "Hand the draft to the person, who merges or discards it.",
+				"zh-cn": "把草稿交给人，由人合并或丢弃。"
+			},
+			"result": {
+				"path": "Open day card.kvector",
+				"state": "ready"
+			}
+		}
+	]
+}

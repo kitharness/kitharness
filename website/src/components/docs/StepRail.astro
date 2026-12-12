@@ -1,0 +1,206 @@
+---
+/**
+ * StepRail: the steps of a how-to page as a compact rail that sticks under the top bar, grouped
+ * into phases; the step being read is marked as the reader scrolls (and the ones before it count
+ * as done). Each step links to its heading's anchor. Without JavaScript it is a plain list of links.
+ *
+ *   <StepRail lang="en" label="Steps" steps={[
+ *     { href: '#1-name-the-kit', n: 1, label: 'Name', phase: 'Manifest' }, …
+ *   ]} />
+ *
+ * Props: steps ({ href, n, label, phase }[]; consecutive steps with the same phase are grouped),
+ * lang, label (aria label).
+ */
+import type { Lang } from '../locale';
+
+interface Step {
+	href: string;
+	n: number;
+	label: string;
+	phase: string;
+}
+interface Props {
+	steps: Step[];
+	lang: Lang;
+	label?: string;
+}
+const { steps, lang } = Astro.props;
+const label = Astro.props.label ?? (lang === 'zh-cn' ? '步骤' : 'Steps');
+const phases: { phase: string; steps: Step[] }[] = [];
+for (const s of steps) {
+	const last = phases.at(-1);
+	if (last && last.phase === s.phase) last.steps.push(s);
+	else phases.push({ phase: s.phase, steps: [s] });
+}
+---
+
+<nav class="rail not-content" aria-label={label} data-step-rail>
+	<ol>
+		{
+			phases.map((p) => (
+				<li class="phase">
+					<span class="phase-name">{p.phase}</span>
+					<ol>
+						{p.steps.map((s) => (
+							<li>
+								<a href={s.href} data-step>
+									<span class="n">{s.n}</span>
+									<span class="l">{s.label}</span>
+								</a>
+							</li>
+						))}
+					</ol>
+				</li>
+			))
+		}
+	</ol>
+</nav>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-step-rail]').forEach((rail) => {
+		const links = [...rail.querySelectorAll<HTMLAnchorElement>('[data-step]')];
+		const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+		if (targets.some((t) => !t)) return;
+		rail.classList.add('is-live');
+		const mark = () => {
+			const line = window.innerHeight * 0.3;
+			let current = -1;
+			targets.forEach((t, i) => {
+				if (t!.getBoundingClientRect().top < line) current = i;
+			});
+			links.forEach((a, i) => {
+				a.classList.toggle('done', i < current);
+				if (i === current) a.setAttribute('aria-current', 'step');
+				else a.removeAttribute('aria-current');
+			});
+			const active = links[current];
+			if (active) {
+				const ol = rail.querySelector<HTMLElement>(':scope > ol')!;
+				const r = active.getBoundingClientRect();
+				const box = ol.getBoundingClientRect();
+				if (r.left < box.left || r.right > box.right) ol.scrollLeft += r.left - box.left - 16;
+			}
+		};
+		let queued = false;
+		window.addEventListener(
+			'scroll',
+			() => {
+				if (queued) return;
+				queued = true;
+				requestAnimationFrame(() => {
+					queued = false;
+					mark();
+				});
+			},
+			{ passive: true },
+		);
+		mark();
+	});
+</script>
+
+<style>
+	.rail {
+		position: sticky;
+		top: calc(var(--sl-nav-height, 4rem) + 0.5rem);
+		z-index: 5;
+		margin: 1.5rem 0 0.5rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+	}
+	ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.rail > ol {
+		display: flex;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.phase {
+		display: grid;
+		flex: 1 0 auto;
+		padding: 0.45rem 0.5rem 0.5rem;
+		border-inline-end: 1px solid var(--color-border);
+	}
+	.phase:last-child {
+		border-inline-end: 0;
+	}
+	.phase-name {
+		padding: 0 0.4rem 0.2rem;
+		font-family: var(--font-mono);
+		font-size: 0.625rem;
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+		white-space: nowrap;
+	}
+	.phase ol {
+		display: flex;
+		gap: 0.1rem;
+	}
+	a {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.25rem 0.45rem;
+		border-radius: var(--radius-sm);
+		color: var(--color-text-muted);
+		text-decoration: none;
+		font-size: var(--fs-xs);
+		white-space: nowrap;
+		transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+	}
+	a:hover {
+		color: var(--color-text);
+		background: var(--color-surface);
+	}
+	.n {
+		display: inline-grid;
+		place-items: center;
+		width: 1.25rem;
+		height: 1.25rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: 50%;
+		font-family: var(--font-mono);
+		font-size: 0.65rem;
+		color: var(--color-text-faint);
+		transition: all var(--dur-fast) var(--ease);
+	}
+	a.done .n {
+		border-color: var(--color-accent-line);
+		color: var(--color-accent);
+	}
+	a[aria-current='step'] {
+		color: var(--color-text);
+		background: var(--color-accent-soft);
+	}
+	a[aria-current='step'] .n {
+		border-color: var(--color-accent);
+		background: var(--color-accent);
+		color: var(--color-accent-ink);
+	}
+	@media (max-width: 50rem) {
+		.rail {
+			position: static;
+		}
+		.l {
+			display: none;
+		}
+		a[aria-current='step'] .l {
+			display: inline;
+		}
+		.rail:not(.is-live) .l {
+			display: inline;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		a,
+		.n {
+			transition: none;
+		}
+	}
+</style>

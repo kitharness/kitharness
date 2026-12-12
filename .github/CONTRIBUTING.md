@@ -1,7 +1,7 @@
 # Contributing to the Kit Harness Protocol
 
 Thank you for helping. This repository holds the KHP specification (`spec/`), the conformance
-checker (`tools/conformance/`), and an example kit (`examples/docx-python/`).
+checker (`tools/conformance/`), example kit (`examples/docx-python/`) and [website](../website/README.md).
 
 ## Before you start
 
@@ -13,7 +13,8 @@ checker (`tools/conformance/`), and an example kit (`examples/docx-python/`).
 
 ## Rules for changes
 
-- Everything is written in English. Requirements use the RFC 2119 keywords and keep their ids
+- Use English for code, documentation and commits. Keep website translations in sync with
+  the English pages. Requirements use the RFC 2119 keywords and keep their ids
   (A, K): never renumber an id or reuse a skipped one
   ([spec/index.md](../spec/index.md#51-where-each-requirement-lives) lists them).
 - Name each KHP version by the year and month of the specification (`YYYYMM`). Record added,
@@ -28,6 +29,9 @@ checker (`tools/conformance/`), and an example kit (`examples/docx-python/`).
 Before you open a pull request, build and type-check the checker (`pnpm --dir tools/conformance
 build` and `typecheck`) and run the local-path scan in the pull request template, and say in it what
 you ran.
+
+For changes to the website, specification, change log or DOCX example, also run
+`npm ci --prefix website` and `npm run check --prefix website` from the repository root.
 
 ## License
 

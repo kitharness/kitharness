@@ -1,0 +1,349 @@
+{
+ "id": "docx-basic",
+ "kind": "recording",
+ "recorded": "2026-12-11",
+ "driver": "scripted",
+ "driverNote": {
+  "en": "The calls were made by a fixed script (scripts/record-session.py), not chosen by a model. The wrong row index in the third call is deliberate.",
+  "zh-cn": "调用由固定脚本（scripts/record-session.py）发出，不是模型选的。第三次调用里写错的行号是故意的。"
+ },
+ "kit": {
+  "id": "org.example.docx-python",
+  "name": "DOCX Python example",
+  "level": "basic",
+  "source": "https://github.com/kitharness/kitharness/tree/4ccec93e836b9c5023f7e18547b02e40f9357095/examples/docx-python",
+  "repo": "kitharness/kitharness",
+  "commit": "4ccec93e836b9c5023f7e18547b02e40f9357095",
+  "server": "org.example.docx-python 0.1.0",
+  "tools": [
+   "docx_inspect",
+   "docx_commands",
+   "docx_run",
+   "docx_check",
+   "docx_create",
+   "docx_export"
+  ]
+ },
+ "file": "Report.docx",
+ "fixture": {
+  "en": "A synthetic two-paragraph report with a three-row table, written by the recording script.",
+  "zh-cn": "录制脚本生成的一份合成报告：一个标题、两段正文和一张三行的表。"
+ },
+ "steps": [
+  {
+   "tool": "docx_inspect",
+   "args": {
+    "path": "Report.docx"
+   },
+   "status": "ok",
+   "summary": "3 body paragraphs; 1 body tables.",
+   "note": {
+    "en": "Read the document as JSON before touching it.",
+    "zh-cn": "动手之前先把文档读成 JSON。"
+   },
+   "isError": false,
+   "result": {
+    "path": "Report.docx",
+    "version": "690549ab09c2a0f1ffc3421d153808f01c75faf0bdb48e4c8e048774d06cb377",
+    "summary": "3 body paragraphs; 1 body tables.",
+    "paragraphs": [
+     {
+      "kind": "paragraph",
+      "index": 0,
+      "style": "Heading 1",
+      "text": "Quarterly report"
+     },
+     {
+      "kind": "paragraph",
+      "index": 1,
+      "style": "Normal",
+      "text": "This draft still needs a summary."
+     },
+     {
+      "kind": "paragraph",
+      "index": 2,
+      "style": "Normal",
+      "text": "Figures are in the table below."
+     }
+    ],
+    "tables": [
+     {
+      "kind": "table",
+      "index": 0,
+      "cells": [
+       {
+        "row": 0,
+        "column": 0,
+        "text": "Task"
+       },
+       {
+        "row": 0,
+        "column": 1,
+        "text": "Status"
+       },
+       {
+        "row": 1,
+        "column": 0,
+        "text": "Collect figures"
+       },
+       {
+        "row": 1,
+        "column": 1,
+        "text": "In progress"
+       },
+       {
+        "row": 2,
+        "column": 0,
+        "text": "Write summary"
+       },
+       {
+        "row": 2,
+        "column": 1,
+        "text": "Not started"
+       }
+      ]
+     }
+    ],
+    "links": [],
+    "previewAvailable": false,
+    "total": 4
+   }
+  },
+  {
+   "tool": "docx_commands",
+   "args": {
+    "path": "Report.docx",
+    "query": "set text"
+   },
+   "status": "ok",
+   "summary": "paragraph.set-text, table.set-cell",
+   "note": {
+    "en": "Search the command catalogue instead of loading one tool per command.",
+    "zh-cn": "在命令目录里搜索，而不是给每个命令一个工具。"
+   },
+   "isError": false,
+   "result": {
+    "commands": [
+     {
+      "id": "paragraph.set-text",
+      "title": "Set paragraph text",
+      "description": "Replace one body paragraph's inline content and run formatting with plain text; keep its paragraph style."
+     },
+     {
+      "id": "table.set-cell",
+      "title": "Set table cell text",
+      "description": "Replace a body table cell's content with plain text. Merged cells are refused."
+     }
+    ],
+    "total": 2,
+    "_trimmed": "parameter schemas omitted"
+   }
+  },
+  {
+   "tool": "docx_run",
+   "args": {
+    "path": "Report.docx",
+    "steps": [
+     {
+      "command": "paragraph.set-text",
+      "params": {
+       "paragraph": 1,
+       "text": "Figures are collected; the summary is drafted."
+      }
+     },
+     {
+      "command": "table.set-cell",
+      "params": {
+       "table": 0,
+       "row": 3,
+       "column": 1,
+       "text": "Done"
+      }
+     }
+    ]
+   },
+   "status": "error",
+   "summary": "not-found at step 1, rolled back 1",
+   "note": {
+    "en": "An edit with a wrong row index (the table has rows 0 to 2). The kit refuses it with a code and a fix, and rolls back the step that had already succeeded.",
+    "zh-cn": "一次行号写错的修改（表格只有第 0 到 2 行）。kit 拒绝它，给出错误码和修正提示，并把已经成功的那一步也撤回。"
+   },
+   "isError": true,
+   "result": {
+    "error": {
+     "code": "not-found",
+     "message": "No such table cell; call docx_inspect for row and column indexes counted from 0.",
+     "index": 1
+    },
+    "completed": [],
+    "rolledBack": [
+     {
+      "index": 0,
+      "command": "paragraph.set-text"
+     }
+    ]
+   }
+  },
+  {
+   "tool": "docx_run",
+   "args": {
+    "path": "Report.docx",
+    "steps": [
+     {
+      "command": "paragraph.set-text",
+      "params": {
+       "paragraph": 1,
+       "text": "Figures are collected; the summary is drafted."
+      }
+     },
+     {
+      "command": "table.set-cell",
+      "params": {
+       "table": 0,
+       "row": 1,
+       "column": 1,
+       "text": "Done"
+      }
+     },
+     {
+      "command": "table.set-cell",
+      "params": {
+       "table": 0,
+       "row": 2,
+       "column": 1,
+       "text": "In review"
+      }
+     }
+    ]
+   },
+   "status": "ok",
+   "summary": "3 steps, saved",
+   "note": {
+    "en": "The same edit with the right address. All steps apply together, then the file is saved once.",
+    "zh-cn": "地址改对后再做一次。所有步骤一起生效，文件只保存一次。"
+   },
+   "isError": false,
+   "result": {
+    "completed": [
+     {
+      "index": 0,
+      "command": "paragraph.set-text"
+     },
+     {
+      "index": 1,
+      "command": "table.set-cell"
+     },
+     {
+      "index": 2,
+      "command": "table.set-cell"
+     }
+    ],
+    "saved": true,
+    "previewAvailable": false,
+    "files": [
+     {
+      "path": "Report.docx",
+      "version": "e1900424bd71a779359181764488c8bbd6d1633635372143ea850f98b9f75339",
+      "created": false
+     }
+    ]
+   }
+  },
+  {
+   "tool": "docx_check",
+   "args": {
+    "path": "Report.docx"
+   },
+   "status": "ok",
+   "summary": "0 diagnostics",
+   "note": {
+    "en": "Ask the kit to check the saved file.",
+    "zh-cn": "让 kit 检查保存后的文件。"
+   },
+   "isError": false,
+   "result": {
+    "diagnostics": [],
+    "summary": "Package opened. No layout, style, accessibility or fidelity checks are implemented at this basic tier."
+   }
+  },
+  {
+   "tool": "docx_inspect",
+   "args": {
+    "path": "Report.docx"
+   },
+   "status": "ok",
+   "summary": "3 body paragraphs; 1 body tables.",
+   "note": {
+    "en": "Read it again to confirm what changed.",
+    "zh-cn": "再读一遍，确认改了什么。"
+   },
+   "isError": false,
+   "result": {
+    "path": "Report.docx",
+    "version": "e1900424bd71a779359181764488c8bbd6d1633635372143ea850f98b9f75339",
+    "summary": "3 body paragraphs; 1 body tables.",
+    "paragraphs": [
+     {
+      "kind": "paragraph",
+      "index": 0,
+      "style": "Heading 1",
+      "text": "Quarterly report"
+     },
+     {
+      "kind": "paragraph",
+      "index": 1,
+      "style": "Normal",
+      "text": "Figures are collected; the summary is drafted."
+     },
+     {
+      "kind": "paragraph",
+      "index": 2,
+      "style": "Normal",
+      "text": "Figures are in the table below."
+     }
+    ],
+    "tables": [
+     {
+      "kind": "table",
+      "index": 0,
+      "cells": [
+       {
+        "row": 0,
+        "column": 0,
+        "text": "Task"
+       },
+       {
+        "row": 0,
+        "column": 1,
+        "text": "Status"
+       },
+       {
+        "row": 1,
+        "column": 0,
+        "text": "Collect figures"
+       },
+       {
+        "row": 1,
+        "column": 1,
+        "text": "Done"
+       },
+       {
+        "row": 2,
+        "column": 0,
+        "text": "Write summary"
+       },
+       {
+        "row": 2,
+        "column": 1,
+        "text": "In review"
+       }
+      ]
+     }
+    ],
+    "links": [],
+    "previewAvailable": false,
+    "total": 4
+   }
+  }
+ ]
+}

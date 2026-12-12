@@ -1,0 +1,45 @@
+/*
+ * The few Starlight variables and utility classes that Starlight's search dialog needs on the
+ * custom pages (Starlight's own style files are not exported by the package). Colours come from
+ * the bridge in tokens.css.
+ */
+@layer starlight.base, starlight.reset, starlight.core, starlight.content, starlight.components, starlight.utils;
+
+:root {
+	--sl-text-2xs: 0.75rem;
+	--sl-text-xs: 0.8125rem;
+	--sl-text-sm: 0.875rem;
+	--sl-text-base: 1rem;
+	--sl-text-lg: 1.125rem;
+	--sl-text-xl: 1.25rem;
+	--sl-color-text: var(--sl-color-gray-2);
+	--sl-color-bg: var(--sl-color-black);
+	--__sl-font: var(--font-sans);
+	--__sl-font-mono: var(--font-mono);
+	--sl-shadow-lg: var(--shadow-lg);
+	--sl-z-index-navbar: 40;
+	--sl-z-index-menu: 50;
+}
+
+@layer starlight.utils {
+	.sl-hidden {
+		display: none;
+	}
+	.sl-flex {
+		display: flex;
+	}
+	.sl-block {
+		display: block;
+	}
+	@media (min-width: 50rem) {
+		.md\:sl-hidden {
+			display: none;
+		}
+		.md\:sl-flex {
+			display: flex;
+		}
+		.md\:sl-block {
+			display: block;
+		}
+	}
+}

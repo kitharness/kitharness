@@ -1,0 +1,50 @@
+---
+// Starlight's footer, plus the site's only outbound links: the specification's source and the
+// reference implementation.
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { langOf } from '../locale';
+
+const copy = {
+	en: {
+		nav: 'Site links',
+		spec: 'Specification source: GitHub (kitharness/kitharness)',
+		ref: 'Reference implementation: Kition (developer.kition.ai)',
+		licence: 'The specification text is licensed under the Apache License 2.0.',
+		notice: 'All product names, logos, and brands are property of their respective owners.',
+	},
+	'zh-cn': {
+		nav: '站点链接',
+		spec: '规范源码：GitHub（kitharness/kitharness）',
+		ref: '参考实现：Kition（developer.kition.ai）',
+		licence: '规范文本按 Apache License 2.0 授权。',
+		notice: '文中提到的所有产品名称、标志和品牌均归其各自所有者所有。',
+	},
+}[langOf(Astro)];
+---
+
+<Default />
+<nav class="khp-footer" aria-label={copy.nav}>
+	<a href="https://github.com/kitharness/kitharness">{copy.spec}</a>
+	<a href="https://developer.kition.ai">{copy.ref}</a>
+</nav>
+<p class="khp-fine">{copy.licence} {copy.notice}</p>
+
+<style>
+	.khp-footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		margin-top: 2rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--sl-color-hairline);
+		font-size: var(--sl-text-sm);
+	}
+	.khp-footer a {
+		color: var(--sl-color-gray-2);
+	}
+	.khp-fine {
+		margin-top: 0.75rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+</style>

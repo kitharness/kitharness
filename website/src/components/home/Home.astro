@@ -1,0 +1,976 @@
+---
+// The home page, in either language (src/pages/index.astro and src/pages/zh-cn/index.astro).
+// Screens: hero with recorded sessions of several kits (KitSwitcher), the 16 kits, the gap, what KHP defines, cases,
+// start by role, status.
+import spec from '../../data/spec-source.json';
+import docxBasic from '../../data/sessions/docx-basic.json';
+import slide from '../../data/sessions/slide.json';
+import sheet from '../../data/sessions/sheet.json';
+import doc from '../../data/sessions/doc.json';
+import pdf from '../../data/sessions/pdf.json';
+import vector from '../../data/sessions/vector.json';
+import scene from '../../data/sessions/scene.json';
+import motion from '../../data/sessions/motion.json';
+import photo from '../../data/sessions/photo.json';
+import Site from '../../layouts/Site.astro';
+import Card from '../site/Card.astro';
+import CardGrid from '../site/CardGrid.astro';
+import CodeTabs from '../site/CodeTabs.astro';
+import ProtocolFlow from '../site/ProtocolFlow.astro';
+import Section from '../site/Section.astro';
+import KitSwitcher, { type KitTab } from '../site/KitSwitcher.astro';
+import KitGrid from './KitGrid.astro';
+import { href, specVersionParts, t, type Lang } from '../site/i18n';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const zh = lang === 'zh-cn';
+const L = (en: string, cn: string) => (zh ? cn : en);
+const h = (p: string) => href(lang, p);
+// The hero's sessions: real recordings, scripted (no model), one per kind of file. 3D, video and
+// images first, then the office files; khp's basic example last.
+const refKit = (s: { kit: { name: string; version?: string; level?: string } }, what: string, whatZh: string) =>
+	L(
+		`${s.kit.name} ${s.kit.version}: the reference implementation’s ${what} kit, made by the protocol’s maintainer. Declares the ${s.kit.level} tier.`,
+		`${s.kit.name} ${s.kit.version}：参考实现里的${whatZh} kit，由协议的维护者开发。声明的等级是 ${s.kit.level}。`
+	);
+const gh = (s: { kit: { source?: string; repo?: string } }) => s.kit.source ?? `https://github.com/${s.kit.repo}`;
+const kitTabs: KitTab[] = [
+	{ id: 'scene', label: L('3D scenes', '3D 场景'), ext: '.kscene', icon: 'scene', session: scene, href: gh(scene), line: refKit(scene, '3D scene', '3D 场景') },
+	{ id: 'motion', label: L('Motion video', '动态视频'), ext: '.kmotion', icon: 'motion', session: motion, href: gh(motion), line: refKit(motion, 'motion graphics', '动态图形') },
+	{ id: 'photo', label: L('Images', '图片'), ext: '.psd', icon: 'photo', session: photo, href: gh(photo), line: refKit(photo, 'layered image', '分层图像') },
+	{ id: 'slide', label: L('Slides', '幻灯片'), ext: '.pptx', icon: 'slide', session: slide, href: gh(slide), line: refKit(slide, 'slide', '幻灯片') },
+	{ id: 'sheet', label: L('Sheets', '表格'), ext: '.xlsx', icon: 'sheet', session: sheet, href: gh(sheet), line: refKit(sheet, 'spreadsheet', '电子表格') },
+	{ id: 'doc', label: L('Documents', '文档'), ext: '.docx', icon: 'doc', session: doc, href: gh(doc), line: refKit(doc, 'word-processing', '文字处理') },
+	{ id: 'pdf', label: 'PDF', ext: '.pdf', icon: 'pdf', session: pdf, href: gh(pdf), line: refKit(pdf, 'PDF', 'PDF') },
+	{ id: 'vector', label: L('Vector', '矢量图'), ext: '.kvector', icon: 'vector', session: vector, href: gh(vector), line: refKit(vector, 'vector drawing', '矢量绘图') },
+	{
+		id: 'docx-basic',
+		label: L('Basic kit', '基础 kit'),
+		ext: '.docx',
+		icon: 'code',
+		session: docxBasic,
+		href: docxBasic.kit.source,
+		line: L(
+			'The basic tier: khp’s public example wraps python-docx, a third-party file library, as a kit. Six tools, no rendering, a few hundred lines of Python.',
+			'basic 等级：khp 的公开示例把第三方文件库 python-docx 包成一个 kit。六个工具，不渲染，几百行 Python。'
+		),
+	},
+];
+
+const capabilities = [
+	{
+		name: L('Observe', '观察'),
+		code: L('Read the source', '读源码'),
+		without: L('A format made for storage', '为存储设计的格式'),
+		kit: L('The document as JSON, typed objects, rendered previews', '文档的 JSON、带类型的对象、渲染出来的预览'),
+		tools: ['_inspect', '_query', '_hit'],
+	},
+	{
+		name: L('Act', '操作'),
+		code: L('Edit, run a shell', '编辑、跑 shell'),
+		without: L('Scripts that guess at the format', '凭猜测改格式的脚本'),
+		kit: L('Commands with parameter schemas; batches of object edits', '带参数 schema 的命令；成批的对象编辑'),
+		tools: ['_commands', '_run', '_batch'],
+	},
+	{
+		name: L('Execute', '执行'),
+		code: L('Compiler, runtime', '编译器、运行时'),
+		without: L('Computing and layout locked in desktop apps', '计算和排版锁在桌面软件里'),
+		kit: L('The kit’s own engine recalculates, lays out, and renders', 'kit 自己的引擎重新计算、排版、渲染'),
+		tools: [L('engine', '引擎')],
+	},
+	{
+		name: L('Verify', '验证'),
+		code: L('Tests, type checks', '测试、类型检查'),
+		without: L('Nothing says whether the edit was right', '没有东西告诉它改得对不对'),
+		kit: L('Diagnostics the kit reports about the document', 'kit 报告的文档诊断'),
+		tools: ['_check'],
+	},
+	{
+		name: L('Recover', '恢复'),
+		code: L('Branches, revert', '分支、回退'),
+		without: L('The edit lands in the file', '改动直接落进文件'),
+		kit: L('Drafts a person reviews and merges', '由人审阅并合并的草稿'),
+		tools: ['_draft_ready', L('person merges', '人来合并')],
+	},
+];
+
+const tiers = [
+	{
+		name: 'Basic',
+		level: 'basic',
+		text: L(
+			'Inspect, commands, run, and check; a schema for every agent-facing command; structured errors; the safety rules. Wrapping an existing file library is enough.',
+			'inspect、commands、run、check；每个面向 agent 的命令都有 schema；结构化错误；安全规则。给现有的文件库包一层就够。'
+		),
+	},
+	{
+		name: 'Agent-ready',
+		level: 'agent-ready',
+		text: L(
+			'Works with no editor open; real previews and checks with a catalogue; create and export; query and batch when the kit has an object model; no network.',
+			'不开编辑器也能工作；真实的预览和带目录的检查；新建和导出；有对象模型时提供 query 和 batch；不联网。'
+		),
+	},
+	{
+		name: 'Agent-ready complete',
+		level: 'agent-ready-complete',
+		text: L(
+			'The layout answer for paginated kits; a guide for models; edits that address only what they change; runs sandboxed.',
+			'分页类 kit 的排版回答；给模型的使用指南；只改动所指对象的编辑；在沙箱里运行。'
+		),
+	},
+];
+
+const connectTabs = [
+	{
+		label: 'Claude Code',
+		syntax: 'sh',
+		code: `claude mcp add docx -- "$KHP_PYTHON_ENV/bin/python" -B \\
+  "$REPO_ROOT/examples/docx-python/server.py" \\
+  --workspace "$WORKSPACE" --actor "Your Name"`,
+	},
+	{
+		label: 'Codex',
+		syntax: 'toml',
+		code: `# ~/.codex/config.toml (absolute paths)
+[mcp_servers.docx]
+command = "/path/to/venv/bin/python"
+args = ["-B", "/path/to/kitharness/examples/docx-python/server.py",
+        "--workspace", "/path/to/workspace", "--actor", "Your Name"]`,
+	},
+	{
+		label: L('Other MCP clients', '其他 MCP 客户端'),
+		syntax: 'json',
+		code: `{
+  "mcpServers": {
+    "docx": {
+      "command": "/path/to/venv/bin/python",
+      "args": ["-B", "/path/to/kitharness/examples/docx-python/server.py",
+               "--workspace", "/path/to/workspace", "--actor", "Your Name"]
+    }
+  }
+}`,
+	},
+];
+const buildCode = `git clone https://github.com/kitharness/kitharness && cd kitharness
+pnpm --dir tools/conformance install --frozen-lockfile
+pnpm --dir tools/conformance build
+node tools/conformance/dist/cli.js check \\
+  --kit "my-kit --workspace {workspace}" \\
+  --package <kit-package> --level basic`;
+const readCode = `git clone https://github.com/kitharness/kitharness
+ls kitharness/spec
+# agent.md  conformance.md  index.md  manifest.md`;
+---
+
+<Site
+	lang={lang}
+	title={L('Kit Harness Protocol: the harness for real files', 'Kit Harness Protocol：给真实文件用的 harness')}
+	bareTitle
+	description={t(lang, 'site.description')}
+>
+	<!-- 1. Hero -->
+	<section class="hero grid-bg">
+		<div class="container">
+			<div class="hero-top">
+				<div class="hero-copy">
+					<a class="hero-badge mono" href={h('/spec/')}>
+						<span class="pulse" aria-hidden="true"></span>
+						{specVersionParts.join(' · ')}
+						<span class="sep wide" aria-hidden="true">/</span>
+						<span class="muted wide">{L('open protocol', '开放协议')}</span>
+					</a>
+					<h1>{L('The harness for real files.', '给真实文件用的 harness。')}</h1>
+				</div>
+				<div class="hero-side">
+					<p class="hero-sub">
+						{L(
+							'The model thinks; a kit lets it see, edit, run, check, and undo a real file.',
+							'模型负责思考；kit 让它能看、改、运行、检查和撤销一个真实文件。'
+						)}
+					</p>
+					<p class="hero-note">
+						{L(
+							'A kit is an MCP server that follows KHP’s tool conventions, so any MCP-capable agent can use any kit.',
+							'一个 kit 就是遵循 KHP 工具约定的 MCP 服务器，任何支持 MCP 的 agent 都能用任何 kit。'
+						)}
+					</p>
+					<div class="hero-actions">
+						<a class="btn btn-primary" href={h('/connect/')}>{L('Connect an agent', '让 agent 接入')} <span class="arrow" aria-hidden="true">→</span></a>
+						<a class="btn btn-ghost" href={h('/spec/')}>{L('Read the spec', '阅读规范')}</a>
+					</div>
+				</div>
+			</div>
+			<div class="hero-replay">
+				<KitSwitcher lang={lang} tabs={kitTabs} label={L('Recorded sessions, by kind of file', '按文件类型分的录制会话')} />
+			</div>
+		</div>
+	</section>
+
+	<!-- 1b. Many kits -->
+	<KitGrid lang={lang} />
+
+	<!-- 2. The gap -->
+	<Section
+		id="gap"
+		eyebrow={L('01 · The gap', '01 · 缺口')}
+		title={L('Agents have a harness for code. Files have none.', 'agent 写代码有 harness，处理文件没有。')}
+		lead={L(
+			'A coding agent does real work because its harness lets the model read code, edit it, run it, test it, and roll back what went wrong. Slides, spreadsheets, documents, PDFs, images, video projects, and drawings have no such environment. A kit is the harness for one kind of file.',
+			'编程 agent 能做实事，是因为它的 harness 让模型能读代码、改代码、运行、测试，出错时回退。幻灯片、表格、文档、PDF、图片、视频工程和图纸都没有这样的环境。kit 就是某一类文件的 harness。'
+		)}
+	>
+		<div class="caps" role="list">
+			<div class="caps-legend" aria-hidden="true">
+				<span></span>
+				<span class="mono">{L('For code', '写代码时')}</span>
+				<span class="mono">{L('A file, without a kit', '处理文件，没有 kit')}</span>
+				<span class="mono accent">{L('A file, through a kit', '处理文件，通过 kit')}</span>
+			</div>
+			{
+				capabilities.map((c, i) => (
+					<div class="cap" role="listitem" style={`--i:${i}`}>
+						<p class="cap-name">
+							<span class="mono cap-num">{String(i + 1).padStart(2, '0')}</span>
+							{c.name}
+						</p>
+						<p class="cap-row code">
+							<span class="mono row-label">{L('Code', '代码')}</span>
+							{c.code}
+						</p>
+						<p class="cap-row without">
+							<span class="mono row-label">{L('File today', '今天的文件')}</span>
+							{c.without}
+						</p>
+						<div class="cap-row kit">
+							<span class="mono row-label">{L('Through a kit', '通过 kit')}</span>
+							<p>{c.kit}</p>
+							<p class="chips">
+								{c.tools.map((tool) => (
+									<code>{tool}</code>
+								))}
+							</p>
+						</div>
+					</div>
+				))
+			}
+		</div>
+		<p class="gap-foot">
+			{L(
+				'KHP says only how an AI agent uses a kit. How a kit is built inside (its engine, data model, editor, or storage) is its own business.',
+				'KHP 只规定 AI agent 怎样使用 kit。kit 内部怎么实现（引擎、数据模型、编辑器、存储）由它自己决定。'
+			)}
+			<a href={h('/why/')}>{L('Why KHP', '为什么需要 KHP')} →</a>
+		</p>
+	</Section>
+
+	<!-- 4. What KHP defines -->
+	<Section
+		id="defines"
+		eyebrow={L('02 · The protocol', '02 · 协议')}
+		title={L('What KHP defines', 'KHP 规定了什么')}
+		lead={L(
+			'Three roles. The kit is an MCP server for one kind of file, started on a workspace folder, with a manifest. The agent harness runs a model, its tools, and its loop, and connects to kits over MCP. The person starts the agent, reviews its drafts, and merges or discards them.',
+			'三个角色。kit 是某一类文件的 MCP 服务器，在一个工作区文件夹上启动，带一份清单。agent harness 运行模型、它的工具和循环，通过 MCP 连接 kit。人启动 agent，审阅它的草稿，决定合并或丢弃。'
+		)}
+	>
+		<ProtocolFlow lang={lang} />
+
+		<div class="defs">
+			<Card title={L('Tools', '工具')} eyebrow="A3 · A22 · A16" href={`${h('/spec/agent/')}#1-tools`} cta={L('Tools in the spec', '规范里的工具')}>
+				<p>
+					{L(
+						'The same tools for every kit, whatever its command set. Optional ones only when the kit has what they need.',
+						'每个 kit 都提供同一组工具，不管它有多少命令。可选的工具只在 kit 具备条件时提供。'
+					)}
+				</p>
+				<ul class="specimen tools-list mono" aria-label={L('Tool names', '工具名')}>
+					<li><span>&lt;prefix&gt;_inspect</span><span>observe</span></li>
+					<li><span>_commands · _run</span><span>act</span></li>
+					<li><span>_check</span><span>verify</span></li>
+					<li><span>_create · _export</span><span>act</span></li>
+					<li><span>_draft_ready · _draft_reopen</span><span>recover</span></li>
+					<li class="opt"><span>_query · _batch · _hit</span><span>{L('optional', '可选')}</span></li>
+				</ul>
+			</Card>
+			<Card title={L('Results', '结果')} eyebrow="A18 · A21" href={`${h('/spec/agent/')}#5-verify`} cta={L('Diagnostics in the spec', '规范里的诊断')}>
+				<p>
+					{L(
+						'The document as JSON, rendered previews, diagnostics with stable codes, and structured error codes.',
+						'文档的 JSON、渲染预览、带稳定编码的诊断，以及结构化的错误码。'
+					)}
+				</p>
+				<pre class="specimen mono"><span class="k">diagnostic</span> {'{'}
+  <span class="k">code</span>      <span class="s">"slide.text-overflow"</span>
+  <span class="k">severity</span>  <span class="s">"warning"</span>
+  <span class="k">target</span>    {'{'} slide: 3 {'}'}
+  <span class="k">message</span>   …
+  <span class="k">fix?</span>      {'{'} command, params {'}'}
+{'}'}</pre>
+			</Card>
+			<Card title={L('Rules', '规则')} eyebrow="A14 · A11 · A29 · A10" href={`${h('/spec/agent/')}#6-recover`} cta={L('Recover in the spec', '规范里的恢复')}>
+				<ul class="specimen rules mono">
+					<li><span class="id">A14</span><span>{L('Only a person merges or discards a draft.', '只有人能合并或丢弃草稿。')}</span></li>
+					<li><span class="id">A11</span><span>{L('An agent’s edits are attributed to the person who started it.', 'agent 的修改记在发起它的人名下。')}</span></li>
+					<li><span class="id">A29</span><span>{L('File parameters stay inside the workspace.', '文件参数不出工作区。')}</span></li>
+					<li><span class="id">A10</span><span>{L('Every call is logged.', '每次调用都有记录。')}</span></li>
+				</ul>
+			</Card>
+			<Card title={L('Manifest and tiers', '清单和等级')} eyebrow="K2 · K19 · K20" href={h('/spec/manifest/')} cta={L('The kit manifest', 'kit 清单')}>
+				<p>
+					{L(
+						'A minimal kit.json, also served as an MCP resource, names the tier a kit claims. khp check tests it.',
+						'一个最小的 kit.json（同时作为 MCP 资源提供）写明 kit 声明的等级，由 khp check 测试。'
+					)}
+				</p>
+				<pre class="specimen mono"><span class="k">"khp"</span>: <span class="s">"{spec.khp}"</span>,
+<span class="k">"id"</span>: <span class="s">"org.example.docx-python"</span>,
+<span class="k">"agent"</span>: {'{'} <span class="k">"prefix"</span>: <span class="s">"docx"</span>, … {'}'},
+<span class="k">"level"</span>: <span class="s">"basic"</span></pre>
+			</Card>
+		</div>
+
+		<div class="tiers">
+			<div class="tiers-head">
+				<h3>{L('Three tiers, each including the one before', '三个等级，每级包含前一级')}</h3>
+				<p>
+					{L('Defined in', '定义见')} <a href={`${h('/spec/agent/')}#10-tiers`}>{L('section 10 of the tools page', '工具页第 10 节')}</a>{L('; ', '；')}
+					<a href={h('/conformance/')}>{L('Tiers and khp check', '等级和 khp check')}</a>
+					{L(' explains how they are tested.', '讲怎样测试。')}
+				</p>
+			</div>
+			<ol class="tier-stack">
+				{
+					tiers.map((tier, i) => (
+						<li style={`--i:${i}`}>
+							<div class="tier-bar" aria-hidden="true">
+								{tiers.map((_, j) => (
+									<span class:list={{ on: j <= i }} />
+								))}
+							</div>
+							<p class="tier-name">
+								{tier.name} <code>{tier.level}</code>
+							</p>
+							<p class="tier-text">{tier.text}</p>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</Section>
+
+	<!-- 5. Cases -->
+	<Section
+		id="cases"
+		tone="raised"
+		eyebrow={L('03 · Cases', '03 · 案例')}
+		title={L('What it looks like in use', '用起来是什么样')}
+	>
+		<a slot="aside" class="btn btn-ghost" href={h('/cases/')}>{L('All cases', '全部案例')} <span class="arrow" aria-hidden="true">→</span></a>
+		<CardGrid cols={3}>
+			<Card
+				eyebrow="examples/docx-python · basic"
+				title={L('A file library becomes a kit', '一个现成的库变成 kit')}
+				href={h('/cases/')}
+				cta={L('Read the case', '看案例')}
+			>
+				<p class="case-line mono">docx_run → ok · 3 steps, saved</p>
+				<p>
+					{L(
+						'khp’s public example wraps python-docx in an MCP server: six tools, the basic tier, atomic edits, and paths that cannot leave the workspace.',
+						'khp 的公开示例把 python-docx 包成一个 MCP 服务器：六个工具、basic 等级、要么全做要么不做的编辑，路径出不了工作区。'
+					)}
+				</p>
+			</Card>
+			<Card
+				eyebrow={L('addressing · A46', '寻址 · A46')}
+				title={L('Coming back to an earlier slide', '回头改前面那一页')}
+				href={h('/cases/')}
+				cta={L('Read the case', '看案例')}
+			>
+				<p class="case-line mono warn">{L('id reused after the current slide moved', '当前页变了，id 还在用')}</p>
+				<p>
+					{L(
+						'When a conversation returns to an earlier slide, an interface that depends on a hidden “current slide” edits the wrong one. Absolute addresses avoid it.',
+						'多轮对话回到前面某一页时，依赖隐藏“当前页”的接口会改错页。绝对地址避免了这个问题。'
+					)}
+				</p>
+			</Card>
+			<Card
+				eyebrow={L('unified entry · kit_<action>', '统一入口 · kit_<action>')}
+				title={L('Three kinds of file, one tool set', '三种文件，一组工具')}
+				href={h('/cases/')}
+				cta={L('Read the case', '看案例')}
+			>
+				<p class="case-line mono">kit_inspect → {L('routed by file extension', '按扩展名分发')}</p>
+				<p>
+					{L(
+						'Slides, a spreadsheet, and a document behind one fixed set of tools. The tool definitions in the context do not grow with the number of commands.',
+						'幻灯片、表格和文档共用一组固定的工具。上下文里的工具定义不随命令数增长。'
+					)}
+				</p>
+			</Card>
+		</CardGrid>
+	</Section>
+
+	<!-- 6. Start by role -->
+	<Section
+		id="start"
+		eyebrow={L('04 · Start', '04 · 开始')}
+		title={L('Start where you are', '从你的角色开始')}
+	>
+		<div class="roles">
+			<div class="role">
+				<p class="mono role-num">A</p>
+				<h3>{L('Connect a kit to your agent', '把 kit 接到你的 agent')}</h3>
+				<p>
+					{L(
+						'Register a kit as an MCP server. This uses khp’s example kit, after the setup in its README.',
+						'把 kit 注册成 MCP 服务器。下面用的是 khp 的示例 kit，先按它的 README 装好。'
+					)}
+				</p>
+				<CodeTabs lang={lang} group="mcp-client" tabs={connectTabs} />
+				<a class="role-link" href={h('/connect/')}>{L('Connect an agent', '让 agent 接入')} →</a>
+			</div>
+			<div class="role">
+				<p class="mono role-num">B</p>
+				<h3>{L('Build a kit', '做一个 kit')}</h3>
+				<p>
+					{L(
+						'Wrap your file library, then test it with khp check. The checker is not on npm yet: build it from a khp checkout.',
+						'把你的文件库包一层，再用 khp check 测试。检查工具还没有发布到 npm，要从 khp 仓库构建。'
+					)}
+				</p>
+				<CodeTabs lang={lang} tabs={[{ label: 'sh', code: buildCode }]} />
+				<a class="role-link" href={h('/implement/')}>{L('Implement a kit', '实现一个 kit')} →</a>
+			</div>
+			<div class="role">
+				<p class="mono role-num">C</p>
+				<h3>{L('Read the specification', '阅读规范')}</h3>
+				<p>
+					{L(
+						'The specification is four pages in the public repository, copied onto this site, also as Markdown.',
+						'规范在公开仓库里，一共四页，本站有它的副本，也有 Markdown 版本。'
+					)}
+				</p>
+				<CodeTabs lang={lang} tabs={[{ label: 'sh', code: readCode }]} />
+				<a class="role-link" href={h('/spec/')}>{L('KHP in one page', '一页看懂 KHP')} →</a>
+			</div>
+		</div>
+	</Section>
+
+	<!-- 7. Status -->
+	<Section id="status" tone="raised" eyebrow={L('05 · Status', '05 · 状态')} title={L('Where KHP stands', 'KHP 现在的状态')}>
+		<div class="status-grid">
+			<dl class="status-list">
+				<div>
+					<dt class="mono">{L('Version', '版本')}</dt>
+					<dd>{spec.version}</dd>
+				</div>
+				<div>
+					<dt class="mono">{L('Status', '状态')}</dt>
+					<dd>{L(spec.status, '开源的协议草案')}</dd>
+				</div>
+				<div>
+					<dt class="mono">{L('Source', '来源')}</dt>
+					<dd>
+						{L('Developed in the public repository', '在公开仓库')}{' '}
+						<a href="https://github.com/kitharness/kitharness">kitharness/kitharness</a>{L('. The spec pages here are copied from commit', ' 中开发。本站的规范页面复制自提交')}{' '}
+						<a href="https://github.com/kitharness/kitharness/tree/main/spec"><code>{spec.commit.slice(0, 7)}</code></a>{' '}
+						({spec.date}){L('.', '，只有英文。')}
+					</dd>
+				</div>
+				<div>
+					<dt class="mono">{L('Conformance', '一致性')}</dt>
+					<dd>
+						{L(
+							'khp check is in the same repository. It is not published to npm yet.',
+							'khp check 在同一个仓库里，还没有发布到 npm。'
+						)}
+					</dd>
+				</div>
+				<div>
+					<dt class="mono">{L('Maintainer', '维护者')}</dt>
+					<dd>
+						{L(
+							'Kition, which also makes the reference implementation. The protocol is meant to move to a neutral foundation later.',
+							'Kition，它也是参考实现的开发者。协议打算以后移交给中立的基金会。'
+						)}
+					</dd>
+				</div>
+			</dl>
+			<div class="status-cards">
+				<Card eyebrow={L('Updates', '动态')} title={L('Changes to the spec, the tools, and the site', '规范、工具和站点的变化')} href={h('/updates/')} cta={L('All updates', '全部动态')}>
+					<p>{L('Releases of the specification, changes to khp check, and news about this site.', '规范的发布、khp check 的变化，以及本站的消息。')}</p>
+				</Card>
+			</div>
+		</div>
+	</Section>
+</Site>
+
+<style>
+	/* Hero */
+	.hero {
+		padding-block: clamp(3rem, 2rem + 4vw, 6rem) clamp(3rem, 2rem + 3vw, 5rem);
+		overflow: hidden;
+	}
+	.hero::after {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: -20% 10% auto;
+		height: 70%;
+		background: radial-gradient(ellipse at 50% 0%, var(--color-accent-soft), transparent 65%);
+		pointer-events: none;
+	}
+	.hero-top {
+		display: grid;
+		gap: var(--space-5);
+		align-items: end;
+	}
+	@media (min-width: 64rem) {
+		.hero-top {
+			grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+			gap: var(--space-8);
+		}
+	}
+	.hero-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.35rem 0.8rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-pill);
+		background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+		font-size: var(--fs-2xs);
+		color: var(--color-text);
+		text-decoration: none;
+	}
+	.hero-badge:hover {
+		border-color: var(--color-accent-line);
+	}
+	.hero-badge {
+		white-space: nowrap;
+	}
+	@media (max-width: 40rem) {
+		.hero-badge .wide {
+			display: none;
+		}
+	}
+	.hero-badge .sep {
+		color: var(--color-text-faint);
+	}
+	.hero-badge .muted {
+		color: var(--color-text-muted);
+	}
+	.pulse {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--color-accent);
+		box-shadow: 0 0 0 3px var(--color-accent-soft);
+	}
+	h1 {
+		margin-top: var(--space-5);
+		font-size: var(--fs-display);
+		line-height: 1.02;
+		font-weight: 680;
+		letter-spacing: -0.045em;
+	}
+	:lang(zh-CN) h1 {
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+	}
+	.hero-sub {
+		font-size: var(--fs-lg);
+		line-height: 1.5;
+		color: var(--color-text);
+		font-weight: 450;
+	}
+	.hero-note {
+		margin-top: var(--space-3);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-5);
+	}
+	.hero-replay {
+		margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+	}
+
+	/* The gap: five capabilities */
+	.caps {
+		display: grid;
+		gap: var(--space-3);
+	}
+	.caps-legend {
+		display: none;
+	}
+	.cap {
+		display: grid;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+		overflow: hidden;
+	}
+	.cap-name {
+		display: flex;
+		align-items: baseline;
+		gap: 0.6rem;
+		padding: var(--space-4) var(--space-4) var(--space-3);
+		font-size: var(--fs-md);
+		font-weight: 640;
+		color: var(--color-text);
+	}
+	.cap-num {
+		font-size: var(--fs-2xs);
+		font-weight: 500;
+		color: var(--color-text-faint);
+	}
+	.cap-row {
+		padding: var(--space-3) var(--space-4);
+		border-top: 1px solid var(--color-border);
+		font-size: var(--fs-sm);
+		line-height: 1.5;
+	}
+	.row-label {
+		display: block;
+		margin-bottom: 0.2rem;
+		font-size: var(--fs-2xs);
+		letter-spacing: 0.04em;
+		color: var(--color-text-faint);
+	}
+	.cap-row.code {
+		color: var(--color-text-muted);
+	}
+	.cap-row.without {
+		color: var(--color-text-faint);
+		background: repeating-linear-gradient(135deg, transparent 0 7px, var(--color-grid) 7px 8px);
+		text-decoration: line-through;
+		text-decoration-color: var(--color-border-strong);
+	}
+	.cap-row.without .row-label {
+		text-decoration: none;
+		display: block;
+	}
+	.cap-row.kit {
+		color: var(--color-text);
+		background: linear-gradient(180deg, var(--color-accent-soft), transparent);
+		border-top-color: var(--color-accent-line);
+	}
+	.cap-row.kit .row-label {
+		color: var(--color-accent);
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+		margin-top: var(--space-3);
+	}
+	.chips code {
+		padding: 0.15rem 0.45rem;
+		border: 1px solid var(--color-accent-line);
+		border-radius: var(--radius-sm);
+		background: transparent;
+		color: var(--color-accent);
+		font-size: var(--fs-2xs);
+	}
+	@media (min-width: 64rem) {
+		.caps {
+			grid-template-columns: 8.5rem repeat(5, minmax(0, 1fr));
+			gap: 0;
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius-lg);
+			background: var(--color-bg-raised);
+			overflow: hidden;
+		}
+		.caps-legend {
+			display: grid;
+			grid-template-rows: subgrid;
+			grid-row: span 4;
+			border-right: 1px solid var(--color-border);
+		}
+		.caps-legend span {
+			display: flex;
+			align-items: center;
+			padding: 0 var(--space-4);
+			border-top: 1px solid var(--color-border);
+			font-size: var(--fs-2xs);
+			letter-spacing: 0.04em;
+			color: var(--color-text-faint);
+		}
+		.caps-legend span:first-child {
+			border-top: 0;
+		}
+		.caps-legend span.accent {
+			color: var(--color-accent);
+			border-top-color: var(--color-accent-line);
+			background: linear-gradient(180deg, var(--color-accent-soft), transparent);
+		}
+		.cap {
+			grid-template-rows: subgrid;
+			grid-row: span 4;
+			border: 0;
+			border-radius: 0;
+			border-right: 1px solid var(--color-border);
+			background: none;
+		}
+		.cap:last-child {
+			border-right: 0;
+		}
+		.row-label {
+			display: none !important;
+		}
+	}
+	.gap-foot {
+		margin-top: var(--space-5);
+		max-width: 46rem;
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.gap-foot a {
+		margin-left: 0.35rem;
+		white-space: nowrap;
+	}
+
+	/* What it defines */
+	.defs {
+		display: grid;
+		gap: var(--space-4);
+		margin-top: var(--space-6);
+	}
+	@media (min-width: 48rem) {
+		.defs {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+	.specimen {
+		margin-top: var(--space-4);
+		padding: var(--space-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-bg);
+		font-size: 0.7rem;
+		line-height: 1.75;
+		color: var(--color-text-muted);
+		list-style: none;
+		white-space: pre;
+		overflow-x: auto;
+	}
+	ul.specimen {
+		white-space: normal;
+	}
+	.specimen .k {
+		color: var(--color-text);
+	}
+	.specimen .s {
+		color: var(--color-accent);
+	}
+	.tools-list li {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+	.tools-list li span:first-child {
+		color: var(--color-text);
+	}
+	.tools-list li span:last-child {
+		color: var(--color-text-faint);
+	}
+	.tools-list li.opt span:first-child {
+		color: var(--color-text-muted);
+	}
+	.rules li {
+		display: grid;
+		grid-template-columns: 2.4rem 1fr;
+		gap: 0.25rem;
+		padding-block: 0.3rem;
+		font-family: var(--font-sans);
+		font-size: var(--fs-xs);
+		line-height: 1.45;
+		color: var(--color-text);
+	}
+	.rules li + li {
+		border-top: 1px solid var(--color-border);
+	}
+	.rules .id {
+		font-family: var(--font-mono);
+		color: var(--color-accent);
+	}
+
+	.tiers {
+		margin-top: var(--space-7);
+	}
+	.tiers-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: var(--space-3);
+		margin-bottom: var(--space-4);
+	}
+	.tiers-head h3 {
+		font-size: var(--fs-lg);
+	}
+	.tiers-head p {
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.tier-stack {
+		display: grid;
+		gap: var(--space-3);
+		list-style: none;
+		padding: 0;
+	}
+	@media (min-width: 56rem) {
+		.tier-stack {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+	.tier-stack li {
+		padding: var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+	}
+	.tier-bar {
+		display: flex;
+		gap: 4px;
+		margin-bottom: var(--space-4);
+	}
+	.tier-bar span {
+		flex: 1;
+		height: 4px;
+		border-radius: 2px;
+		background: var(--color-border-strong);
+	}
+	.tier-bar span.on {
+		background: var(--color-accent);
+	}
+	.tier-name {
+		font-weight: 620;
+		color: var(--color-text);
+	}
+	.tier-name code {
+		margin-left: 0.35rem;
+		font-size: var(--fs-2xs);
+		color: var(--color-text-muted);
+	}
+	.tier-text {
+		margin-top: var(--space-2);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+
+	/* Cases */
+	.case-line {
+		margin-bottom: var(--space-3);
+		padding: 0.5rem 0.65rem;
+		border: 1px solid var(--color-border);
+		border-left: 2px solid var(--color-accent);
+		border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+		background: var(--color-bg);
+		font-size: 0.7rem;
+		color: var(--color-text);
+	}
+	.case-line.warn {
+		border-left-color: var(--color-warn);
+		color: var(--color-warn);
+	}
+
+	/* Start by role */
+	.roles {
+		display: grid;
+		gap: var(--space-6);
+	}
+	@media (min-width: 72rem) {
+		.roles {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: var(--space-5);
+		}
+	}
+	.role {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		min-width: 0;
+	}
+	.role-num {
+		display: inline-grid;
+		place-items: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border: 1px solid var(--color-accent-line);
+		border-radius: var(--radius-sm);
+		color: var(--color-accent);
+		font-size: var(--fs-xs);
+	}
+	.role h3 {
+		font-size: var(--fs-lg);
+	}
+	.role > p:not(.role-num) {
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+		min-height: 4.8em;
+	}
+	.role-link {
+		font-size: var(--fs-sm);
+		font-weight: 560;
+		text-decoration: none;
+	}
+	.role-link:hover {
+		text-decoration: underline;
+	}
+
+	/* Status */
+	.status-grid {
+		display: grid;
+		gap: var(--space-6);
+	}
+	@media (min-width: 64rem) {
+		.status-grid {
+			grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+		}
+	}
+	.status-list {
+		display: grid;
+		border-top: 1px solid var(--color-border);
+	}
+	.status-list > div {
+		display: grid;
+		gap: 0.25rem;
+		padding-block: var(--space-4);
+		border-bottom: 1px solid var(--color-border);
+	}
+	@media (min-width: 40rem) {
+		.status-list > div {
+			grid-template-columns: 9rem 1fr;
+			gap: var(--space-4);
+		}
+	}
+	.status-list dt {
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+		padding-top: 0.2rem;
+	}
+	.status-list dd {
+		margin: 0;
+		font-size: var(--fs-sm);
+		color: var(--color-text);
+	}
+	.status-cards {
+		display: grid;
+		gap: var(--space-4);
+		align-content: start;
+	}
+</style>

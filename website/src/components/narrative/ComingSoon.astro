@@ -1,0 +1,28 @@
+---
+// The page at /paper/ and /benchmark/ (and their /zh-cn/ twins) while the KHP paper and its
+// benchmark are under academic review: a short notice, in English in both locales.
+import Site from '../../layouts/Site.astro';
+import PageHero from '../site/PageHero.astro';
+import { href, type Lang } from '../site/i18n';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const notice =
+	'The KHP paper and its benchmark are under academic review and will be published here when the review allows. The specification, the conformance guide and the implementation guides remain available.';
+---
+
+<Site lang={lang} title="Coming soon" description={notice} search={false}>
+	<div lang="en">
+		<PageHero
+			eyebrow="Kit Harness Protocol"
+			title="Coming soon"
+			lead={notice}
+			actions={[
+				{ label: 'Read the specification', href: href(lang, '/spec/') },
+				{ label: 'Home', href: href(lang, '/') },
+			]}
+		/>
+	</div>
+</Site>

@@ -1,0 +1,226 @@
+---
+/**
+ * CopyForAI: a small menu that hands the page to an AI assistant.
+ *   <CopyForAI lang={lang} md="/connect.md" />
+ *   <CopyForAI lang={lang} md="/connect.md" url="https://kitharness.org/connect/" title="Connect an agent" />
+ * Items: copy this page as Markdown (fetches `md`), copy a ready prompt that names the page's
+ * Markdown URL and /llms-full.txt, open the Markdown, open /llms.txt. Without JavaScript the menu
+ * still opens (it is a <details>) and the two links work; the copy items need JavaScript and stay
+ * hidden without it. Starlight pages get it from overrides/PageTitle.astro; a custom page can
+ * place it anywhere, given a Markdown URL that exists (see src/pages/[...slug].md.ts).
+ * Props: lang, md (site path of the Markdown), url (absolute page URL; default from Astro.url),
+ * title (page title for the prompt; default document.title at click time).
+ */
+import type { Lang } from '../locale';
+
+interface Props {
+	lang: Lang;
+	md: string;
+	url?: string;
+	title?: string;
+}
+const { lang, md, title } = Astro.props;
+const site = (Astro.site?.href ?? 'https://kitharness.org/').replace(/\/$/, '');
+const url = Astro.props.url ?? site + Astro.url.pathname;
+const zh = lang === 'zh-cn';
+const L = (en: string, cn: string) => (zh ? cn : en);
+const mdUrl = site + md;
+const prompt = zh
+	? `请阅读 Kit Harness Protocol（KHP）文档的这一页（Markdown）：${mdUrl}\n规范全文和接入、实现、一致性三篇指南合在一个文件里：${site}/llms-full.txt\n请依据这些文本回答，适用时注明要求编号（如 A44）。文本里没有的，请直接说没有。`
+	: `Read this page of the Kit Harness Protocol (KHP) documentation, as Markdown: ${mdUrl}\nThe full specification and the connect, implement, and conformance guides are in one file: ${site}/llms-full.txt\nAnswer from these texts and cite requirement ids (such as A44) where they apply. If something is not in them, say so.`;
+---
+
+<details class="cfa" data-cfa data-md={md} data-prompt={prompt} data-title={title} data-url={url}>
+	<summary>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></svg>
+		<span>{L('Copy for AI', '给 AI 用')}</span>
+		<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+	</summary>
+	<div class="cfa-menu">
+		<button type="button" data-cfa-copy="md" hidden>
+			<strong>{L('Copy page as Markdown', '复制本页 Markdown')}</strong>
+			<span>{L('The page’s text, for a chat or a prompt', '本页全文，贴进对话或提示词')}</span>
+		</button>
+		<button type="button" data-cfa-copy="prompt" hidden>
+			<strong>{L('Copy a prompt', '复制一段提示词')}</strong>
+			<span>{L('Names this page’s URL and llms-full.txt', '带上本页地址和 llms-full.txt')}</span>
+		</button>
+		<a href={md}>
+			<strong>{L('Open Markdown', '打开 Markdown')}</strong>
+			<span class="mono">{md}</span>
+		</a>
+		<a href="/llms.txt">
+			<strong>{L('Site map for agents', '给 agent 的站点目录')}</strong>
+			<span class="mono">/llms.txt</span>
+		</a>
+		<p class="cfa-status" role="status" aria-live="polite"></p>
+	</div>
+</details>
+
+<script>
+	const done = (root: HTMLElement, text: string) => {
+		const status = root.querySelector<HTMLElement>('.cfa-status');
+		if (status) {
+			status.textContent = text;
+			setTimeout(() => (status.textContent = ''), 2400);
+		}
+	};
+	document.querySelectorAll<HTMLDetailsElement>('[data-cfa]').forEach((root) => {
+		if (root.dataset.ready) return;
+		root.dataset.ready = '1';
+		const zh = document.documentElement.lang.toLowerCase().startsWith('zh');
+		const copied = zh ? '已复制' : 'Copied';
+		const failed = zh ? '复制失败，请改用“打开 Markdown”' : 'Could not copy; use Open Markdown instead';
+		root.querySelectorAll<HTMLButtonElement>('[data-cfa-copy]').forEach((btn) => {
+			btn.hidden = false;
+			btn.addEventListener('click', async () => {
+				try {
+					if (btn.dataset.cfaCopy === 'prompt') {
+						await navigator.clipboard.writeText(root.dataset.prompt || '');
+					} else {
+						// Safari wants the clipboard write to start inside the click: hand it a promise.
+						const text = fetch(root.dataset.md!).then((r) => {
+							if (!r.ok) throw new Error(String(r.status));
+							return r.text();
+						});
+						if ('ClipboardItem' in window && navigator.clipboard.write) {
+							await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) })]);
+						} else {
+							await navigator.clipboard.writeText(await text);
+						}
+					}
+					done(root, copied);
+					btn.classList.add('done');
+					setTimeout(() => btn.classList.remove('done'), 1600);
+				} catch {
+					done(root, failed);
+				}
+			});
+		});
+		// Close on Escape and on a click elsewhere.
+		document.addEventListener('click', (e) => {
+			if (root.open && !root.contains(e.target as Node)) root.open = false;
+		});
+		root.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && root.open) {
+				root.open = false;
+				root.querySelector('summary')?.focus();
+			}
+		});
+	});
+</script>
+
+<style>
+	.cfa {
+		position: relative;
+		flex-shrink: 0;
+	}
+	summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		height: 2rem;
+		padding: 0 0.7rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-md);
+		background: var(--color-bg-raised);
+		color: var(--color-text-muted);
+		font-size: var(--fs-xs);
+		font-weight: 520;
+		cursor: pointer;
+		list-style: none;
+		user-select: none;
+		transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary:hover,
+	.cfa[open] summary {
+		color: var(--color-text);
+		border-color: var(--color-accent-line);
+	}
+	summary svg {
+		width: 14px;
+		height: 14px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+	}
+	summary svg:first-child {
+		color: var(--color-accent);
+	}
+	.chev {
+		transition: transform var(--dur-fast) var(--ease);
+	}
+	.cfa[open] .chev {
+		transform: rotate(180deg);
+	}
+	.cfa-menu {
+		position: absolute;
+		inset-inline-end: 0;
+		top: calc(100% + 0.4rem);
+		z-index: 30;
+		width: min(19rem, 86vw);
+		padding: 0.35rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+		box-shadow: var(--shadow-lg);
+	}
+	.cfa-menu :is(a, button) {
+		display: grid;
+		gap: 0.1rem;
+		width: 100%;
+		padding: 0.55rem 0.7rem;
+		border: 0;
+		border-radius: var(--radius-md);
+		background: none;
+		text-align: start;
+		text-decoration: none;
+		color: var(--color-text);
+		font: inherit;
+		cursor: pointer;
+	}
+	.cfa-menu :is(a, button)[hidden] {
+		display: none;
+	}
+	.cfa-menu :is(a, button):hover,
+	.cfa-menu :is(a, button):focus-visible {
+		background: var(--color-accent-soft);
+	}
+	.cfa-menu strong {
+		font-size: var(--fs-sm);
+		font-weight: 560;
+	}
+	.cfa-menu span {
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.cfa-menu .done strong::after {
+		content: ' ✓';
+		color: var(--color-accent);
+	}
+	.cfa-status {
+		margin: 0;
+		padding: 0 0.7rem;
+		font-size: var(--fs-2xs);
+		color: var(--color-accent);
+	}
+	.cfa-status:empty {
+		display: none;
+	}
+	.cfa-status:not(:empty) {
+		padding-block: 0.3rem 0.4rem;
+	}
+	.mono {
+		font-family: var(--font-mono);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.chev,
+		summary {
+			transition: none;
+		}
+	}
+</style>

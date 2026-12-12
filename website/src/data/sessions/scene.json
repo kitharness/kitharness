@@ -1,0 +1,2169 @@
+{
+	"id": "scene",
+	"kind": "recording",
+	"recorded": "2026-11-18",
+	"driver": "scripted",
+	"driverNote": {
+		"en": "Every call was made by a fixed script (scripts/record-kits.py), not chosen by a model. Kit Scene 0.1.0, served over MCP by kition 0.3.0 (the Kition SDK’s command line).",
+		"zh-cn": "每次调用都由固定脚本（scripts/record-kits.py）发出，不是模型选的。kit：Scene 0.1.0，由 kition 0.3.0（Kition SDK 的命令行）通过 MCP 提供。"
+	},
+	"kit": {
+		"id": "kit.scene",
+		"name": "Scene",
+		"version": "0.1.0",
+		"level": "basic",
+		"interface": "khp/2 kit.scene@0.1.0",
+		"repo": "KitionAI/kition-scene",
+		"build": "source",
+		"commit": "afa92f1848b70c14e62a7fbf19bcda7714491246",
+		"source": "https://github.com/KitionAI/kition-scene/tree/afa92f1848b70c14e62a7fbf19bcda7714491246",
+		"server": "kition-kits 0.1.0",
+		"sdk": "kition 0.3.0 (kit protocol kition-kit/2, index format 1)",
+		"tools": [
+			"scene_inspect",
+			"scene_commands",
+			"scene_run",
+			"scene_query",
+			"scene_batch",
+			"scene_check",
+			"scene_create"
+		]
+	},
+	"file": "Still life.kscene",
+	"fixture": {
+		"en": "Three primitives on a floor, with materials and a studio light, built by this script with the kit’s own commands before the session starts.",
+		"zh-cn": "地面上的三个基本几何体，带材质和影棚灯光，由本脚本在会话开始前用 kit 自己的命令搭好。"
+	},
+	"mediaNote": {
+		"en": "The clip is 48 previews the kit rendered through the scene’s camera, every other frame of the turn, put together with ffmpeg.",
+		"zh-cn": "视频由 kit 通过场景摄像机渲染的 48 张预览（转动中每隔一帧一张）用 ffmpeg 连成。"
+	},
+	"steps": [
+		{
+			"tool": "scene_inspect",
+			"args": {
+				"path": "Still life.kscene",
+				"preview": true,
+				"target": {
+					"view": "camera"
+				},
+				"maxSize": 1200
+			},
+			"status": "ok",
+			"summary": "Opened `Still life.kscene`: 1920 × 1080",
+			"note": {
+				"en": "Open the scene: its objects, materials, lights and camera as JSON, and the view through the camera as the kit renders it.",
+				"zh-cn": "打开这个场景：对象、材质、灯光和摄像机以 JSON 列出，再加上 kit 渲染出来的摄像机视角。"
+			},
+			"preview": {
+				"image": "/sessions/scene/0.webp",
+				"width": 1200,
+				"height": 675,
+				"alt": {
+					"en": "The scene through its camera, as the kit rendered it: a teal ball, a sand-coloured block and a ring on a light floor.",
+					"zh-cn": "kit 渲染的摄像机视角：浅色地面上一个蓝绿色的球、一个沙色的方块和一个圆环。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": true,
+				"details": {
+					"animation": {
+						"actions": [],
+						"channels": [],
+						"drivers": [],
+						"end": 250,
+						"fps": 24.0,
+						"keyFrames": [],
+						"keyingSets": {
+							"active": null,
+							"builtins": [
+								"location",
+								"rotation",
+								"scale",
+								"locRot",
+								"locScale",
+								"locRotScale",
+								"rotScale",
+								"available",
+								"… 1 more"
+							],
+							"sets": []
+						},
+						"start": 1
+					},
+					"camera": 4,
+					"images": [],
+					"materials": [
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.8,
+								0.8,
+								0.8,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 1,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Material",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.5,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 0
+						},
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.6939,
+								0.6584,
+								0.6038,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 3603955716,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Clay",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.9,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 1
+						},
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.011,
+								0.2122,
+								0.3813,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 3603955717,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Teal",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.35,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 1
+						},
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.7682,
+								0.4793,
+								0.1441,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 3603955718,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Sand",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.6,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 2
+						}
+					],
+					"nodeGroups": [],
+					"objects": [
+						{
+							"id": 3,
+							"light": {
+								"color": "[…]",
+								"kind": "point",
+								"power": 1000.0,
+								"radius": 0.1,
+								"spotSize": 45.0
+							},
+							"location": [
+								4.0763,
+								1.0055,
+								5.9039
+							],
+							"name": "Light",
+							"rotation": [
+								37.2612,
+								3.1639,
+								106.9363
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "light",
+							"worldLocation": [
+								4.0763,
+								1.0055,
+								5.9039
+							]
+						},
+						{
+							"camera": {
+								"bladeRotation": 0.0,
+								"blades": 0,
+								"clipEnd": 100.0,
+								"clipStart": 0.1,
+								"depthOfField": false,
+								"fStop": 2.8,
+								"focusDistance": 10.0,
+								"focusObject": null,
+								"lens": 50.0,
+								"orthoScale": 6.0,
+								"orthographic": false,
+								"ratio": 1.0,
+								"sensor": 36.0,
+								"sensorFit": "auto",
+								"sensorHeight": 24.0
+							},
+							"id": 4,
+							"location": [
+								7.3589,
+								-6.9258,
+								4.9583
+							],
+							"name": "Camera",
+							"rotation": [
+								63.5594,
+								0.0,
+								46.6921
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "camera",
+							"worldLocation": [
+								7.3589,
+								-6.9258,
+								4.9583
+							]
+						},
+						{
+							"dimensions": [
+								40.0,
+								40.0,
+								0.0
+							],
+							"id": 3603955712,
+							"location": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"material": 3603955716,
+							"mesh": {
+								"edges": 4,
+								"evaluated": "{…}",
+								"faces": 1,
+								"smooth": false,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 4
+							},
+							"name": "Floor",
+							"rotation": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								0.0,
+								0.0,
+								0.0
+							]
+						},
+						{
+							"dimensions": [
+								1.6,
+								1.6,
+								1.6
+							],
+							"id": 3603955713,
+							"location": [
+								-1.2,
+								0.3,
+								0.8
+							],
+							"material": 3603955717,
+							"mesh": {
+								"edges": 4032,
+								"evaluated": "{…}",
+								"faces": 2048,
+								"smooth": true,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 1986
+							},
+							"name": "Ball",
+							"rotation": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								-1.2,
+								0.3,
+								0.8
+							]
+						},
+						{
+							"dimensions": [
+								1.2,
+								1.2,
+								1.2
+							],
+							"id": 3603955714,
+							"location": [
+								1.1,
+								0.6,
+								0.6
+							],
+							"material": 3603955718,
+							"mesh": {
+								"edges": 12,
+								"evaluated": "{…}",
+								"faces": 6,
+								"smooth": false,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 8
+							},
+							"name": "Block",
+							"rotation": [
+								0.0,
+								0.0,
+								25.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								1.1,
+								0.6,
+								0.6
+							]
+						},
+						{
+							"dimensions": [
+								1.44,
+								1.44,
+								0.34
+							],
+							"id": 3603955715,
+							"location": [
+								0.2,
+								-1.1,
+								0.17
+							],
+							"material": 3603955718,
+							"mesh": {
+								"edges": 1152,
+								"evaluated": "{…}",
+								"faces": 576,
+								"smooth": true,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 576
+							},
+							"name": "Ring",
+							"rotation": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								0.2,
+								-1.1,
+								0.17
+							]
+						},
+						{
+							"id": 3603955719,
+							"light": {
+								"color": "[…]",
+								"kind": "spot",
+								"power": 625.0,
+								"radius": 0.2,
+								"spotSize": 70.0
+							},
+							"location": [
+								0.0536,
+								-1.767,
+								2.3678
+							],
+							"name": "Key Light",
+							"rotation": [
+								45.0,
+								0.0,
+								1.7366
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "light",
+							"worldLocation": [
+								0.0536,
+								-1.767,
+								2.3678
+							]
+						},
+						{
+							"id": 3603955720,
+							"light": {
+								"color": "[…]",
+								"kind": "area",
+								"power": 125.0,
+								"radius": 2.0,
+								"spotSize": 45.0
+							},
+							"location": [
+								2.3868,
+								0.7177,
+								1.7622
+							],
+							"name": "Fill Light",
+							"rotation": [
+								65.0,
+								-0.0,
+								106.7366
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "light",
+							"worldLocation": [
+								2.3868,
+								0.7177,
+								1.7622
+							]
+						},
+						"… 1 more"
+					],
+					"particles": [],
+					"physics": {
+						"bakeable": false,
+						"frames": 0,
+						"objects": [],
+						"state": "none",
+						"total": 0,
+						"world": {
+							"frameEnd": 250,
+							"frameStart": 1,
+							"gravity": [
+								0.0,
+								0.0,
+								-9.8100004196167
+							],
+							"iterations": 10,
+							"substeps": 10,
+							"timeScale": 1.0
+						}
+					},
+					"render": {
+						"ao": true,
+						"aoDistance": 0.25,
+						"aoStrength": 1.0,
+						"compositing": true,
+						"compositor": null,
+						"exposure": 0.0,
+						"height": 1080,
+						"look": "punchy",
+						"motionBlur": false,
+						"shutter": 0.5,
+						"shutterPosition": "center",
+						"view": "agx",
+						"width": 1920
+					},
+					"units": "metres, Z up, rotations in degrees (XYZ Euler)",
+					"world": {
+						"color": [
+							0.5841,
+							0.6038,
+							0.6376
+						],
+						"image": null,
+						"rotation": 0.0,
+						"strength": 0.6,
+						"volume": null
+					}
+				},
+				"dirty": false,
+				"interface": "khp/2 kit.scene@0.1.0",
+				"path": "Still life.kscene",
+				"preview": {
+					"columns": 1,
+					"frames": [
+						{
+							"camera": 4,
+							"frame": 1,
+							"label": "camera, 0 s, frame 1",
+							"time": 0.0,
+							"view": "camera"
+						}
+					],
+					"height": 675,
+					"mimeType": "image/png",
+					"rows": 1,
+					"scale": 0.625,
+					"width": 1200
+				},
+				"revision": "zle2",
+				"summary": "1920 × 1080"
+			}
+		},
+		{
+			"tool": "scene_commands",
+			"args": {
+				"path": "Still life.kscene",
+				"query": "material keyframe parent"
+			},
+			"status": "ok",
+			"summary": "No command has every word of `material keyframe parent`; 30 have some of them; showing the best 12.",
+			"note": {
+				"en": "Search the command catalogue for materials, parenting and keyframes.",
+				"zh-cn": "在命令目录里搜索材质、父子关系和关键帧的命令。"
+			},
+			"result": {
+				"allWords": 0,
+				"commands": [
+					{
+						"id": "object.parent",
+						"title": "Parent",
+						"description": "Parents `objects` (names or ids; the selection without it) to `parent`, keeping their world transform."
+					},
+					{
+						"id": "object.clearParent",
+						"title": "Clear Parent",
+						"description": "Clears the parent of `objects` (names or ids; the selection without it), keeping their world transform."
+					},
+					{
+						"id": "object.parentArmature",
+						"title": "Parent to Armature",
+						"description": "Parents `objects` (names or ids; the selection without it) to `armature` with automatic, envelope or empty weights."
+					},
+					{
+						"id": "material.new",
+						"title": "New Material",
+						"description": "Creates a material with base color, metallic and roughness and answers its id."
+					},
+					{
+						"id": "material.set",
+						"title": "Change Material",
+						"description": "Changes material `material` (name or id): base color, metallic, roughness, emission, alpha, transmission and more."
+					}
+				],
+				"total": 30
+			}
+		},
+		{
+			"tool": "scene_run",
+			"args": {
+				"path": "Still life.kscene",
+				"steps": [
+					{
+						"command": "material.set",
+						"params": {
+							"material": "Teal",
+							"baseColor": "#e4572e",
+							"roughness": 0.15
+						}
+					},
+					{
+						"command": "object.addIcoSphere",
+						"params": {
+							"name": "Pebble",
+							"radius": 0.32,
+							"subdivisions": 1,
+							"location": [
+								1.0,
+								-0.6,
+								0.32
+							]
+						}
+					},
+					{
+						"command": "material.assign",
+						"params": {
+							"material": "Teal",
+							"objects": [
+								"Pebble"
+							]
+						}
+					},
+					{
+						"command": "object.addEmpty",
+						"params": {
+							"name": "Turntable",
+							"location": [
+								0,
+								0,
+								0
+							]
+						}
+					},
+					{
+						"command": "object.parent",
+						"params": {
+							"objects": [
+								"Ball",
+								"Block",
+								"Ring",
+								"Pebble"
+							],
+							"parent": "Turntable"
+						}
+					},
+					{
+						"command": "animation.insertKey",
+						"params": {
+							"objects": [
+								"Turntable"
+							],
+							"properties": [
+								"rotation"
+							],
+							"frame": 1
+						}
+					},
+					{
+						"command": "object.transform",
+						"params": {
+							"objects": [
+								"Turntable"
+							],
+							"rotation": [
+								0,
+								0,
+								360
+							]
+						}
+					},
+					{
+						"command": "animation.insertKey",
+						"params": {
+							"objects": [
+								"Turntable"
+							],
+							"properties": [
+								"rotation"
+							],
+							"frame": 97
+						}
+					},
+					{
+						"command": "animation.setInterpolation",
+						"params": {
+							"objects": [
+								"Turntable"
+							],
+							"properties": [
+								"rotation"
+							],
+							"interpolation": "linear"
+						}
+					}
+				]
+			},
+			"status": "ok",
+			"summary": "Ran 9 commands on `Still life.kscene` (saved): 1920 × 1080",
+			"note": {
+				"en": "The request: make the ball glossy coral, add a small faceted pebble, and put the objects on a turntable that turns once in four seconds. This kit keeps no drafts, so the edit goes to the file, saved once.",
+				"zh-cn": "要求是：把球改成有光泽的珊瑚红，加一颗小的多面体石子，再把物体放到一个四秒转一圈的转台上。这个 kit 不保留草稿，修改直接写进文件，只保存一次。"
+			},
+			"result": {
+				"changes": {
+					"changed": [
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"parent"
+							],
+							"id": 3603955713,
+							"type": "Object"
+						},
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"parent"
+							],
+							"id": 3603955714,
+							"type": "Object"
+						},
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"parent"
+							],
+							"id": 3603955715,
+							"type": "Object"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}",
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"data.baseColor.0",
+								"data.baseColor.1",
+								"data.baseColor.2",
+								"data.roughness"
+							],
+							"id": 3603955717,
+							"type": "Material"
+						},
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"keys.3437",
+								"objects"
+							],
+							"id": "scene",
+							"type": "Scene"
+						}
+					],
+					"created": [
+						{
+							"at": {
+								"field": "objects",
+								"index": 9,
+								"parent": "scene"
+							},
+							"fields": [
+								"data",
+								"hidden",
+								"key",
+								"kind",
+								"location",
+								"material",
+								"mesh",
+								"name",
+								"… 3 more"
+							],
+							"id": 3603955722,
+							"type": "Object",
+							"values": {
+								"data": "…",
+								"hidden": false,
+								"key": 3603955722,
+								"kind": "mesh",
+								"location": "[…]",
+								"material": 3603955717,
+								"mesh": "{…}",
+								"name": "Pebble",
+								"parent": 3603955723,
+								"rotation": "[…]",
+								"scale": "[…]"
+							}
+						},
+						{
+							"at": {
+								"field": "objects",
+								"index": 10,
+								"parent": "scene"
+							},
+							"fields": [
+								"animation",
+								"data",
+								"hidden",
+								"key",
+								"kind",
+								"location",
+								"name",
+								"rotation",
+								"… 1 more"
+							],
+							"id": 3603955723,
+							"type": "Object",
+							"values": {
+								"animation": "[…]",
+								"data": "…",
+								"hidden": false,
+								"key": 3603955723,
+								"kind": "empty",
+								"location": "[…]",
+								"name": "Turntable",
+								"rotation": "[…]",
+								"scale": "[…]"
+							}
+						}
+					],
+					"deleted": [],
+					"moved": []
+				},
+				"completed": [
+					{
+						"command": "material.set",
+						"result": {
+							"material": 3603955717
+						}
+					},
+					{
+						"command": "object.addIcoSphere",
+						"result": {
+							"name": "Pebble",
+							"object": 3603955722
+						}
+					},
+					{
+						"command": "material.assign",
+						"result": {
+							"material": 3603955717,
+							"objects": [
+								3603955722
+							]
+						}
+					},
+					{
+						"command": "object.addEmpty",
+						"result": {
+							"name": "Turntable",
+							"object": 3603955723
+						}
+					},
+					{
+						"command": "object.parent",
+						"result": {
+							"children": [
+								3603955713,
+								3603955714,
+								3603955715,
+								3603955722
+							],
+							"parent": 3603955723
+						}
+					},
+					{
+						"command": "animation.insertKey",
+						"result": {
+							"frame": 1.0,
+							"keys": 3
+						}
+					},
+					{
+						"command": "object.transform",
+						"result": {
+							"carried": {
+								"count": 4,
+								"says": "objects whose world transform moved with these (children, objects constrained to them); their own fields are unchanged"
+							},
+							"objects": [
+								3603955723
+							]
+						}
+					},
+					{
+						"command": "animation.insertKey",
+						"result": {
+							"frame": 97.0,
+							"keys": 3
+						}
+					},
+					"… 1 more"
+				],
+				"diagnostics": {
+					"new": [],
+					"resolved": []
+				},
+				"document": {
+					"canRedo": false,
+					"canUndo": true,
+					"dirty": false,
+					"path": "Still life.kscene",
+					"summary": "1920 × 1080"
+				},
+				"revision": "zle3",
+				"saved": true
+			}
+		},
+		{
+			"tool": "scene_check",
+			"args": {
+				"path": "Still life.kscene"
+			},
+			"status": "ok",
+			"summary": "Checked `Still life.kscene`: no errors, no warnings, 1 note.",
+			"note": {
+				"en": "Check the scene.",
+				"zh-cn": "检查场景。"
+			},
+			"result": {
+				"diagnostics": [
+					{
+						"code": "scene.unusedMaterial",
+						"fix": {
+							"command": "material.delete",
+							"params": {
+								"material": 1
+							}
+						},
+						"message": "Material Material is not used by any object",
+						"severity": "info",
+						"target": {}
+					}
+				]
+			}
+		},
+		{
+			"tool": "scene_inspect",
+			"args": {
+				"path": "Still life.kscene",
+				"preview": true,
+				"target": {
+					"view": "camera"
+				},
+				"maxSize": 1200
+			},
+			"status": "ok",
+			"summary": "Opened `Still life.kscene`: 1920 × 1080",
+			"note": {
+				"en": "Look through the camera again. The clip is 48 previews of the turn, every other frame, each rendered by the kit.",
+				"zh-cn": "再从摄像机看一遍。这段视频是转台转动的 48 张预览，每隔一帧一张，都由 kit 渲染。"
+			},
+			"preview": {
+				"video": {
+					"mp4": "/sessions/scene/turntable.mp4",
+					"webm": "/sessions/scene/turntable.webm",
+					"frames": 48,
+					"fps": 12
+				},
+				"image": "/sessions/scene/turntable.webp",
+				"width": 960,
+				"height": 540,
+				"alt": {
+					"en": "The coral ball, the block, the ring and the pebble turning once on the turntable: 48 previews the kit rendered, played as a clip.",
+					"zh-cn": "珊瑚红的球、方块、圆环和石子在转台上转一圈：kit 渲染的 48 张预览，连起来播放。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": true,
+				"details": {
+					"animation": {
+						"actions": [],
+						"channels": [
+							{
+								"index": 0,
+								"keys": "[…]",
+								"object": 3603955723,
+								"property": "rotation"
+							},
+							{
+								"index": 1,
+								"keys": "[…]",
+								"object": 3603955723,
+								"property": "rotation"
+							},
+							{
+								"index": 2,
+								"keys": "[…]",
+								"object": 3603955723,
+								"property": "rotation"
+							}
+						],
+						"drivers": [],
+						"end": 250,
+						"fps": 24.0,
+						"keyFrames": [
+							1.0,
+							97.0
+						],
+						"keyingSets": {
+							"active": null,
+							"builtins": [
+								"location",
+								"rotation",
+								"scale",
+								"locRot",
+								"locScale",
+								"locRotScale",
+								"rotScale",
+								"available",
+								"… 1 more"
+							],
+							"sets": []
+						},
+						"start": 1
+					},
+					"camera": 4,
+					"images": [],
+					"materials": [
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.8,
+								0.8,
+								0.8,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 1,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Material",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.5,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 0
+						},
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.6939,
+								0.6584,
+								0.6038,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 3603955716,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Clay",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.9,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 1
+						},
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.7758,
+								0.0953,
+								0.0273,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 3603955717,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Teal",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.15,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 2
+						},
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.7682,
+								0.4793,
+								0.1441,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 3603955718,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Sand",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.6,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 2
+						}
+					],
+					"nodeGroups": [],
+					"objects": [
+						{
+							"id": 3,
+							"light": {
+								"color": "[…]",
+								"kind": "point",
+								"power": 1000.0,
+								"radius": 0.1,
+								"spotSize": 45.0
+							},
+							"location": [
+								4.0763,
+								1.0055,
+								5.9039
+							],
+							"name": "Light",
+							"rotation": [
+								37.2612,
+								3.1639,
+								106.9363
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "light",
+							"worldLocation": [
+								4.0763,
+								1.0055,
+								5.9039
+							]
+						},
+						{
+							"camera": {
+								"bladeRotation": 0.0,
+								"blades": 0,
+								"clipEnd": 100.0,
+								"clipStart": 0.1,
+								"depthOfField": false,
+								"fStop": 2.8,
+								"focusDistance": 10.0,
+								"focusObject": null,
+								"lens": 50.0,
+								"orthoScale": 6.0,
+								"orthographic": false,
+								"ratio": 1.0,
+								"sensor": 36.0,
+								"sensorFit": "auto",
+								"sensorHeight": 24.0
+							},
+							"id": 4,
+							"location": [
+								7.3589,
+								-6.9258,
+								4.9583
+							],
+							"name": "Camera",
+							"rotation": [
+								63.5594,
+								0.0,
+								46.6921
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "camera",
+							"worldLocation": [
+								7.3589,
+								-6.9258,
+								4.9583
+							]
+						},
+						{
+							"dimensions": [
+								40.0,
+								40.0,
+								0.0
+							],
+							"id": 3603955712,
+							"location": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"material": 3603955716,
+							"mesh": {
+								"edges": 4,
+								"evaluated": "{…}",
+								"faces": 1,
+								"smooth": false,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 4
+							},
+							"name": "Floor",
+							"rotation": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								0.0,
+								0.0,
+								0.0
+							]
+						},
+						{
+							"dimensions": [
+								1.6,
+								1.6,
+								1.6
+							],
+							"id": 3603955713,
+							"location": [
+								-1.2,
+								0.3,
+								0.8
+							],
+							"material": 3603955717,
+							"mesh": {
+								"edges": 4032,
+								"evaluated": "{…}",
+								"faces": 2048,
+								"smooth": true,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 1986
+							},
+							"name": "Ball",
+							"parent": 3603955723,
+							"rotation": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								-1.2,
+								0.3,
+								0.8
+							]
+						},
+						{
+							"dimensions": [
+								1.2,
+								1.2,
+								1.2
+							],
+							"id": 3603955714,
+							"location": [
+								1.1,
+								0.6,
+								0.6
+							],
+							"material": 3603955718,
+							"mesh": {
+								"edges": 12,
+								"evaluated": "{…}",
+								"faces": 6,
+								"smooth": false,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 8
+							},
+							"name": "Block",
+							"parent": 3603955723,
+							"rotation": [
+								0.0,
+								0.0,
+								25.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								1.1,
+								0.6,
+								0.6
+							]
+						},
+						{
+							"dimensions": [
+								1.44,
+								1.44,
+								0.34
+							],
+							"id": 3603955715,
+							"location": [
+								0.2,
+								-1.1,
+								0.17
+							],
+							"material": 3603955718,
+							"mesh": {
+								"edges": 1152,
+								"evaluated": "{…}",
+								"faces": 576,
+								"smooth": true,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 576
+							},
+							"name": "Ring",
+							"parent": 3603955723,
+							"rotation": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								0.2,
+								-1.1,
+								0.17
+							]
+						},
+						{
+							"id": 3603955719,
+							"light": {
+								"color": "[…]",
+								"kind": "spot",
+								"power": 625.0,
+								"radius": 0.2,
+								"spotSize": 70.0
+							},
+							"location": [
+								0.0536,
+								-1.767,
+								2.3678
+							],
+							"name": "Key Light",
+							"rotation": [
+								45.0,
+								0.0,
+								1.7366
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "light",
+							"worldLocation": [
+								0.0536,
+								-1.767,
+								2.3678
+							]
+						},
+						{
+							"id": 3603955720,
+							"light": {
+								"color": "[…]",
+								"kind": "area",
+								"power": 125.0,
+								"radius": 2.0,
+								"spotSize": 45.0
+							},
+							"location": [
+								2.3868,
+								0.7177,
+								1.7622
+							],
+							"name": "Fill Light",
+							"rotation": [
+								65.0,
+								-0.0,
+								106.7366
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "light",
+							"worldLocation": [
+								2.3868,
+								0.7177,
+								1.7622
+							]
+						},
+						"… 3 more"
+					],
+					"particles": [],
+					"physics": {
+						"bakeable": false,
+						"frames": 0,
+						"objects": [],
+						"state": "none",
+						"total": 0,
+						"world": {
+							"frameEnd": 250,
+							"frameStart": 1,
+							"gravity": [
+								0.0,
+								0.0,
+								-9.8100004196167
+							],
+							"iterations": 10,
+							"substeps": 10,
+							"timeScale": 1.0
+						}
+					},
+					"render": {
+						"ao": true,
+						"aoDistance": 0.25,
+						"aoStrength": 1.0,
+						"compositing": true,
+						"compositor": null,
+						"exposure": 0.0,
+						"height": 1080,
+						"look": "punchy",
+						"motionBlur": false,
+						"shutter": 0.5,
+						"shutterPosition": "center",
+						"view": "agx",
+						"width": 1920
+					},
+					"units": "metres, Z up, rotations in degrees (XYZ Euler)",
+					"world": {
+						"color": [
+							0.5841,
+							0.6038,
+							0.6376
+						],
+						"image": null,
+						"rotation": 0.0,
+						"strength": 0.6,
+						"volume": null
+					}
+				},
+				"dirty": false,
+				"interface": "khp/2 kit.scene@0.1.0",
+				"path": "Still life.kscene",
+				"preview": {
+					"columns": 1,
+					"frames": [
+						{
+							"camera": 4,
+							"frame": 1,
+							"label": "camera, 0 s, frame 1",
+							"time": 0.0,
+							"view": "camera"
+						}
+					],
+					"height": 675,
+					"mimeType": "image/png",
+					"rows": 1,
+					"scale": 0.625,
+					"width": 1200
+				},
+				"revision": "zle3",
+				"summary": "1920 × 1080"
+			}
+		},
+		{
+			"tool": "scene_inspect",
+			"args": {
+				"path": "Still life.kscene",
+				"preview": true,
+				"target": {
+					"range": [
+						0,
+						3.75
+					],
+					"frames": 6
+				},
+				"maxSize": 1200
+			},
+			"status": "ok",
+			"summary": "Opened `Still life.kscene`: 1920 × 1080",
+			"note": {
+				"en": "Look at the motion: six frames from the four-second turn, in one picture the kit draws.",
+				"zh-cn": "看运动：从四秒的转动里取六帧，由 kit 画成一张图。"
+			},
+			"preview": {
+				"image": "/sessions/scene/5.webp",
+				"width": 1198,
+				"height": 450,
+				"alt": {
+					"en": "Six frames of the turntable’s turn, labelled with their times, as one sheet the kit rendered.",
+					"zh-cn": "kit 渲染的一张图：转台转动的六帧，每帧标有时间。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": true,
+				"details": {
+					"animation": {
+						"actions": [],
+						"channels": [
+							{
+								"index": 0,
+								"keys": "[…]",
+								"object": 3603955723,
+								"property": "rotation"
+							},
+							{
+								"index": 1,
+								"keys": "[…]",
+								"object": 3603955723,
+								"property": "rotation"
+							},
+							{
+								"index": 2,
+								"keys": "[…]",
+								"object": 3603955723,
+								"property": "rotation"
+							}
+						],
+						"drivers": [],
+						"end": 250,
+						"fps": 24.0,
+						"keyFrames": [
+							1.0,
+							97.0
+						],
+						"keyingSets": {
+							"active": null,
+							"builtins": [
+								"location",
+								"rotation",
+								"scale",
+								"locRot",
+								"locScale",
+								"locRotScale",
+								"rotScale",
+								"available",
+								"… 1 more"
+							],
+							"sets": []
+						},
+						"start": 1
+					},
+					"camera": 4,
+					"images": [],
+					"materials": [
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.8,
+								0.8,
+								0.8,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 1,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Material",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.5,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 0
+						},
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.6939,
+								0.6584,
+								0.6038,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 3603955716,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Clay",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.9,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 1
+						},
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.7758,
+								0.0953,
+								0.0273,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 3603955717,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Teal",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.15,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 2
+						},
+						{
+							"alphaCutoff": 0.5,
+							"alphaMode": "opaque",
+							"baseColor": [
+								0.7682,
+								0.4793,
+								0.1441,
+								1.0
+							],
+							"baseColorTexture": null,
+							"emission": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"emissionStrength": 0.0,
+							"id": 3603955718,
+							"ior": 1.5,
+							"metallic": 0.0,
+							"metallicRoughnessTexture": null,
+							"name": "Sand",
+							"normalStrength": 1.0,
+							"normalTexture": null,
+							"roughness": 0.6,
+							"shader": null,
+							"transmission": 0.0,
+							"users": 2
+						}
+					],
+					"nodeGroups": [],
+					"objects": [
+						{
+							"id": 3,
+							"light": {
+								"color": "[…]",
+								"kind": "point",
+								"power": 1000.0,
+								"radius": 0.1,
+								"spotSize": 45.0
+							},
+							"location": [
+								4.0763,
+								1.0055,
+								5.9039
+							],
+							"name": "Light",
+							"rotation": [
+								37.2612,
+								3.1639,
+								106.9363
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "light",
+							"worldLocation": [
+								4.0763,
+								1.0055,
+								5.9039
+							]
+						},
+						{
+							"camera": {
+								"bladeRotation": 0.0,
+								"blades": 0,
+								"clipEnd": 100.0,
+								"clipStart": 0.1,
+								"depthOfField": false,
+								"fStop": 2.8,
+								"focusDistance": 10.0,
+								"focusObject": null,
+								"lens": 50.0,
+								"orthoScale": 6.0,
+								"orthographic": false,
+								"ratio": 1.0,
+								"sensor": 36.0,
+								"sensorFit": "auto",
+								"sensorHeight": 24.0
+							},
+							"id": 4,
+							"location": [
+								7.3589,
+								-6.9258,
+								4.9583
+							],
+							"name": "Camera",
+							"rotation": [
+								63.5594,
+								0.0,
+								46.6921
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "camera",
+							"worldLocation": [
+								7.3589,
+								-6.9258,
+								4.9583
+							]
+						},
+						{
+							"dimensions": [
+								40.0,
+								40.0,
+								0.0
+							],
+							"id": 3603955712,
+							"location": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"material": 3603955716,
+							"mesh": {
+								"edges": 4,
+								"evaluated": "{…}",
+								"faces": 1,
+								"smooth": false,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 4
+							},
+							"name": "Floor",
+							"rotation": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								0.0,
+								0.0,
+								0.0
+							]
+						},
+						{
+							"dimensions": [
+								1.6,
+								1.6,
+								1.6
+							],
+							"id": 3603955713,
+							"location": [
+								-1.2,
+								0.3,
+								0.8
+							],
+							"material": 3603955717,
+							"mesh": {
+								"edges": 4032,
+								"evaluated": "{…}",
+								"faces": 2048,
+								"smooth": true,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 1986
+							},
+							"name": "Ball",
+							"parent": 3603955723,
+							"rotation": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								-1.2,
+								0.3,
+								0.8
+							]
+						},
+						{
+							"dimensions": [
+								1.2,
+								1.2,
+								1.2
+							],
+							"id": 3603955714,
+							"location": [
+								1.1,
+								0.6,
+								0.6
+							],
+							"material": 3603955718,
+							"mesh": {
+								"edges": 12,
+								"evaluated": "{…}",
+								"faces": 6,
+								"smooth": false,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 8
+							},
+							"name": "Block",
+							"parent": 3603955723,
+							"rotation": [
+								0.0,
+								0.0,
+								25.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								1.1,
+								0.6,
+								0.6
+							]
+						},
+						{
+							"dimensions": [
+								1.44,
+								1.44,
+								0.34
+							],
+							"id": 3603955715,
+							"location": [
+								0.2,
+								-1.1,
+								0.17
+							],
+							"material": 3603955718,
+							"mesh": {
+								"edges": 1152,
+								"evaluated": "{…}",
+								"faces": 576,
+								"smooth": true,
+								"smoothAngle": null,
+								"uvs": true,
+								"vertices": 576
+							},
+							"name": "Ring",
+							"parent": 3603955723,
+							"rotation": [
+								0.0,
+								0.0,
+								0.0
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "mesh",
+							"worldLocation": [
+								0.2,
+								-1.1,
+								0.17
+							]
+						},
+						{
+							"id": 3603955719,
+							"light": {
+								"color": "[…]",
+								"kind": "spot",
+								"power": 625.0,
+								"radius": 0.2,
+								"spotSize": 70.0
+							},
+							"location": [
+								0.0536,
+								-1.767,
+								2.3678
+							],
+							"name": "Key Light",
+							"rotation": [
+								45.0,
+								0.0,
+								1.7366
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "light",
+							"worldLocation": [
+								0.0536,
+								-1.767,
+								2.3678
+							]
+						},
+						{
+							"id": 3603955720,
+							"light": {
+								"color": "[…]",
+								"kind": "area",
+								"power": 125.0,
+								"radius": 2.0,
+								"spotSize": 45.0
+							},
+							"location": [
+								2.3868,
+								0.7177,
+								1.7622
+							],
+							"name": "Fill Light",
+							"rotation": [
+								65.0,
+								-0.0,
+								106.7366
+							],
+							"scale": [
+								1.0,
+								1.0,
+								1.0
+							],
+							"type": "light",
+							"worldLocation": [
+								2.3868,
+								0.7177,
+								1.7622
+							]
+						},
+						"… 3 more"
+					],
+					"particles": [],
+					"physics": {
+						"bakeable": false,
+						"frames": 0,
+						"objects": [],
+						"state": "none",
+						"total": 0,
+						"world": {
+							"frameEnd": 250,
+							"frameStart": 1,
+							"gravity": [
+								0.0,
+								0.0,
+								-9.8100004196167
+							],
+							"iterations": 10,
+							"substeps": 10,
+							"timeScale": 1.0
+						}
+					},
+					"render": {
+						"ao": true,
+						"aoDistance": 0.25,
+						"aoStrength": 1.0,
+						"compositing": true,
+						"compositor": null,
+						"exposure": 0.0,
+						"height": 1080,
+						"look": "punchy",
+						"motionBlur": false,
+						"shutter": 0.5,
+						"shutterPosition": "center",
+						"view": "agx",
+						"width": 1920
+					},
+					"units": "metres, Z up, rotations in degrees (XYZ Euler)",
+					"world": {
+						"color": [
+							0.5841,
+							0.6038,
+							0.6376
+						],
+						"image": null,
+						"rotation": 0.0,
+						"strength": 0.6,
+						"volume": null
+					}
+				},
+				"dirty": false,
+				"interface": "khp/2 kit.scene@0.1.0",
+				"path": "Still life.kscene",
+				"preview": {
+					"columns": 3,
+					"frames": [
+						{
+							"camera": 4,
+							"frame": 1,
+							"label": "0 s, frame 1",
+							"time": 0.0,
+							"view": "camera"
+						},
+						{
+							"camera": 4,
+							"frame": 19,
+							"label": "0.75 s, frame 19",
+							"time": 0.75,
+							"view": "camera"
+						},
+						{
+							"camera": 4,
+							"frame": 37,
+							"label": "1.5 s, frame 37",
+							"time": 1.5,
+							"view": "camera"
+						},
+						{
+							"camera": 4,
+							"frame": 55,
+							"label": "2.25 s, frame 55",
+							"time": 2.25,
+							"view": "camera"
+						},
+						{
+							"camera": 4,
+							"frame": 73,
+							"label": "3 s, frame 73",
+							"time": 3.0,
+							"view": "camera"
+						},
+						{
+							"camera": 4,
+							"frame": 91,
+							"label": "3.75 s, frame 91",
+							"time": 3.75,
+							"view": "camera"
+						}
+					],
+					"height": 450,
+					"mimeType": "image/png",
+					"rows": 2,
+					"scale": 0.20711805555555557,
+					"width": 1198
+				},
+				"revision": "zle3",
+				"summary": "1920 × 1080"
+			}
+		}
+	]
+}

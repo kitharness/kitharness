@@ -1,0 +1,36 @@
+---
+/**
+ * RequirementLinks: makes the "copy link" buttons that rehype-requirements.mjs puts beside each
+ * requirement id work (they stay hidden without JavaScript, where the id itself is the permalink),
+ * and marks the requirement a #a44 link lands on. Included once per spec page by
+ * overrides/PageTitle.astro. Styles are in src/styles/docs.css (.khp-req…).
+ */
+import type { Lang } from '../locale';
+interface Props {
+	lang: Lang;
+}
+const zh = Astro.props.lang === 'zh-cn';
+---
+
+<span hidden data-req-strings data-copied={zh ? '已复制链接' : 'Link copied'}></span>
+<script>
+	const strings = document.querySelector<HTMLElement>('[data-req-strings]');
+	const copied = strings?.dataset.copied || 'Link copied';
+	document.querySelectorAll<HTMLButtonElement>('[data-req-copy]').forEach((btn) => {
+		btn.hidden = false;
+		btn.title = btn.getAttribute('aria-label') || '';
+		btn.addEventListener('click', async () => {
+			const url = new URL(location.href);
+			url.hash = btn.dataset.reqCopy || '';
+			try {
+				await navigator.clipboard.writeText(url.href);
+				btn.dataset.state = 'done';
+				btn.title = copied;
+				setTimeout(() => {
+					delete btn.dataset.state;
+					btn.title = btn.getAttribute('aria-label') || '';
+				}, 1600);
+			} catch {}
+		});
+	});
+</script>

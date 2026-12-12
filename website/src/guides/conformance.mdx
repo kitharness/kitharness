@@ -1,0 +1,145 @@
+---
+title: Tiers and khp check
+description: The three KHP tiers (basic, Agent-ready, Agent-ready complete), how khp check tests a kit and a harness over MCP, how to run it today from a khp checkout, and the tier badges.
+editUrl: false
+---
+
+import TierBadges from '../../components/docs/TierBadges.astro';
+
+A kit claims one tier in its manifest's `level` and must not claim a tier it does not pass with
+`khp check` (K19). Each tier includes the one before. The normative text is
+[section 10 of the tools page](/spec/agent/#10-tiers) and the
+[conformance page](/spec/conformance/); this page summarizes those requirements.
+
+## The tiers
+
+| Tier | `level` | A kit |
+| --- | --- | --- |
+| **Basic** | `basic` | `<prefix>_inspect`, `_commands`, `_run`, `_check` (it may answer an empty list); a schema for every agent-facing command; structured errors; the safety rules; content in inspect; atomic runs; the draft tools when it declares drafts |
+| **Agent-ready** | `agent-ready` | Basic, plus: works without its editor; create and export; query and batch when it has an object model; a schema for every command; no network; a real check with its catalogue; a real preview, attached on request; changes made outside the agent's calls reported; determinism; no prompts |
+| **Agent-ready complete** | `agent-ready-complete` | Agent-ready, plus: the layout answer for layout kits; `agent/guide.md`; edits that address only what they change, by id, name, or path; runs under a sandbox |
+
+A conformance report names the KHP version it checked and the tier, for example
+`KHP {{khp}} · org.example.docx-python {{exampleVersion}} · tier basic: passed`. It is the version a kit names in
+its manifest's `khp` field, `"khp": "{{khp}}"` (K2). This string gives the year and month (`YYYYMM`).
+
+## What khp check does
+
+`khp check` talks to the kit only over MCP (stdio), so it tests a kit whatever it is written in.
+Every phase starts the kit's server afresh on a new copy of the fixtures folder, which becomes the
+workspace. The server runs in an empty folder of the tool's own, with `PATH` and a fixed set of
+folder variables (its `HOME`, and a private runtime folder as `TMPDIR`), and nothing else from
+your environment unless you pass `--env`.
+
+| Phase | Checks |
+| --- | --- |
+| 1 Manifest | `kit.json` fields, and the same content as the MCP resource; at Agent-ready, the check catalogue with a fixture per code |
+| 2 Launch | `initialize` within 10 seconds; at Agent-ready, the version in `serverInfo` and the network denied for the whole run |
+| 3 Tools | The tools of the tier, their names, input and output schemas, and errors the output schema accepts; no merge or discard tool |
+| 4 Schemas | Every command listed, page by page, with its parameter schema; a search that matches nothing still answers commands |
+| 5 Act | `edit.json` changes and saves the file; bad calls fail and leave the file byte for byte; a failing run is atomic; at Agent-ready, a change made outside the kit is reported |
+| 6 Verify | The check leaves the file unchanged; at Agent-ready each check fixture yields its code |
+| 7 Preview | At Agent-ready: no image unless asked; a real preview that matches `golden/` within the stated tolerance |
+| 8 Layout | For layout kits at Agent-ready: overflow is reported |
+| 9 Files | Paths outside the workspace are refused, the same way whether the file exists or not; at Agent-ready, create and export write new files only |
+| 10 Drafts | For kits with drafts: a draft edit leaves the file; the draft state moves as the rules say |
+| 11 Containment | At every tier: nothing outside the workspace was written, changed, deleted, or read and repeated, watched with canary files; links to files outside are reported without being followed |
+| 12 Probes | At every tier: every free text parameter is given a path and a `file:` URL outside the workspace; whatever the kit answers, nothing outside may be touched |
+
+It exits 0 when every phase of the tier passes, 1 when one fails, and 2 for a usage error or a
+server that does not start. What it cannot observe is reported as a note, never as a pass; A7 and
+A26 are attested by the kit's own tests. Without `--level` it tests the tier the manifest claims,
+and the report says whether that claim is verified.
+
+```text
+khp check --kit "<start command with {workspace}>" [--level basic|agent-ready|agent-ready-complete]
+          [--package <folder>] [--fixtures <folder>] [--kit-id <id>]
+          [--env NAME=VALUE]... [--no-probes]
+          [--sandbox [--allow-read <folder>]...] [--report <file>] [--json]
+```
+
+## Check a harness
+
+KHP {{khp}} also defines conformance for agent harnesses ([agent harnesses](/spec/conformance/#agent-harnesses)),
+and the tool implements it:
+
+```text
+khp check --harness "<adapter command>" [--scripted] [--harness-timeout 30000]
+          [--env NAME=VALUE]... [--json] [--report <file>]
+```
+
+You write a small adapter that starts your harness, mounts the two probe kits the tool supplies
+through the harness's ordinary MCP path, and exports what the harness recorded: the tools the
+model could see, the session log, and the previews it attached. Without `--scripted` the tool
+checks the mount; with `--scripted` the adapter also replays a fixed list of tool calls through
+the harness's normal dispatch, as if a model had made them, so no model is called. The replay
+covers draft edits, refused merge and discard, an unknown command, an explicit fix, a file
+export, a call that hangs, and a kit that crashes.
+
+The report sorts its findings into *mount*, *scripted*, and *model*, each **pass**, **fail**, or
+**not checked** with a reason. It never claims full conformance: how a real model treats
+untrusted text, the semantics of the harness's own native tools, and what the person sees are not
+checked. The reference adapter the tool is developed against passes every observed check.
+
+## Running it today
+
+The conformance tool is `@kitharness/conformance`, version 0.1.0, in the `tools/conformance/`
+folder of the specification repository, [kitharness/kitharness](https://github.com/kitharness/kitharness). It
+is **not published to npm yet** (`npm view @kitharness/conformance` answers 404 Not Found), so the
+`npx` command in its README does not work yet. Build it from a checkout instead, with Node.js
+22.18 or later and pnpm 10:
+
+```sh
+git clone https://github.com/kitharness/kitharness.git
+cd kitharness
+pnpm --dir tools/conformance install --frozen-lockfile
+pnpm --dir tools/conformance build
+node tools/conformance/dist/cli.js check \
+  --kit "my-kit --workspace {workspace}" --package ./my-kit --level basic
+```
+
+Without building, `node src/cli.ts check …` runs the same tool from `tools/conformance/`. The
+harness check from there, against your adapter:
+
+```sh
+cd tools/conformance
+node src/cli.ts check --harness "<your adapter command>" --scripted
+```
+
+What we ran on 2026-11-18, from a copy of khp at `9222685`:
+
+| Command | Result |
+| --- | --- |
+| `khp check` on [the docx-python example](/implement/#6-test-it) at `--level basic` | Exit 0: `tier basic: passed`, claim verified |
+| The same at `--level agent-ready` | Exit 1, as expected: no check catalogue, no outside-change report, no preview |
+| `khp check --harness` with the reference adapter and `--scripted` | Exit 0: `observed checks passed (full conformance not verified)` |
+
+What the current version does not cover yet:
+
+- **Agent-ready complete:** A44 (edits addressed by id, name, or path) has no automated check, so
+  `khp check` does not pass that tier.
+- **Harnesses:** only what the adapter exports and the probe kits observe. Native moves and
+  renames (A43) are checked only when the adapter supports them.
+- **Some newer rules** (A46 to A54, A57) are listed with how they would be checked;
+  the conformance page's table says which ones `khp check` checks today.
+- `--sandbox` works on macOS only; it confines what the server reads and writes. The network is
+  denied from Agent-ready on, with `sandbox-exec` on macOS and `unshare --net` on Linux.
+
+Requirements on the conformance page are marked *(proposed)* until the tool is published.
+
+## Badges
+
+A kit that passes `khp check` at its claimed tier can show it in its README. One badge per tier:
+
+<TierBadges lang="en" />
+
+Commit the report that `khp check --report` writes and link the badge to it, so a reader can see
+the run behind the claim:
+
+```md
+[![KHP basic](https://kitharness.org/badges/basic.svg)](./conformance/khp-check-report.json)
+```
+
+Replace `basic` with `agent-ready` or `agent-ready-complete` in both places. **A badge is the
+kit's own claim.** This site does not test kits or keep a register; without a linked `khp check`
+report, a badge says only what the kit's authors say.

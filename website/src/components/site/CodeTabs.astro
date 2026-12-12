@@ -1,0 +1,277 @@
+---
+/**
+ * CodeTabs: one or more code blocks behind tabs, each with a copy button. The reader's choice is
+ * remembered (localStorage) per `group`, so every CodeTabs with the same group follows it.
+ * Without JavaScript every block is shown, each under its label.
+ *   <CodeTabs lang={lang} group="client" tabs={[
+ *     { label: 'Claude Code', code: 'claude mcp add docx -- …', syntax: 'sh' },
+ *     { label: 'Codex', code: '[mcp_servers.docx]\n…', syntax: 'toml' },
+ *   ]} />
+ * Props: tabs ({ label, code, syntax?: a Shiki language, default 'sh'; note?: a line under the code }[]),
+ * group (storage key; omit to not remember), lang (for button labels), title (a caption above).
+ */
+import { Code } from 'astro:components';
+import { t, type Lang } from './i18n';
+
+interface Tab {
+	label: string;
+	code: string;
+	syntax?: string;
+	note?: string;
+}
+interface Props {
+	tabs: Tab[];
+	lang: Lang;
+	group?: string;
+	title?: string;
+}
+const { tabs, lang, group, title } = Astro.props;
+const uid = `ct-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class="code-tabs" data-code-tabs data-group={group}>
+	{title && <p class="ct-title">{title}</p>}
+	<div class:list={['ct-bar', { multi: tabs.length > 1 }]}>
+		{
+			tabs.length > 1 ? (
+				<div class="ct-list" role="tablist">
+					{tabs.map((tab, i) => (
+						<button
+							type="button"
+							role="tab"
+							id={`${uid}-tab-${i}`}
+							aria-controls={`${uid}-panel-${i}`}
+							aria-selected={i === 0 ? 'true' : 'false'}
+							tabindex={i === 0 ? 0 : -1}
+							data-label={tab.label}
+						>
+							{tab.label}
+						</button>
+					))}
+				</div>
+			) : (
+				<span class="ct-label">{tabs[0].label}</span>
+			)
+		}
+		<button type="button" class="ct-copy" data-copy hidden aria-label={t(lang, 'copy.label')} data-copied={t(lang, 'copied')}>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+			<span>{t(lang, 'copy')}</span>
+		</button>
+	</div>
+	{
+		tabs.map((tab, i) => (
+			<div class="ct-panel" role={tabs.length > 1 ? 'tabpanel' : undefined} id={`${uid}-panel-${i}`} aria-labelledby={tabs.length > 1 ? `${uid}-tab-${i}` : undefined} data-index={i}>
+				{tabs.length > 1 && <p class="ct-static-label">{tab.label}</p>}
+				<div class="ct-code">
+					<Code code={tab.code} lang={(tab.syntax ?? 'sh') as any} themes={{ light: 'github-light-default', dark: 'github-dark-default' }} defaultColor={false} wrap={false} />
+				</div>
+				{tab.note && <p class="ct-note">{tab.note}</p>}
+			</div>
+		))
+	}
+</div>
+
+<script>
+	function setup(root: HTMLElement) {
+		if (root.dataset.ready) return;
+		root.dataset.ready = '1';
+		root.classList.add('is-live');
+		const list = root.querySelector<HTMLElement>('.ct-list');
+		const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+		const panels = [...root.querySelectorAll<HTMLElement>('.ct-panel')];
+		const group = root.dataset.group;
+		const key = group ? `khp-tabs:${group}` : null;
+		const select = (i: number, store = false) => {
+			tabs.forEach((tab, j) => {
+				tab.setAttribute('aria-selected', String(i === j));
+				tab.tabIndex = i === j ? 0 : -1;
+			});
+			panels.forEach((p, j) => (p.hidden = tabs.length > 1 && i !== j));
+			if (store && key) {
+				try {
+					localStorage.setItem(key, tabs[i].dataset.label || '');
+				} catch {}
+				document.querySelectorAll<HTMLElement>(`[data-code-tabs][data-group="${group}"]`).forEach((other) => {
+					if (other !== root) other.dispatchEvent(new CustomEvent('khp-tabs', { detail: tabs[i].dataset.label }));
+				});
+			}
+		};
+		if (list) {
+			let start = 0;
+			if (key) {
+				try {
+					const saved = localStorage.getItem(key);
+					const found = tabs.findIndex((t) => t.dataset.label === saved);
+					if (found >= 0) start = found;
+				} catch {}
+			}
+			select(start);
+			tabs.forEach((tab, i) => {
+				tab.addEventListener('click', () => select(i, true));
+				tab.addEventListener('keydown', (e) => {
+					const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+					if (!d) return;
+					const n = (i + d + tabs.length) % tabs.length;
+					tabs[n].focus();
+					select(n, true);
+				});
+			});
+			root.addEventListener('khp-tabs', (e) => {
+				const found = tabs.findIndex((t) => t.dataset.label === (e as CustomEvent).detail);
+				if (found >= 0) select(found);
+			});
+		}
+		root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+			btn.hidden = false;
+			const label = btn.querySelector('span')!;
+			const original = label.textContent;
+			btn.addEventListener('click', async () => {
+				const panel = panels.find((p) => !p.hidden) ?? panels[0];
+				const code = panel?.querySelector('pre')?.innerText ?? '';
+				try {
+					await navigator.clipboard.writeText(code.replace(/\n$/, ''));
+					label.textContent = btn.dataset.copied || 'Copied';
+					btn.classList.add('done');
+					setTimeout(() => {
+						label.textContent = original;
+						btn.classList.remove('done');
+					}, 1600);
+				} catch {}
+			});
+		});
+	}
+	document.querySelectorAll<HTMLElement>('[data-code-tabs]').forEach(setup);
+</script>
+
+<style>
+	.code-tabs {
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg);
+		overflow: hidden;
+		min-width: 0;
+	}
+	.ct-title {
+		padding: var(--space-3) var(--space-4);
+		border-bottom: 1px solid var(--color-border);
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.ct-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		min-height: 2.4rem;
+		padding: 0 0.4rem 0 0.35rem;
+		border-bottom: 1px solid var(--color-border);
+		background: var(--color-bg-raised);
+	}
+	.code-tabs:not(.is-live) .ct-bar.multi {
+		display: none;
+	}
+	.ct-label {
+		padding-left: 0.6rem;
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.ct-list {
+		display: flex;
+		align-self: stretch;
+		align-items: flex-end;
+		gap: 0.1rem;
+		overflow-x: auto;
+	}
+	.ct-list button {
+		position: relative;
+		padding: 0.45rem 0.7rem 0.55rem;
+		border: 0;
+		background: none;
+		color: var(--color-text-faint);
+		font-size: var(--fs-xs);
+		font-weight: 520;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.ct-list button:hover {
+		color: var(--color-text);
+	}
+	.ct-list button[aria-selected='true'] {
+		color: var(--color-text);
+	}
+	.ct-list button[aria-selected='true']::after {
+		content: '';
+		position: absolute;
+		inset: auto 0.5rem -1px;
+		height: 1.5px;
+		background: var(--color-accent);
+	}
+	.ct-panel + .ct-panel {
+		border-top: 1px solid var(--color-border);
+	}
+	.is-live .ct-panel + .ct-panel {
+		border-top: 0;
+	}
+	.ct-static-label {
+		padding: var(--space-2) var(--space-4) 0;
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.is-live .ct-static-label {
+		display: none;
+	}
+	.ct-code {
+		position: relative;
+	}
+	.ct-code :global(pre) {
+		margin: 0;
+		padding: var(--space-4);
+		background: transparent !important;
+		font-size: 0.8125rem;
+		line-height: 1.7;
+		overflow-x: auto;
+	}
+	.ct-code :global(pre span) {
+		color: var(--shiki-dark);
+	}
+	:global([data-theme='light']) .ct-code :global(pre span) {
+		color: var(--shiki-light);
+	}
+	.ct-copy {
+		flex-shrink: 0;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		height: 1.75rem;
+		padding: 0 0.55rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		background: var(--color-bg-raised);
+		color: var(--color-text-muted);
+		font-size: var(--fs-2xs);
+		cursor: pointer;
+	}
+	.ct-copy[hidden] {
+		display: none;
+	}
+	.ct-copy:hover,
+	.ct-copy.done {
+		color: var(--color-accent);
+		border-color: var(--color-accent-line);
+	}
+	.ct-copy svg {
+		width: 13px;
+		height: 13px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+	}
+	.ct-note {
+		padding: 0 var(--space-4) var(--space-3);
+		font-size: var(--fs-xs);
+		color: var(--color-text-faint);
+	}
+</style>

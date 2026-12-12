@@ -1,0 +1,681 @@
+{
+	"id": "doc",
+	"kind": "recording",
+	"recorded": "2026-11-18",
+	"driver": "scripted",
+	"driverNote": {
+		"en": "Every call was made by a fixed script (scripts/record-kits.py), not chosen by a model. Kit Doc 0.1.0, served over MCP by kition 0.3.0 (the Kition SDK’s command line).",
+		"zh-cn": "每次调用都由固定脚本（scripts/record-kits.py）发出，不是模型选的。kit：Doc 0.1.0，由 kition 0.3.0（Kition SDK 的命令行）通过 MCP 提供。"
+	},
+	"kit": {
+		"id": "kit.doc",
+		"name": "Doc",
+		"version": "0.1.0",
+		"level": "basic",
+		"interface": "khp/2 kit.doc@0.1.0",
+		"repo": "KitionAI/kition-doc",
+		"build": "source",
+		"commit": "1b00044864d53042cd32ea0be566db6da5c72e0a",
+		"source": "https://github.com/KitionAI/kition-doc/tree/1b00044864d53042cd32ea0be566db6da5c72e0a",
+		"server": "kition-kits 0.1.0",
+		"sdk": "kition 0.3.0 (kit protocol kition-kit/2, index format 1)",
+		"tools": [
+			"doc_inspect",
+			"doc_commands",
+			"doc_run",
+			"doc_draft_ready",
+			"doc_draft_reopen",
+			"doc_query",
+			"doc_batch",
+			"doc_check",
+			"doc_export",
+			"doc_create"
+		]
+	},
+	"file": "Office move.docx",
+	"fixture": {
+		"en": "A four-paragraph memo typed by this script with the kit’s own commands before the session starts, all in the Normal style.",
+		"zh-cn": "一份四段的备忘，由本脚本在会话开始前用 kit 自己的命令输入，全部是正文样式。"
+	},
+	"steps": [
+		{
+			"tool": "doc_inspect",
+			"args": {
+				"path": "Office move.docx",
+				"preview": true,
+				"maxSize": 1200
+			},
+			"status": "ok",
+			"summary": "Opened `Office move.docx`: 692 × 872",
+			"note": {
+				"en": "Open the memo: its paragraphs as JSON, each with an index and a stable id, and the page as the kit lays it out.",
+				"zh-cn": "打开这份备忘：段落以 JSON 列出，每段有序号和稳定的 id，再加上 kit 排出来的页面。"
+			},
+			"preview": {
+				"image": "/sessions/doc/0.webp",
+				"width": 520,
+				"height": 230,
+				"alt": {
+					"en": "The top of page 1 as the kit laid it out: four paragraphs, all in the Normal style, so the headings look like body text.",
+					"zh-cn": "kit 排出来的第 1 页上半部分：四段文字都是正文样式，标题看起来和正文一样。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"content": {
+					"paragraphs": [
+						{
+							"index": 0,
+							"style": "Normal",
+							"text": "Office move: plan for March",
+							"type": "paragraph"
+						},
+						{
+							"index": 1,
+							"style": "Normal",
+							"text": "We move to the new office on the second floor in the week of 9 March. Desks, phones and the shared printer move on Friday 13 March; the old office closes that evening.",
+							"type": "paragraph"
+						},
+						{
+							"index": 2,
+							"style": "Normal",
+							"text": "What each team needs to do",
+							"type": "paragraph"
+						},
+						{
+							"index": 3,
+							"style": "Normal",
+							"text": "Pack personal items by Thursday 12 March and label every box with your name and new desk number. IT disconnects computers on Friday morning.",
+							"type": "paragraph"
+						}
+					],
+					"total": 4
+				},
+				"details": {
+					"blocks": [
+						{
+							"id": "p1F3542F4",
+							"index": 0,
+							"text": "Office move: plan for March",
+							"type": "paragraph"
+						},
+						{
+							"id": "p10C8556C",
+							"index": 1,
+							"text": "We move to the new office on the second floor in the week of 9 March. Desks, phones and the shared printer move on Friday 13 March; the old office closes that evening.",
+							"type": "paragraph"
+						},
+						{
+							"id": "p1CF44844",
+							"index": 2,
+							"text": "What each team needs to do",
+							"type": "paragraph"
+						},
+						{
+							"id": "p19773874",
+							"index": 3,
+							"text": "Pack personal items by Thursday 12 March and label every box with your name and new desk number. IT disconnects computers on Friday morning.",
+							"type": "paragraph"
+						}
+					],
+					"chart": null,
+					"equation": false,
+					"escape": false,
+					"pages": [
+						{
+							"area": {
+								"height": 792.0,
+								"width": 612.0,
+								"x": 40.0,
+								"y": 40.0
+							},
+							"index": 0
+						}
+					],
+					"shape": null,
+					"shapes": [],
+					"story": "body",
+					"words": 68
+				},
+				"dirty": false,
+				"interface": "khp/2 kit.doc@0.1.0",
+				"path": "Office move.docx",
+				"revision": "qig2",
+				"summary": "692 × 872"
+			}
+		},
+		{
+			"tool": "doc_commands",
+			"args": {
+				"path": "Office move.docx",
+				"query": "heading style"
+			},
+			"status": "ok",
+			"summary": "5 commands have every word of `heading style`, 54 more some of them; showing the best 12.",
+			"note": {
+				"en": "Search the command catalogue for heading styles: a heading should be a style, not just bold text.",
+				"zh-cn": "在命令目录里搜索标题样式：标题应该是样式，而不只是加粗的文字。"
+			},
+			"result": {
+				"allWords": 5,
+				"commands": [
+					{
+						"id": "paragraph.heading1",
+						"title": "Heading 1",
+						"description": "Applies the Heading 1 style to the selected paragraphs."
+					},
+					{
+						"id": "paragraph.heading2",
+						"title": "Heading 2",
+						"description": "Applies the Heading 2 style to the selected paragraphs."
+					},
+					{
+						"id": "paragraph.heading3",
+						"title": "Heading 3",
+						"description": "Applies the Heading 3 style to the selected paragraphs."
+					},
+					{
+						"id": "paragraph.style",
+						"title": "Apply Style",
+						"description": "Applies a paragraph style (by name or id, such as Heading 1 or Quote) to the selected paragraphs; style.list names them."
+					},
+					{
+						"id": "theme.styleSet",
+						"title": "Style Set",
+						"description": "Applies a style set (basic, lines, shaded, casual, centered, minimalist, title) that restyles headings and body text."
+					}
+				],
+				"total": 59
+			}
+		},
+		{
+			"tool": "doc_run",
+			"args": {
+				"path": "Office move.docx",
+				"draft": true,
+				"steps": [
+					{
+						"command": "select.range",
+						"params": {
+							"anchor": {
+								"block": 0,
+								"off": 0
+							},
+							"focus": {
+								"block": 0,
+								"off": 0
+							}
+						}
+					},
+					{
+						"command": "paragraph.heading1",
+						"params": {}
+					},
+					{
+						"command": "select.range",
+						"params": {
+							"anchor": {
+								"block": 2,
+								"off": 0
+							},
+							"focus": {
+								"block": 2,
+								"off": 0
+							}
+						}
+					},
+					{
+						"command": "paragraph.heading2",
+						"params": {}
+					},
+					{
+						"command": "select.range",
+						"params": {
+							"anchor": {
+								"block": 3,
+								"off": 140
+							},
+							"focus": {
+								"block": 3,
+								"off": 140
+							}
+						}
+					},
+					{
+						"command": "text.newParagraph",
+						"params": {}
+					},
+					{
+						"command": "text.insert",
+						"params": {
+							"text": "Parking passes for the new building are at reception from Monday 9 March."
+						}
+					}
+				]
+			},
+			"status": "ok",
+			"summary": "Ran 7 commands on your draft of `Office move.docx`; the file is unchanged until the person merges the draft.",
+			"note": {
+				"en": "The request: make the two headings real headings and add a line about parking. The edits go to a draft; the file stays as it was until a person merges.",
+				"zh-cn": "要求是：把两个标题设成真正的标题样式，再加一句停车的事。修改写进草稿，在有人合并之前文件不变。"
+			},
+			"result": {
+				"changes": {
+					"changed": [
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"body",
+								"core.revision"
+							],
+							"id": "document",
+							"type": "Document"
+						},
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"para.props.style"
+							],
+							"id": "p1CF44844",
+							"type": "Block"
+						},
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"para.props.style"
+							],
+							"id": "p1F3542F4",
+							"type": "Block"
+						}
+					],
+					"created": [
+						{
+							"at": {
+								"field": "body",
+								"index": 4,
+								"parent": "document"
+							},
+							"fields": [
+								"id",
+								"kind",
+								"para",
+								"text"
+							],
+							"id": "p1768CD4C",
+							"type": "Block",
+							"values": {
+								"id": "p1768CD4C",
+								"kind": "para",
+								"para": "{…}",
+								"text": "Parking passes for the new building are at reception from Monday 9 March."
+							}
+						}
+					],
+					"deleted": [],
+					"moved": []
+				},
+				"completed": [
+					{
+						"changed": false,
+						"command": "select.range",
+						"result": {
+							"anchor": {
+								"off": 0,
+								"path": "[…]",
+								"story": "body"
+							},
+							"focus": {
+								"off": 0,
+								"path": "[…]",
+								"story": "body"
+							}
+						}
+					},
+					{
+						"command": "paragraph.heading1",
+						"result": {
+							"anchor": {
+								"off": 0,
+								"path": "[…]",
+								"story": "body"
+							},
+							"focus": {
+								"off": 0,
+								"path": "[…]",
+								"story": "body"
+							}
+						}
+					},
+					{
+						"changed": false,
+						"command": "select.range",
+						"result": {
+							"anchor": {
+								"off": 0,
+								"path": "[…]",
+								"story": "body"
+							},
+							"focus": {
+								"off": 0,
+								"path": "[…]",
+								"story": "body"
+							}
+						}
+					},
+					{
+						"command": "paragraph.heading2",
+						"result": {
+							"anchor": {
+								"off": 0,
+								"path": "[…]",
+								"story": "body"
+							},
+							"focus": {
+								"off": 0,
+								"path": "[…]",
+								"story": "body"
+							}
+						}
+					},
+					{
+						"changed": false,
+						"command": "select.range",
+						"result": {
+							"anchor": {
+								"off": 140,
+								"path": "[…]",
+								"story": "body"
+							},
+							"focus": {
+								"off": 140,
+								"path": "[…]",
+								"story": "body"
+							}
+						}
+					},
+					{
+						"command": "text.newParagraph",
+						"result": {
+							"anchor": {
+								"off": 0,
+								"path": "[…]",
+								"story": "body"
+							},
+							"focus": {
+								"off": 0,
+								"path": "[…]",
+								"story": "body"
+							}
+						}
+					},
+					{
+						"command": "text.insert",
+						"result": {
+							"anchor": {
+								"off": 73,
+								"path": "[…]",
+								"story": "body"
+							},
+							"focus": {
+								"off": 73,
+								"path": "[…]",
+								"story": "body"
+							}
+						}
+					}
+				],
+				"diagnostics": {
+					"new": [
+						{
+							"code": "doc.font-substituted",
+							"message": "The font \"Aptos\" is not available here: its text is drawn with a substitute, so lines may break differently.",
+							"severity": "info",
+							"target": {
+								"page": 1,
+								"path": "body:1"
+							}
+						}
+					],
+					"resolved": []
+				},
+				"document": {
+					"canRedo": false,
+					"canUndo": false,
+					"details": {
+						"blocks": [
+							{
+								"id": "p1F3542F4",
+								"index": 0,
+								"text": "Office move: plan for March",
+								"type": "paragraph"
+							},
+							{
+								"id": "p10C8556C",
+								"index": 1,
+								"text": "We move to the new office on the second floor in the week of 9 March. Desks, phones and the shared printer move on Friday 13 March; the old office closes that evening.",
+								"type": "paragraph"
+							},
+							{
+								"id": "p1CF44844",
+								"index": 2,
+								"text": "What each team needs to do",
+								"type": "paragraph"
+							},
+							{
+								"id": "p19773874",
+								"index": 3,
+								"text": "Pack personal items by Thursday 12 March and label every box with your name and new desk number. IT disconnects computers on Friday morning.",
+								"type": "paragraph"
+							},
+							{
+								"id": "p1768CD4C",
+								"index": 4,
+								"text": "Parking passes for the new building are at reception from Monday 9 March.",
+								"type": "paragraph"
+							}
+						],
+						"chart": null,
+						"equation": false,
+						"escape": false,
+						"pages": [
+							{
+								"area": "{…}",
+								"index": 0
+							}
+						],
+						"shape": null,
+						"shapes": [],
+						"story": "body",
+						"words": 81
+					},
+					"dirty": true,
+					"draft": true,
+					"path": "Office move.docx",
+					"summary": "692 × 872"
+				},
+				"draft": true,
+				"revision": "swy2",
+				"saved": false
+			}
+		},
+		{
+			"tool": "doc_check",
+			"args": {
+				"path": "Office move.docx",
+				"draft": true
+			},
+			"status": "ok",
+			"summary": "Checked your draft of `Office move.docx`: no errors, no warnings, 2 notes.",
+			"note": {
+				"en": "Check the draft. The only finding is a note: the theme font is drawn with a substitute here. The file keeps its font, so there is nothing to fix.",
+				"zh-cn": "检查草稿。唯一的发现是一条提示：这里没有主题字体，用替代字体绘制。文件里的字体不变，所以不需要修正。"
+			},
+			"result": {
+				"diagnostics": [
+					{
+						"code": "doc.font-substituted",
+						"message": "The font \"Aptos\" is not available here: its text is drawn with a substitute, so lines may break differently.",
+						"severity": "info",
+						"target": {
+							"page": 1,
+							"path": "body:1"
+						}
+					},
+					{
+						"code": "doc.font-substituted",
+						"message": "The font \"Aptos Display\" is not available here: its text is drawn with a substitute, so lines may break differently.",
+						"severity": "info",
+						"target": {
+							"page": 1,
+							"path": "body:0"
+						}
+					}
+				]
+			}
+		},
+		{
+			"tool": "doc_inspect",
+			"args": {
+				"path": "Office move.docx",
+				"draft": true,
+				"preview": true,
+				"maxSize": 1200
+			},
+			"status": "ok",
+			"summary": "Opened your draft of `Office move.docx`: 692 × 872",
+			"note": {
+				"en": "Look at the draft as laid out now: two headings and the new paragraph.",
+				"zh-cn": "看现在排出来的草稿：两个标题，以及新加的一段。"
+			},
+			"preview": {
+				"image": "/sessions/doc/4.webp",
+				"width": 520,
+				"height": 230,
+				"alt": {
+					"en": "The top of page 1 in the draft: a large heading, a smaller section heading, and a new last paragraph about parking.",
+					"zh-cn": "草稿中第 1 页的上半部分：一个大标题、一个小节标题，最后新加了一段停车的说明。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"content": {
+					"paragraphs": [
+						{
+							"index": 0,
+							"style": "Heading1",
+							"text": "Office move: plan for March",
+							"type": "paragraph"
+						},
+						{
+							"index": 1,
+							"style": "Normal",
+							"text": "We move to the new office on the second floor in the week of 9 March. Desks, phones and the shared printer move on Friday 13 March; the old office closes that evening.",
+							"type": "paragraph"
+						},
+						{
+							"index": 2,
+							"style": "Heading2",
+							"text": "What each team needs to do",
+							"type": "paragraph"
+						},
+						{
+							"index": 3,
+							"style": "Normal",
+							"text": "Pack personal items by Thursday 12 March and label every box with your name and new desk number. IT disconnects computers on Friday morning.",
+							"type": "paragraph"
+						},
+						{
+							"index": 4,
+							"style": "Normal",
+							"text": "Parking passes for the new building are at reception from Monday 9 March.",
+							"type": "paragraph"
+						}
+					],
+					"total": 5
+				},
+				"details": {
+					"blocks": [
+						{
+							"id": "p1F3542F4",
+							"index": 0,
+							"text": "Office move: plan for March",
+							"type": "paragraph"
+						},
+						{
+							"id": "p10C8556C",
+							"index": 1,
+							"text": "We move to the new office on the second floor in the week of 9 March. Desks, phones and the shared printer move on Friday 13 March; the old office closes that evening.",
+							"type": "paragraph"
+						},
+						{
+							"id": "p1CF44844",
+							"index": 2,
+							"text": "What each team needs to do",
+							"type": "paragraph"
+						},
+						{
+							"id": "p19773874",
+							"index": 3,
+							"text": "Pack personal items by Thursday 12 March and label every box with your name and new desk number. IT disconnects computers on Friday morning.",
+							"type": "paragraph"
+						},
+						{
+							"id": "p1768CD4C",
+							"index": 4,
+							"text": "Parking passes for the new building are at reception from Monday 9 March.",
+							"type": "paragraph"
+						}
+					],
+					"chart": null,
+					"equation": false,
+					"escape": false,
+					"pages": [
+						{
+							"area": {
+								"height": 792.0,
+								"width": 612.0,
+								"x": 40.0,
+								"y": 40.0
+							},
+							"index": 0
+						}
+					],
+					"shape": null,
+					"shapes": [],
+					"story": "body",
+					"words": 81
+				},
+				"dirty": true,
+				"draft": true,
+				"interface": "khp/2 kit.doc@0.1.0",
+				"path": "Office move.docx",
+				"revision": "swy2",
+				"summary": "692 × 872"
+			}
+		},
+		{
+			"tool": "doc_draft_ready",
+			"args": {
+				"path": "Office move.docx"
+			},
+			"status": "ok",
+			"summary": "Your draft of `Office move.docx` is ready for review; the person will merge or discard it.",
+			"note": {
+				"en": "Hand the draft to the person, who merges or discards it.",
+				"zh-cn": "把草稿交给人，由人合并或丢弃。"
+			},
+			"result": {
+				"path": "Office move.docx",
+				"state": "ready"
+			}
+		}
+	]
+}

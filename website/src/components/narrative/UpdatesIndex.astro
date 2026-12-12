@@ -1,0 +1,234 @@
+---
+// /updates/ in either language: a dated list of posts with type filters (all shown without JS).
+import Site from '../../layouts/Site.astro';
+import PageHero from '../site/PageHero.astro';
+import { href, type Lang } from '../site/i18n';
+import { changesSource, formatDate, typeLabel, updates, updateTypes } from './updates';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const zh = lang === 'zh-cn';
+const L = (en: string, cn: string) => (zh ? cn : en);
+const h = (p: string) => href(lang, p);
+const list = updates(lang);
+const used = updateTypes.filter((t) => list.some((u) => u.types.includes(t)));
+const years = [...new Set(list.map((u) => u.date.slice(0, 7)))];
+const monthName = (ym: string) => {
+	const [y, m] = ym.split('-').map(Number);
+	return zh ? `${y} 年 ${m} 月` : `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`;
+};
+---
+
+<Site
+	lang={lang}
+	title={L('Updates', '动态')}
+	description={L(
+		'Changes to the specification, the conformance tool, the implementations, and this site, with dates and sources.',
+		'规范、一致性检查工具、实现和本站的变化，附日期和来源。'
+	)}
+>
+	<link slot="head" rel="alternate" type="application/rss+xml" title={L('KHP updates', 'KHP 动态')} href={h('/updates/rss.xml')} />
+	<PageHero
+		eyebrow={L('Updates', '动态')}
+		title={L('What changed, and when', '什么变了，什么时候')}
+		lead={L(
+			'Releases of the specification, changes to khp check, implementations, and this site. Spec entries carry the matching section of khp’s CHANGES.md.',
+			'规范的发布、khp check 的变化、实现，以及本站的更新。规范类条目附上 khp 的 CHANGES.md 里对应的那一节。'
+		)}
+		actions={[{ label: 'RSS', href: h('/updates/rss.xml'), variant: 'ghost' }]}
+	/>
+
+	<section class="updates">
+		<div class="container">
+			<div class="filters" role="group" aria-label={L('Filter by type', '按类型筛选')} data-filters hidden>
+				<button type="button" class="chip mono" aria-pressed="true" data-type="all">{L('all', '全部')}</button>
+				{
+					used.map((t) => (
+						<button type="button" class="chip mono" aria-pressed="false" data-type={t}>
+							{typeLabel(lang, t)}
+						</button>
+					))
+				}
+			</div>
+
+			{
+				years.map((ym) => (
+					<div class="month" data-month>
+						<h2 class="mono month-label">{monthName(ym)}</h2>
+						<ol class="entries">
+							{list
+								.filter((u) => u.date.startsWith(ym))
+								.map((u) => (
+									<li class="entry" data-types={u.types.join(' ')}>
+										<time class="mono date" datetime={u.date}>
+											{formatDate(lang, u.date)}
+										</time>
+										<div class="entry-main">
+											<p class="types">
+												{u.types.map((t) => (
+													<span class:list={['type', 'mono', `t-${t}`]}>{typeLabel(lang, t)}</span>
+												))}
+												{u.changes && <span class="mono from">CHANGES.md</span>}
+											</p>
+											<h3>
+												<a href={h(`/updates/${u.slug}/`)}>{u.title}</a>
+											</h3>
+											<p class="summary">{u.summary}</p>
+										</div>
+									</li>
+								))}
+						</ol>
+					</div>
+				))
+			}
+
+			<p class="foot mono">
+				{L('Spec entries from', '规范条目来自')} <a href={`${changesSource.repo}/blob/${changesSource.commit}/CHANGES.md`}>kitharness/kitharness CHANGES.md</a> @ {changesSource.commit.slice(0, 7)}
+				· <a href={h('/updates/rss.xml')}>RSS</a>
+			</p>
+		</div>
+	</section>
+</Site>
+
+<script>
+	const group = document.querySelector<HTMLElement>('[data-filters]');
+	if (group) {
+		group.hidden = false;
+		const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
+		const apply = (type: string) => {
+			for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.type === type));
+			for (const li of document.querySelectorAll<HTMLElement>('[data-types]')) {
+				li.hidden = type !== 'all' && !li.dataset.types!.split(' ').includes(type);
+			}
+			for (const m of document.querySelectorAll<HTMLElement>('[data-month]')) {
+				m.hidden = !m.querySelector('[data-types]:not([hidden])');
+			}
+		};
+		for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.type!));
+	}
+</script>
+
+<style>
+	.updates {
+		padding-block: var(--space-8) var(--space-9);
+	}
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-bottom: var(--space-7);
+	}
+	.filters[hidden] {
+		display: none;
+	}
+	.chip {
+		padding: 0.35rem 0.8rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-pill);
+		background: transparent;
+		font-size: var(--fs-2xs);
+		color: var(--color-text-muted);
+		cursor: pointer;
+	}
+	.chip:hover {
+		border-color: var(--color-border-strong);
+		color: var(--color-text);
+	}
+	.chip[aria-pressed='true'] {
+		border-color: var(--color-accent-line);
+		background: var(--color-accent-soft);
+		color: var(--color-accent);
+	}
+	.month + .month {
+		margin-top: var(--space-7);
+	}
+	.month[hidden] {
+		display: none;
+	}
+	.month-label {
+		padding-bottom: var(--space-3);
+		border-bottom: 1px solid var(--color-border);
+		font-size: var(--fs-2xs);
+		font-weight: 500;
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+	.entries {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.entry {
+		position: relative;
+		display: grid;
+		gap: var(--space-2);
+		padding-block: var(--space-5);
+		border-bottom: 1px solid var(--color-border);
+	}
+	.entry[hidden] {
+		display: none;
+	}
+	@media (min-width: 48rem) {
+		.entry {
+			grid-template-columns: 10rem 1fr;
+			gap: var(--space-6);
+		}
+	}
+	.date {
+		padding-top: 0.2rem;
+		font-size: var(--fs-xs);
+		color: var(--color-text-muted);
+	}
+	.types {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+	.type,
+	.from {
+		padding: 0.1rem 0.5rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-muted);
+	}
+	.t-spec,
+	.t-conformance {
+		border-color: var(--color-accent-line);
+		color: var(--color-accent);
+	}
+	.from {
+		border-style: dashed;
+		color: var(--color-text-faint);
+	}
+	.entry h3 {
+		margin-top: var(--space-2);
+		font-size: var(--fs-lg);
+	}
+	.entry h3 a {
+		color: var(--color-text);
+		text-decoration: none;
+	}
+	.entry h3 a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.entry:hover h3 a {
+		color: var(--color-accent);
+	}
+	.summary {
+		margin-top: var(--space-2);
+		max-width: 46rem;
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.foot {
+		margin-top: var(--space-7);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+</style>

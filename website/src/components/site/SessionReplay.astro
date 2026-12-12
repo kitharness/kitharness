@@ -1,0 +1,1161 @@
+---
+/**
+ * SessionReplay: plays a recorded agent session from a JSON file (src/data/sessions/*.json).
+ * Left: the call log, one line per call (tool, short arguments, status; errors and diagnostics
+ * in amber). Right: a preview of the file after that call. Play/pause, step, restart; arrow keys
+ * step when the player has focus. Autoplays once it is in view, unless the reader prefers reduced
+ * motion (then it opens on the last step). Without JavaScript every step is listed.
+ *
+ *   ---
+ *   import session from '../data/sessions/docx-basic.json';
+ *   import SessionReplay from '../components/site/SessionReplay.astro';
+ *   ---
+ *   <SessionReplay session={session} lang={lang} />
+ *
+ * Props: session (see "Session JSON" in README.md), lang, label (optional heading over the log),
+ * autoplay (default true), interval (ms per step, default 2600).
+ * Previews, in order of preference: a slot named `step-<n>` (n from 0), the step's
+ * `preview.image`, a document drawn from inspect results (paragraphs/tables), the JSON result.
+ */
+import { pick, t, type Lang } from './i18n';
+import Tag from './Tag.astro';
+import { shortArgs, stepViews, type Session } from './replay';
+
+interface Props {
+	session: Session | Record<string, any>;
+	lang: Lang;
+	label?: string;
+	autoplay?: boolean;
+	interval?: number;
+}
+const { lang, label, autoplay = true, interval = 2600 } = Astro.props;
+const session = Astro.props.session as Session;
+const steps = session.steps;
+const views = stepViews(session, lang, { rolledBack: t(lang, 'replay.rolledBack'), noDiagnostics: t(lang, 'replay.noDiagnostics') });
+const pad = (n: number) => String(n).padStart(2, '0');
+const isRecording = session.kind === 'recording';
+const slots: Record<number, string> = {};
+for (let i = 0; i < steps.length; i++) {
+	if (Astro.slots.has(`step-${i}`)) slots[i] = await Astro.slots.render(`step-${i}`);
+}
+const commit = session.kit?.commit?.slice(0, 7);
+const headingStyle = (style: string) => {
+	const m = /^Heading (\d)$/.exec(style);
+	if (m) return `h${Math.min(3, Number(m[1]))}`;
+	if (style === 'Title') return 'title';
+	return 'p';
+};
+---
+
+<figure class="replay" data-pagefind-ignore data-replay data-autoplay={autoplay ? '' : undefined} data-interval={interval} data-steps={steps.length} tabindex="-1">
+	<div class="replay-frame">
+		<div class="replay-head">
+			<div class="head-left">
+				<span class="dot" aria-hidden="true"></span>
+				<span class="mono head-title">{label ?? `${session.kit?.name ?? 'session'}${session.file ? ` · ${session.file}` : ''}`}</span>
+			</div>
+			<div class="head-right">
+				<Tag kind={isRecording ? 'example' : 'illustration'} lang={lang} />
+				<span class="mono counter" data-counter aria-hidden="true">{pad(steps.length)}/{pad(steps.length)}</span>
+			</div>
+		</div>
+
+		<div class="replay-body">
+			<div class="log-pane">
+				<p class="pane-label mono">{t(lang, 'replay.log')}</p>
+				<ol class="log mono" aria-label={t(lang, 'replay.log')}>
+					{
+						session.kit && (
+							<li class="comment" aria-hidden="true">
+								# {session.kit.id ?? session.kit.name}
+								{session.kit.version && ` ${session.kit.version}`}
+								{session.kit.level && ` · ${session.kit.level}`}
+								{session.driver === 'scripted' && ` · ${t(lang, 'replay.scripted')}`}
+							</li>
+						)
+					}
+					{
+						steps.map((s, i) => {
+							const err = s.status === 'error' ? s.result?.error : null;
+							return (
+								<li class:list={['line', `st-${s.status}`]} data-line={i}>
+									<span class="ln" aria-hidden="true">{pad(i + 1)}</span>
+									<span class="body">
+										<span class="call">
+											<span class="tool">{s.tool}</span>
+											<span class="args">({shortArgs(s.args)})</span>
+										</span>
+										<span class="res">
+											<span class="arrow" aria-hidden="true">→</span>
+											<span class="status">{s.status}</span>
+											<span class="pending" aria-hidden="true">
+												<i />
+												<i />
+												<i />
+											</span>
+											{s.summary && <span class="summary">{s.summary}</span>}
+										</span>
+										{err && <span class="err">{err.message}</span>}
+									</span>
+								</li>
+							);
+						})
+					}
+				</ol>
+			</div>
+
+			<div class="preview-pane">
+				<p class="pane-label mono">{t(lang, 'replay.preview')}</p>
+				<div class="panels">
+					{
+						views.map((v, i) => (
+							<section class="panel" data-panel={i} aria-label={`${t(lang, 'replay.step')} ${i + 1}`}>
+								<p class="narration">
+									<span class="mono step-no">{pad(i + 1)}</span>
+									<span>{steps[i].note ? pick(lang, steps[i].note!) : steps[i].tool}</span>
+								</p>
+								<div class="stage">
+									{slots[i] ? (
+										<div class="custom" set:html={slots[i]} />
+									) : v.kind === 'image' ? (
+										<div class:list={['shot', { earlier: v.stale }]}>
+											{v.from != null && (
+												<span class="mono shot-from" aria-hidden="true">
+													{t(lang, 'replay.previewFrom').replace('{n}', pad(v.from + 1))}
+												</span>
+											)}
+											<div class="shot-frame" style={v.width && v.height ? `--ar: ${(v.width / v.height).toFixed(4)}` : undefined}>
+												{v.video ? (
+															<video data-clip muted playsinline loop controls preload="none" poster={v.image} width={v.width} height={v.height} aria-label={v.alt}>
+																{v.video.webm && <source src={v.video.webm} type="video/webm" />}
+																<source src={v.video.mp4} type="video/mp4" />
+															</video>
+														) : (
+															<img src={v.image} alt={v.alt} width={v.width} height={v.height} loading="lazy" decoding="async" />
+														)}
+											</div>
+											{v.card && (
+												<div class:list={['card', 'shot-card', `card-${v.card.tone}`]}>
+													<p class="mono card-head">
+														{steps[i].tool} → {v.card.head}
+													</p>
+													{v.card.lines.map((l) => (
+														<p class="mono card-line">{l}</p>
+													))}
+												</div>
+											)}
+										</div>
+									) : v.kind === 'commands' ? (
+										<div class="cmds">
+											<p class="mono cmds-head">
+												{steps[i].tool}({shortArgs(steps[i].args)}) · {v.commands.length} {t(lang, 'replay.found')}
+											</p>
+											<ul>
+												{v.commands.map((c) => (
+													<li>
+														<span class="mono cmd-id">{c.id}</span>
+														{c.title && <span class="cmd-title">{c.title}</span>}
+														{c.description && <span class="cmd-desc">{c.description}</span>}
+													</li>
+												))}
+											</ul>
+										</div>
+									) : v.kind === 'doc' ? (
+										<div class="doc-wrap">
+											<div class="paper" aria-label={t(lang, 'replay.document')}>
+												<div class="paper-bar mono">
+													<span>{v.doc.file}</span>
+													{v.doc.version && <span class="ver">sha256 {v.doc.version.slice(0, 7)}</span>}
+												</div>
+												<div class="page">
+													{v.doc.paragraphs.map((p) => (
+														<div class:list={['para', headingStyle(p.style), { changed: v.changed.includes(`p${p.index}`) }]}>
+															<span class="addr mono" aria-hidden="true">
+																¶{p.index}
+															</span>
+															<span class="text">{p.text}</span>
+														</div>
+													))}
+													{v.doc.tables.map((tb) => (
+														<div class="tbl">
+															<span class="addr mono" aria-hidden="true">
+																t{tb.index}
+															</span>
+															<table>
+																<tbody>
+																	{tb.rows.map((row, r) => (
+																		<tr class:list={{ head: r === 0 }}>
+																			<th class="mono" scope="row" aria-hidden="true">
+																				{r}
+																			</th>
+																			{row.map((cell, c) => (
+																				<td class:list={{ changed: v.changed.includes(`t${tb.index}r${r}c${c}`) }}>{cell}</td>
+																			))}
+																		</tr>
+																	))}
+																	{v.ghost && v.ghost.table === tb.index && (
+																		<tr class="ghost">
+																			<th class="mono" scope="row">
+																				{v.ghost.row}
+																			</th>
+																			{tb.rows[0].map((_, c) => (
+																				<td class:list={{ target: c === v.ghost!.column }}>{c === v.ghost!.column ? '?' : ''}</td>
+																			))}
+																		</tr>
+																	)}
+																</tbody>
+															</table>
+														</div>
+													))}
+												</div>
+											</div>
+											{v.card && (
+												<div class:list={['card', `card-${v.card.tone}`]}>
+													<p class="mono card-head">
+														{steps[i].tool} → {v.card.head}
+													</p>
+													{v.card.lines.map((l) => (
+														<p class="mono card-line">{l}</p>
+													))}
+												</div>
+											)}
+										</div>
+									) : (
+										<pre class="json mono">{v.json}</pre>
+									)}
+								</div>
+							</section>
+						))
+					}
+				</div>
+			</div>
+		</div>
+
+		<div class="controls" data-controls hidden>
+			<div class="buttons">
+				<button type="button" data-act="restart" aria-label={t(lang, 'replay.restart')} title={t(lang, 'replay.restart')}>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"></path></svg>
+				</button>
+				<button type="button" data-act="back" aria-label={t(lang, 'replay.back')} title={t(lang, 'replay.back')}>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+				</button>
+				<button type="button" class="play" data-act="play" aria-label={t(lang, 'replay.play')} data-label-play={t(lang, 'replay.play')} data-label-pause={t(lang, 'replay.pause')}>
+					<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg>
+					<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg>
+				</button>
+				<button type="button" data-act="forward" aria-label={t(lang, 'replay.forward')} title={t(lang, 'replay.forward')}>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+				</button>
+			</div>
+			<ol class="progress" aria-label={t(lang, 'replay.step')}>
+				{
+					steps.map((s, i) => (
+						<li>
+							<button type="button" data-goto={i} class:list={[`st-${s.status}`]} aria-label={`${t(lang, 'replay.step')} ${i + 1}: ${s.tool}`}>
+								<span class="fill" />
+							</button>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+		<p class="sr-only" aria-live="polite" data-live></p>
+	</div>
+
+	<figcaption class="caption">
+		{
+			isRecording ? (
+				<>
+					<span class="mono">
+						{t(lang, 'replay.recorded')} {session.recorded}
+						{session.kit?.repo && commit && (
+							<>
+								{' · '}
+								<a href={session.kit.source ?? `https://github.com/${session.kit.repo}/tree/${session.kit.commit}`}>
+									{session.kit.repo}@{commit}
+								</a>
+							</>
+						)}
+					</span>
+					{session.driverNote && <span>{pick(lang, session.driverNote)}</span>}
+					{session.kit?.build === 'source' && <span>{t(lang, 'replay.builtFromSource')}</span>}
+					{views.some((v) => v.kind === 'image') && <span>{t(lang, 'replay.renderedByKit')}</span>}
+					{session.mediaNote && <span>{pick(lang, session.mediaNote)}</span>}
+					{views.some((v) => v.kind === 'doc') && !views.some((v) => v.kind === 'image') && <span>{t(lang, 'replay.previewNote')}</span>}
+				</>
+			) : (
+				<>
+					<span>{t(lang, 'replay.illustrationNote')}</span>
+					{session.sourceNote && <span>{pick(lang, session.sourceNote)}</span>}
+				</>
+			)
+		}
+	</figcaption>
+</figure>
+{/* Switch to player mode before first paint, so the full static list does not flash. */}
+<script is:inline>
+	(function (s) {
+		var r = s && s.previousElementSibling;
+		if (!r || !r.matches('[data-replay]')) return;
+		r.classList.add('is-live');
+		r.querySelectorAll('[data-line]').forEach(function (l) {
+			l.classList.add('is-future');
+		});
+	})(document.currentScript);
+</script>
+
+<script>
+	type Root = HTMLElement & { _replay?: boolean };
+
+	function setup(root: Root) {
+		if (root._replay) return;
+		root._replay = true;
+		const n = Number(root.dataset.steps);
+		const interval = Number(root.dataset.interval) || 2600;
+		const lines = [...root.querySelectorAll<HTMLElement>('[data-line]')];
+		const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+		const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-goto]')];
+		const controls = root.querySelector<HTMLElement>('[data-controls]')!;
+		const playBtn = root.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+		const counter = root.querySelector<HTMLElement>('[data-counter]');
+		const live = root.querySelector<HTMLElement>('[data-live]');
+		const log = root.querySelector<HTMLElement>('.log')!;
+		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		let current = -1;
+		let playing = false;
+		let timer: number | undefined;
+		let pendingTimer: number | undefined;
+		let userPaused = false;
+		const pad = (x: number) => String(x).padStart(2, '0');
+
+		root.classList.add('is-live');
+		controls.hidden = false;
+
+		function show(i: number, animate: boolean) {
+			current = Math.max(-1, Math.min(n - 1, i));
+			clearTimeout(pendingTimer);
+			lines.forEach((l, j) => {
+				l.classList.toggle('is-future', j > current);
+				l.classList.toggle('is-current', j === current);
+				l.classList.remove('is-pending');
+			});
+			const reveal = () => {
+				panels.forEach((p, j) => p.classList.toggle('is-current', j === current));
+				playClips();
+				lines[current]?.classList.remove('is-pending');
+			};
+			if (animate && current >= 0) {
+				lines[current].classList.add('is-pending');
+				pendingTimer = window.setTimeout(reveal, 650);
+			} else reveal();
+			dots.forEach((d, j) => {
+				d.classList.toggle('done', j < current);
+				d.classList.toggle('now', j === current);
+				d.setAttribute('aria-current', j === current ? 'step' : 'false');
+			});
+			if (counter) counter.textContent = `${pad(Math.max(0, current + 1))}/${pad(n)}`;
+			if (live && current >= 0) {
+				const l = lines[current];
+				const note = panels[current]?.querySelector('.narration span:last-child')?.textContent ?? '';
+				live.textContent = `${current + 1} / ${n}: ${l.querySelector('.tool')?.textContent} → ${l.querySelector('.status')?.textContent}. ${note}`;
+			}
+			// Keep the newest line in view inside the log, without scrolling the page.
+			const target = lines[current];
+			if (target) log.scrollTop = Math.max(0, target.offsetTop + target.offsetHeight - log.clientHeight + 8);
+		}
+
+		// Clips the kit rendered: only the current step's plays, muted and looped, and only while the
+		// player is in view; with reduced motion they keep their controls and wait to be started.
+		const clips = [...root.querySelectorAll<HTMLVideoElement>('video[data-clip]')];
+		let inView = false;
+		if (!reduce) clips.forEach((v) => (v.controls = false));
+		function playClips() {
+			clips.forEach((v) => {
+				const on = !reduce && inView && panels[current]?.contains(v);
+				if (on) v.play().catch(() => {});
+				else if (!v.paused) v.pause();
+			});
+		}
+		new IntersectionObserver((entries) => {
+			inView = entries.some((e) => e.isIntersecting);
+			playClips();
+		}).observe(root);
+
+		function setPlaying(p: boolean) {
+			playing = p;
+			root.classList.toggle('is-playing', p);
+			playBtn.setAttribute('aria-label', (p ? playBtn.dataset.labelPause : playBtn.dataset.labelPlay) || '');
+			playBtn.title = playBtn.getAttribute('aria-label') || '';
+			clearTimeout(timer);
+			if (p) schedule();
+		}
+		function schedule() {
+			clearTimeout(timer);
+			timer = window.setTimeout(
+				() => {
+					if (!playing) return;
+					if (current >= n - 1) {
+						setPlaying(false);
+						// Played to the end on its own: a container (the home page's kit switcher) may move on.
+						root.dispatchEvent(new CustomEvent('khp:replay-end', { bubbles: true }));
+						return;
+					}
+					show(current + 1, true);
+					schedule();
+				},
+				current < 0 ? 300 : interval
+			);
+		}
+
+		root.addEventListener('click', (e) => {
+			const btn = (e.target as HTMLElement).closest('button');
+			if (!btn || !root.contains(btn)) return;
+			const act = btn.dataset.act;
+			if (btn.dataset.goto) {
+				userPaused = true;
+				setPlaying(false);
+				show(Number(btn.dataset.goto), false);
+			} else if (act === 'play') {
+				if (playing) {
+					userPaused = true;
+					setPlaying(false);
+				} else {
+					userPaused = false;
+					if (current >= n - 1) show(-1, false);
+					setPlaying(true);
+				}
+			} else if (act === 'back') {
+				userPaused = true;
+				setPlaying(false);
+				show(Math.max(0, current - 1), false);
+			} else if (act === 'forward') {
+				userPaused = true;
+				setPlaying(false);
+				show(current + 1, false);
+			} else if (act === 'restart') {
+				userPaused = false;
+				show(-1, false);
+				setPlaying(true);
+			}
+		});
+		root.addEventListener('keydown', (e) => {
+			if ((e.target as HTMLElement).closest('a')) return;
+			if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+				e.preventDefault();
+				userPaused = true;
+				setPlaying(false);
+				show(current + (e.key === 'ArrowRight' ? 1 : -1), false);
+			}
+		});
+
+		if (reduce || !('autoplay' in root.dataset)) {
+			show(reduce ? n - 1 : 0, false);
+			setPlaying(false);
+			return;
+		}
+		show(0, false);
+		setPlaying(false);
+		const io = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (e.isIntersecting && !userPaused && !playing && current < n - 1) setPlaying(true);
+					else if (!e.isIntersecting && playing) setPlaying(false);
+				}
+			},
+			{ threshold: 0.35 }
+		);
+		io.observe(root);
+		root.addEventListener('khp:replay-stop', () => {
+			io.disconnect();
+			setPlaying(false);
+			inView = false;
+			playClips();
+		});
+	}
+	document.querySelectorAll<Root>('[data-replay]').forEach(setup);
+	// A replay added later (a kit switcher swapping sessions) is started with this event on its root.
+	document.addEventListener('khp:replay-mount', (e) => {
+		const el = e.target;
+		if (el instanceof HTMLElement && el.matches('[data-replay]')) setup(el as Root);
+	});
+</script>
+
+<style>
+	.replay {
+		--paper: #ffffff;
+		--paper-ink: #1d232b;
+		--paper-mute: #8a93a0;
+		--paper-rule: #e5e8ec;
+		--paper-changed: #d5f5ee;
+		--paper-changed-ink: #0d5e57;
+		--paper-warn: #fff4dc;
+		--paper-warn-ink: #9a5a00;
+		margin: 0;
+		min-width: 0;
+	}
+	.replay-frame {
+		position: relative;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+		box-shadow: var(--shadow-lg);
+		overflow: hidden;
+	}
+	.replay-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding: 0.6rem 0.9rem;
+		border-bottom: 1px solid var(--color-border);
+		font-size: var(--fs-xs);
+	}
+	.head-left {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-width: 0;
+	}
+	.head-title {
+		color: var(--color-text-muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.head-right {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		flex-shrink: 0;
+	}
+	.dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--color-accent);
+		box-shadow: 0 0 0 3px var(--color-accent-soft);
+	}
+	.is-playing .dot {
+		animation: pulse 1.6s var(--ease-in-out) infinite;
+	}
+	@keyframes pulse {
+		50% {
+			box-shadow: 0 0 0 6px transparent;
+		}
+	}
+	.counter {
+		color: var(--color-text-faint);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.replay-body {
+		display: grid;
+		grid-template-columns: 1fr;
+	}
+	@media (min-width: 56rem) {
+		.replay-body {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+		}
+		.log-pane {
+			border-right: 1px solid var(--color-border);
+		}
+	}
+	.pane-label {
+		padding: 0.7rem 1rem 0.25rem;
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+
+	/* Call log */
+	.log-pane {
+		min-width: 0;
+		background: var(--color-bg);
+	}
+	.log {
+		list-style: none;
+		margin: 0;
+		padding: 0.25rem 0 1rem;
+		font-size: 0.78rem;
+		line-height: 1.55;
+		overflow-y: auto;
+		scroll-behavior: smooth;
+	}
+	.is-live .log {
+		height: 13rem;
+	}
+	@media (min-width: 56rem) {
+		.is-live .log {
+			height: 27rem;
+		}
+	}
+	.comment {
+		padding: 0.15rem 1rem 0.6rem;
+		color: var(--color-text-faint);
+	}
+	.line {
+		display: grid;
+		grid-template-columns: 1.75rem 1fr;
+		gap: 0.25rem;
+		padding: 0.45rem 1rem 0.45rem 0.75rem;
+		border-left: 2px solid transparent;
+		color: var(--color-text-muted);
+	}
+	.is-live .line {
+		animation: line-in var(--dur-slow) var(--ease) both;
+	}
+	@keyframes line-in {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+	}
+	.line.is-future {
+		display: none;
+	}
+	.line.is-current {
+		border-left-color: var(--color-accent);
+		background: linear-gradient(90deg, var(--color-accent-soft), transparent 80%);
+	}
+	.line.st-error.is-current {
+		border-left-color: var(--color-warn);
+		background: linear-gradient(90deg, var(--color-warn-soft), transparent 80%);
+	}
+	.ln {
+		color: var(--color-text-faint);
+		opacity: 0.7;
+		font-variant-numeric: tabular-nums;
+	}
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+		min-width: 0;
+	}
+	.call {
+		overflow-wrap: anywhere;
+	}
+	.tool {
+		color: var(--color-text);
+		font-weight: 600;
+	}
+	.args {
+		color: var(--color-text-faint);
+	}
+	.res {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.1rem 0.5rem;
+	}
+	.arrow {
+		color: var(--color-text-faint);
+	}
+	.status {
+		font-weight: 600;
+		color: var(--color-accent);
+	}
+	.st-error .status,
+	.st-diagnostics .status {
+		color: var(--color-warn);
+	}
+	.summary {
+		color: var(--color-text-muted);
+	}
+	.err {
+		color: var(--color-warn);
+		opacity: 0.9;
+	}
+	.pending {
+		display: none;
+		gap: 3px;
+	}
+	.pending i {
+		width: 4px;
+		height: 4px;
+		border-radius: 50%;
+		background: var(--color-text-faint);
+		animation: blink 0.9s infinite;
+	}
+	.pending i:nth-child(2) {
+		animation-delay: 0.15s;
+	}
+	.pending i:nth-child(3) {
+		animation-delay: 0.3s;
+	}
+	@keyframes blink {
+		50% {
+			opacity: 0.2;
+		}
+	}
+	.is-pending .pending {
+		display: inline-flex;
+		align-self: center;
+	}
+	.is-pending :is(.status, .summary),
+	.is-pending .err {
+		display: none;
+	}
+
+	/* Preview */
+	.preview-pane {
+		min-width: 0;
+		border-top: 1px solid var(--color-border);
+	}
+	@media (min-width: 56rem) {
+		.preview-pane {
+			border-top: 0;
+		}
+	}
+	.panels {
+		position: relative;
+	}
+	.is-live .panels {
+		height: 33rem;
+		overflow: hidden;
+	}
+	@media (min-width: 56rem) {
+		.is-live .panels {
+			height: 30rem;
+		}
+	}
+	@media (max-width: 55.99rem) {
+		/* The preview's result card repeats the message; keep the log short on phones. */
+		.is-live .err {
+			display: none;
+		}
+	}
+	.panel {
+		padding: 0 1rem 1rem;
+	}
+	.panel + .panel {
+		border-top: 1px dashed var(--color-border);
+		padding-top: 1rem;
+	}
+	.is-live .panel {
+		position: absolute;
+		inset: 0;
+		border: 0;
+		padding-top: 0;
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity var(--dur-slow) var(--ease),
+			visibility 0s linear var(--dur-slow);
+	}
+	.is-live .panel.is-current {
+		opacity: 1;
+		visibility: visible;
+		transition: opacity var(--dur-slow) var(--ease);
+	}
+	.narration {
+		display: flex;
+		gap: 0.6rem;
+		min-height: 2.6rem;
+		margin-bottom: 0.6rem;
+		font-size: var(--fs-xs);
+		line-height: 1.5;
+		color: var(--color-text-muted);
+	}
+	.step-no {
+		flex-shrink: 0;
+		color: var(--color-accent);
+	}
+	.stage {
+		position: relative;
+	}
+
+	.doc-wrap {
+		position: relative;
+	}
+	.paper {
+		border-radius: var(--radius-md);
+		background: var(--paper);
+		color: var(--paper-ink);
+		box-shadow:
+			0 0 0 1px rgb(0 0 0 / 0.06),
+			0 12px 30px -12px rgb(0 0 0 / 0.5);
+		overflow: hidden;
+	}
+	:global([data-theme='light']) .paper {
+		box-shadow:
+			0 0 0 1px var(--color-border-strong),
+			0 12px 30px -16px rgb(15 23 42 / 0.25);
+	}
+	.paper-bar {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.45rem 0.8rem;
+		border-bottom: 1px solid var(--paper-rule);
+		background: #f6f7f9;
+		font-size: 0.65rem;
+		color: var(--paper-mute);
+	}
+	.page {
+		padding: 1.1rem 1.4rem 1.3rem 2.3rem;
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		line-height: 1.5;
+	}
+	.para,
+	.tbl {
+		position: relative;
+		margin-bottom: 0.55rem;
+		border-radius: 3px;
+		transition: background-color var(--dur-slow) var(--ease);
+	}
+	.addr {
+		position: absolute;
+		left: -1.85rem;
+		top: 0.15em;
+		width: 1.5rem;
+		text-align: right;
+		font-size: 0.6rem;
+		color: var(--paper-mute);
+	}
+	.para.h1 .text {
+		font-size: 1.15rem;
+		font-weight: 650;
+		letter-spacing: -0.01em;
+		color: #0f1720;
+	}
+	.para.h1 .addr {
+		top: 0.5em;
+	}
+	.para.h2 .text,
+	.para.h3 .text,
+	.para.title .text {
+		font-size: 0.95rem;
+		font-weight: 620;
+	}
+	.para.changed,
+	td.changed {
+		background: var(--paper-changed);
+		box-shadow: 0 0 0 3px var(--paper-changed);
+		color: var(--paper-changed-ink);
+	}
+	.is-live .panel.is-current .changed {
+		animation: flash 1.2s var(--ease) both;
+	}
+	@keyframes flash {
+		from {
+			background: #99f6e4;
+			box-shadow: 0 0 0 3px #99f6e4;
+		}
+	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.75rem;
+	}
+	td,
+	th {
+		border: 1px solid var(--paper-rule);
+		padding: 0.3rem 0.5rem;
+		text-align: left;
+	}
+	th {
+		width: 1.6rem;
+		padding: 0.3rem 0.25rem;
+		background: #fafbfc;
+		color: var(--paper-mute);
+		font-size: 0.6rem;
+		font-weight: 400;
+		text-align: center;
+	}
+	tr.head td {
+		font-weight: 600;
+		background: #fafbfc;
+	}
+	tr.ghost td,
+	tr.ghost th {
+		border-style: dashed;
+		border-color: #f0b44c;
+		background: var(--paper-warn);
+		color: var(--paper-warn-ink);
+	}
+	tr.ghost td.target {
+		font-family: var(--font-mono);
+		font-weight: 700;
+		text-align: center;
+	}
+
+	.card {
+		position: relative;
+		margin: -0.9rem 0.75rem 0;
+		padding: 0.6rem 0.8rem;
+		border: 1px solid var(--color-accent-line);
+		border-radius: var(--radius-md);
+		background: var(--color-bg-raised);
+		box-shadow: var(--shadow-lg);
+		font-size: 0.72rem;
+		line-height: 1.55;
+	}
+	.is-live .panel.is-current .card {
+		animation: card-in 0.5s 0.15s var(--ease) both;
+	}
+	@keyframes card-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+	}
+	.card-warn {
+		border-color: var(--color-warn-line);
+	}
+	.card-head {
+		color: var(--color-accent);
+		font-weight: 600;
+	}
+	.card-warn .card-head {
+		color: var(--color-warn);
+	}
+	.card-line {
+		color: var(--color-text-muted);
+		overflow-wrap: anywhere;
+	}
+
+	.cmds {
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-bg);
+		overflow: hidden;
+	}
+	.cmds-head {
+		padding: 0.55rem 0.8rem;
+		border-bottom: 1px solid var(--color-border);
+		font-size: 0.68rem;
+		color: var(--color-text-faint);
+		overflow-wrap: anywhere;
+	}
+	.cmds ul {
+		list-style: none;
+		padding: 0;
+	}
+	.cmds li {
+		display: grid;
+		gap: 0.15rem;
+		padding: 0.75rem 0.8rem;
+		border-bottom: 1px solid var(--color-border);
+		font-size: var(--fs-xs);
+	}
+	.cmds li:last-child {
+		border-bottom: 0;
+	}
+	.is-live .panel.is-current .cmds li {
+		animation: line-in var(--dur-slow) var(--ease) both;
+	}
+	.is-live .panel.is-current .cmds li:nth-child(2) {
+		animation-delay: 0.12s;
+	}
+	.cmd-id {
+		color: var(--color-accent);
+		font-weight: 600;
+	}
+	.cmd-title {
+		color: var(--color-text);
+	}
+	.cmd-desc {
+		color: var(--color-text-faint);
+		line-height: 1.5;
+	}
+	.json {
+		margin: 0;
+		padding: 0.75rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-bg);
+		font-size: 0.7rem;
+		white-space: pre-wrap;
+		max-height: 20rem;
+		overflow: auto;
+	}
+	/* A rendered preview from the kit. Its box keeps the picture's aspect ratio (no shift while the
+	   image loads), capped in height so every session fits the same panel. */
+	.shot {
+		position: relative;
+	}
+	/* In the player, a preview sits in the middle of the panel's free height. */
+	.is-live .panel:has(.shot) {
+		display: flex;
+		flex-direction: column;
+	}
+	.is-live .panel:has(.shot) .stage {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding-bottom: 0.5rem;
+	}
+	.shot-frame {
+		--shot-h: 18.5rem;
+		position: relative;
+		width: 100%;
+		max-width: calc(var(--shot-h) * var(--ar, 1.7778));
+		margin-inline: auto;
+		aspect-ratio: var(--ar, 1.7778);
+		border-radius: var(--radius-md);
+		background: #f6f7f9;
+		box-shadow:
+			0 0 0 1px rgb(0 0 0 / 0.06),
+			0 12px 30px -12px rgb(0 0 0 / 0.5);
+		overflow: hidden;
+	}
+	:global([data-theme='light']) .shot-frame {
+		box-shadow:
+			0 0 0 1px var(--color-border-strong),
+			0 12px 30px -16px rgb(15 23 42 / 0.25);
+	}
+	.shot-frame img,
+	.shot-frame video {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		transition:
+			opacity var(--dur-slow) var(--ease),
+			filter var(--dur-slow) var(--ease);
+	}
+	/* Without the player every step is listed: an earlier step's picture would only repeat. */
+	.replay:not(.is-live) .shot-from,
+	.replay:not(.is-live) .shot-from + .shot-frame {
+		display: none;
+	}
+	.earlier .shot-frame img,
+	.earlier .shot-frame video {
+		opacity: 0.5;
+		filter: saturate(0.5);
+	}
+	.shot-from {
+		display: block;
+		margin-bottom: 0.35rem;
+		text-align: right;
+		font-size: 0.62rem;
+		color: var(--color-text-faint);
+	}
+	.shot-card {
+		margin: 0.6rem 0 0;
+	}
+	.shot-card .card-line {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	@media (max-width: 55.99rem) {
+		.shot-frame {
+			--shot-h: 15rem;
+		}
+	}
+	.custom :global(img),
+	.stage > img {
+		width: 100%;
+		height: auto;
+		border-radius: var(--radius-md);
+	}
+
+	/* Controls */
+	.controls {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.55rem 0.75rem;
+		border-top: 1px solid var(--color-border);
+	}
+	.controls[hidden] {
+		display: none;
+	}
+	.buttons {
+		display: flex;
+		gap: 0.2rem;
+	}
+	.buttons button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border: 1px solid transparent;
+		border-radius: var(--radius-md);
+		background: none;
+		color: var(--color-text-muted);
+		cursor: pointer;
+	}
+	.buttons button:hover {
+		color: var(--color-text);
+		background: var(--color-surface);
+	}
+	.buttons button.play {
+		border-color: var(--color-accent-line);
+		color: var(--color-accent);
+	}
+	.buttons svg {
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.play .i-pause,
+	.is-playing .play .i-play {
+		display: none;
+	}
+	.is-playing .play .i-pause {
+		display: block;
+	}
+	.progress {
+		flex: 1;
+		display: flex;
+		gap: 4px;
+		list-style: none;
+		padding: 0;
+	}
+	.progress li {
+		flex: 1;
+	}
+	.progress button {
+		display: block;
+		width: 100%;
+		height: 1.5rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+	.progress .fill {
+		display: block;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--color-border-strong);
+		transition: background-color var(--dur) var(--ease);
+	}
+	.progress button:hover .fill {
+		background: var(--color-text-faint);
+	}
+	.progress button.done .fill,
+	.progress button.now .fill {
+		background: var(--color-accent);
+	}
+	.progress button.st-error.done .fill,
+	.progress button.st-error.now .fill {
+		background: var(--color-warn);
+	}
+
+	.caption {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.9rem;
+		margin-top: 0.85rem;
+		font-size: var(--fs-xs);
+		line-height: 1.55;
+		color: var(--color-text-faint);
+	}
+	.caption a {
+		color: var(--color-text-muted);
+	}
+</style>

@@ -1,0 +1,237 @@
+---
+// One entry of /updates/ in either language: the post, the matching CHANGES.md section if any,
+// its source, and the neighbouring entries.
+import Site from '../../layouts/Site.astro';
+import { href, type Lang } from '../site/i18n';
+import { formatDate, typeLabel, updates } from './updates';
+
+interface Props {
+	lang: Lang;
+	slug: string;
+}
+const { lang, slug } = Astro.props;
+const zh = lang === 'zh-cn';
+const L = (en: string, cn: string) => (zh ? cn : en);
+const h = (p: string) => href(lang, p);
+const list = updates(lang);
+const i = list.findIndex((u) => u.slug === slug);
+const u = list[i];
+const newer = list[i - 1];
+const older = list[i + 1];
+const { Content } = u;
+const linkHref = u.link ? (u.link.startsWith('/') ? h(u.link) : u.link) : null;
+---
+
+<Site lang={lang} title={u.title} description={u.summary}>
+	<link slot="head" rel="alternate" type="application/rss+xml" title={L('KHP updates', 'KHP 动态')} href={h('/updates/rss.xml')} />
+	<article class="post">
+		<header class="post-head grid-bg">
+			<div class="container narrow">
+				<a class="back mono" href={h('/updates/')}>← {L('All updates', '全部动态')}</a>
+				<p class="meta">
+					<time class="mono" datetime={u.date}>{formatDate(lang, u.date)}</time>
+					{u.types.map((t) => <span class:list={['type', 'mono', `t-${t}`]}>{typeLabel(lang, t)}</span>)}
+				</p>
+				<h1>{u.title}</h1>
+				<p class="lead">{u.summary}</p>
+			</div>
+		</header>
+		<div class="container narrow body">
+			<div class="prose">
+				<Content />
+			</div>
+
+			{
+				u.changes && (
+					<section class="changes" aria-labelledby="changes-title">
+						<p class="mono changes-label" id="changes-title">
+							CHANGES.md · {u.changes.title}
+						</p>
+						<div class="changes-body" set:html={u.changes.html} />
+						<p class="mono changes-src">
+							{L('Copied from', '复制自')}{' '}
+							<a href={`https://github.com/kitharness/kitharness/blob/${u.changes.commit}/CHANGES.md`}>kitharness/kitharness@{u.changes.commit.slice(0, 7)}</a>
+							{zh && '（英文原文）'}
+						</p>
+					</section>
+				)
+			}
+
+			<dl class="facts">
+				{
+					linkHref && (
+						<div>
+							<dt class="mono">{L('Read', '查看')}</dt>
+							<dd>
+								<a href={linkHref}>{u.link}</a>
+							</dd>
+						</div>
+					)
+				}
+				{
+					u.source && (
+						<div>
+							<dt class="mono">{L('Source', '来源')}</dt>
+							<dd class="mono">{u.source}</dd>
+						</div>
+					)
+				}
+			</dl>
+
+			<nav class="pager" aria-label={L('More updates', '更多动态')}>
+				{older ? (
+					<a href={h(`/updates/${older.slug}/`)}>
+						<span class="mono">← {formatDate(lang, older.date)}</span>
+						{older.title}
+					</a>
+				) : (
+					<span />
+				)}
+				{newer && (
+					<a class="next" href={h(`/updates/${newer.slug}/`)}>
+						<span class="mono">{formatDate(lang, newer.date)} →</span>
+						{newer.title}
+					</a>
+				)}
+			</nav>
+		</div>
+	</article>
+</Site>
+
+<style>
+	.narrow {
+		max-width: calc(var(--width-prose) + 2 * var(--gutter));
+	}
+	.post-head {
+		padding-block: var(--space-8) var(--space-7);
+		border-bottom: 1px solid var(--color-border);
+	}
+	.back {
+		font-size: var(--fs-2xs);
+		text-decoration: none;
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: var(--space-6);
+		font-size: var(--fs-xs);
+		color: var(--color-text-muted);
+	}
+	.meta time {
+		margin-right: 0.4rem;
+	}
+	.type {
+		padding: 0.1rem 0.5rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		font-size: var(--fs-2xs);
+	}
+	.t-spec,
+	.t-conformance {
+		border-color: var(--color-accent-line);
+		color: var(--color-accent);
+	}
+	h1 {
+		margin-top: var(--space-4);
+		font-size: var(--fs-3xl);
+		line-height: 1.15;
+		font-weight: 660;
+	}
+	.lead {
+		margin-top: var(--space-4);
+	}
+	.body {
+		padding-block: var(--space-7) var(--space-9);
+	}
+	.prose {
+		max-width: none;
+		color: var(--color-text);
+	}
+	.changes {
+		margin-top: var(--space-7);
+		padding: var(--space-5);
+		border: 1px solid var(--color-border);
+		border-left: 2px solid var(--color-accent);
+		border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+		background: var(--color-bg-raised);
+	}
+	.changes-label {
+		font-size: var(--fs-2xs);
+		letter-spacing: 0.04em;
+		color: var(--color-accent);
+	}
+	.changes-body {
+		margin-top: var(--space-3);
+		font-size: var(--fs-sm);
+		line-height: 1.65;
+		color: var(--color-text-muted);
+	}
+	.changes-body :global(ul) {
+		padding-left: 1.1rem;
+		display: grid;
+		gap: var(--space-2);
+	}
+	.changes-body :global(p + *),
+	.changes-body :global(ul + *) {
+		margin-top: var(--space-3);
+	}
+	.changes-body :global(h3) {
+		margin-top: var(--space-5);
+		font-size: var(--fs-sm);
+	}
+	.changes-src {
+		margin-top: var(--space-4);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.facts {
+		display: grid;
+		gap: var(--space-2);
+		margin-top: var(--space-6);
+		padding-top: var(--space-4);
+		border-top: 1px solid var(--color-border);
+	}
+	.facts > div {
+		display: grid;
+		grid-template-columns: 5rem 1fr;
+		gap: var(--space-3);
+		font-size: var(--fs-xs);
+	}
+	.facts dt {
+		color: var(--color-text-faint);
+	}
+	.facts dd {
+		margin: 0;
+		color: var(--color-text-muted);
+	}
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-4);
+		margin-top: var(--space-7);
+	}
+	.pager a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		padding: var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		font-size: var(--fs-sm);
+		color: var(--color-text);
+		text-decoration: none;
+	}
+	.pager a:hover {
+		border-color: var(--color-accent-line);
+	}
+	.pager .mono {
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.pager .next {
+		text-align: right;
+		grid-column: 2;
+	}
+</style>

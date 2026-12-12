@@ -1,0 +1,535 @@
+---
+// /about/ in either language: governance as far as it is written down in kitharness/kitharness today,
+// versioning, how to propose a change, disclosure, licences, how to cite. Nothing invented.
+import spec from '../../data/spec-source.json';
+import Site from '../../layouts/Site.astro';
+import Callout from '../site/Callout.astro';
+import PageHero from '../site/PageHero.astro';
+import Section from '../site/Section.astro';
+import { href, specVersionParts, type Lang } from '../site/i18n';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const zh = lang === 'zh-cn';
+const L = (en: string, cn: string) => (zh ? cn : en);
+const h = (p: string) => href(lang, p);
+const khp = 'https://github.com/kitharness/kitharness';
+const short = spec.commit.slice(0, 7);
+const [versionPart, statusPart] = specVersionParts;
+const khpField = spec.khp;
+const citation = `Kit Harness Protocol (KHP), ${spec.version}. Specification, kitharness/kitharness at ${short} (${spec.date}). https://kitharness.org/spec/`;
+---
+
+<Site
+	lang={lang}
+	title={L('About and governance', '关于和治理')}
+	description={L(
+		'Who maintains KHP, how monthly versions work, how to propose a change, the maintainer’s disclosure, licences, and how to cite. Only what is written down today.',
+		'谁维护 KHP，怎样按年月标记版本，怎样提出修改，维护者的利益披露，许可，以及如何引用。只写今天已经成文的内容。'
+	)}
+>
+	<PageHero
+		eyebrow={L('About', '关于')}
+		title={L('Who keeps the protocol, and by what rules', '谁维护这个协议，按什么规则')}
+		lead={L(
+			'This page states what is written down today in the specification repository, and quotes it. Where nothing is written yet, it says so instead of describing a process that does not exist.',
+			'这一页只写规范仓库里今天已经成文的内容，并引用原文。还没有成文的，就直说没有，不去描述一个并不存在的流程。'
+		)}
+	>
+		<dl class="glance">
+			<div>
+				<dt class="mono">{L('Version', '版本')}</dt>
+				<dd class="mono">{versionPart}</dd>
+			</div>
+			<div>
+				<dt class="mono">{L('Format', '格式')}</dt>
+				<dd class="mono">YYYYMM</dd>
+			</div>
+			<div>
+				<dt class="mono">{L('Kit manifest', 'kit 清单')}</dt>
+				<dd class="mono">"khp": "{khpField}"</dd>
+			</div>
+			<div>
+				<dt class="mono">{L('Status', '状态')}</dt>
+				<dd class="mono warn">{statusPart}</dd>
+			</div>
+			<div>
+				<dt class="mono">{L('Source', '来源')}</dt>
+				<dd class="mono"><a href={`${khp}/tree/${spec.commit}/spec`}>kitharness/kitharness@{short}</a></dd>
+			</div>
+		</dl>
+	</PageHero>
+
+	<Section
+		id="governance"
+		eyebrow={L('01 · Governance', '01 · 治理')}
+		title={L('A maintainer today, a foundation as the stated intent', '今天由维护者负责，移交基金会是写明的意向')}
+	>
+		<div class="gov">
+			<figure class="quote">
+				<blockquote>
+					<p class="mono q-label">spec/index.md · Maintainer</p>
+					<p class="q-text">“Kition (kition.ai). The protocol is meant to move to a neutral foundation later”</p>
+				</blockquote>
+				<figcaption>
+					<a href={`${khp}/blob/${spec.commit}/spec/index.md`}>{L('Quoted from', '引自')} kitharness/kitharness@{short}</a>
+				</figcaption>
+			</figure>
+			<div class="gov-cols">
+				<div class="gov-col">
+					<p class="mono col-label ok">{L('Written down', '已经成文')}</p>
+					<ul>
+						<li>{L('Kition maintains the text and the conformance tool in the public repository kitharness/kitharness.', 'Kition 在公开仓库 kitharness/kitharness 里维护规范文本和一致性检查工具。')}</li>
+						<li>{L('The intent to move the protocol to a neutral foundation later.', '以后把协议移交给中立基金会的意向。')}</li>
+						<li>{L('The versioning rules below, and that requirement ids are kept and never reused.', '下面的版本规则，以及要求编号保留、永不复用。')}</li>
+						<li>{L('Kition is the reference implementation; nothing about how it builds or hosts its kits is required of a KHP kit.', 'Kition 是参考实现；它怎样构建和托管自己的 kit，都不是对 KHP kit 的要求。')}</li>
+					</ul>
+				</div>
+				<div class="gov-col">
+					<p class="mono col-label no">{L('Not written down yet', '还没有成文')}</p>
+					<ul>
+						<li>{L('Who decides on a proposed change, and how.', '对一项修改提议，由谁决定、怎样决定。')}</li>
+						<li>{L('When, or to which foundation, the protocol moves.', '协议什么时候移交、移交给哪个基金会。')}</li>
+						<li>{L('A membership or voting model.', '成员制度或投票机制。')}</li>
+					</ul>
+					<p class="col-note">{L('This site will describe them when the repository does.', '仓库里写明之后，本站再介绍。')}</p>
+				</div>
+			</div>
+		</div>
+	</Section>
+
+	<Section
+		id="versions"
+		tone="raised"
+		eyebrow={L('02 · Versions', '02 · 版本')}
+		title={L('How to read a KHP version', '怎样读 KHP 版本号')}
+		lead={L(
+			'The specification lists its version at the top of the index. Agents use the protocol version and the tier a kit declares.',
+			'规范首页的表格列出当前版本。Agent 根据 kit 声明的协议版本和等级确定可用能力。'
+		)}
+	>
+		<div class="badge-line mono" aria-hidden="true">
+			<span class="b b1">{versionPart}</span>
+			<span class="b b3">"khp": "{khpField}"</span>
+			<span class="b b4">{statusPart}</span>
+		</div>
+		<div class="vers">
+			<article>
+				<p class="mono v-tag">{L('KHP version', 'KHP 版本')} · YYYYMM</p>
+				<h3>{L('Year and month', '年和月')}</h3>
+				<p>{L('The first four digits give the year. The last two give the month, from 01 through 12. December 2026 is 202612.', '前四位是年份，后两位是月份，从 01 到 12。2026 年 12 月写作 202612。')}</p>
+			</article>
+			<article>
+				<p class="mono v-tag">{L('Requirements', '规范要求')} · A · K</p>
+				<h3>{L('Stable rule IDs', '规则编号保持不变')}</h3>
+				<p>{L('The change log records additions and revisions. Rule IDs stay stable across versions and are never reused.', '变更记录列出新增和修订的要求。规则编号跨版本保持不变，停用的编号也不会再用。')}</p>
+			</article>
+			<article>
+				<p class="mono v-tag">{L('Manifest', 'kit 清单')} · khp · K2</p>
+				<h3>{L('What a kit declares', 'kit 声明的那个版本')}</h3>
+				<p>{L(`A kit names the KHP version it follows in its manifest’s khp field, "khp": "${khpField}", and the tier it claims in level. The version field identifies the kit release.`, `kit 在清单的 khp 字段里写它遵循的 KHP 版本，即 "khp": "${khpField}"，在 level 里写它声明的等级。version 字段是 kit 自身的产品版本。`)}</p>
+			</article>
+		</div>
+		<p class="vers-foot">
+			<a href={`${h('/spec/')}#32-protocol-versions`}>{L('Protocol versions, section 3.2', '规范第 3.2 节的协议版本规则')} →</a>
+			<a href={h('/updates/')}>{L('Changes, by date', '按日期看变化')} →</a>
+		</p>
+	</Section>
+
+	<Section
+		id="propose"
+		eyebrow={L('03 · Propose a change', '03 · 提出修改')}
+		title={L('Issues and pull requests on kitharness/kitharness', '在 kitharness/kitharness 上提 issue 和 pull request')}
+	>
+		<ol class="steps">
+			<li>
+				<span class="mono step-n">1</span>
+				<div>
+					<h3>{L('Open an issue', '提一个 issue')}</h3>
+					<p>{L('Describe the problem, ideally with the requirement id it concerns (A46, K2) and a case that shows it.', '描述问题，最好写明涉及的要求编号（如 A46、K2），并附一个能说明问题的例子。')}</p>
+					<a class="mono" href={`${khp}/issues`}>github.com/kitharness/kitharness/issues</a>
+				</div>
+			</li>
+			<li>
+				<span class="mono step-n">2</span>
+				<div>
+					<h3>{L('Send a pull request', '发一个 pull request')}</h3>
+					<p>{L('The text lives in spec/ in that repository; version changes and retired ids are recorded in CHANGES.md.', '文本在那个仓库的 spec/ 下；版本变化和废弃的编号记录在 CHANGES.md 里。')}</p>
+					<a class="mono" href={`${khp}/pulls`}>github.com/kitharness/kitharness/pulls</a>
+				</div>
+			</li>
+			<li>
+				<span class="mono step-n">3</span>
+				<div>
+					<h3>{L('This site follows', '本站随之同步')}</h3>
+					<p>{L('This website builds its specification pages from the same repository. Every page links to the revision of its source.', '本站从同一仓库的规范文件生成页面，每页都链接到对应的提交。')}</p>
+				</div>
+			</li>
+		</ol>
+		<Callout title={L('Not written down', '尚未成文')}>
+			{L(
+				'How a proposal is decided, and by whom, is not written down in the repository yet.',
+				'一项提议由谁决定、怎样决定，仓库里还没有写。'
+			)}
+		</Callout>
+	</Section>
+
+	<Section
+		id="disclosure"
+		tone="raised"
+		eyebrow={L('04 · Disclosure', '04 · 利益披露')}
+		title={L('Who made what', '谁做了什么')}
+		lead={L('So that everything on this site can be weighed with its source in mind.', '这样读者在看本站的内容时，都能把来源考虑进去。')}
+	>
+		<ul class="disc">
+			<li>
+				<p class="mono d-k">{L('Specification', '规范')}</p>
+				<p>{L('Maintained by Kition.', '由 Kition 维护。')}</p>
+			</li>
+			<li>
+				<p class="mono d-k">{L('Reference implementation', '参考实现')}</p>
+				<p>{L('Kition’s kits, whose source is public under KitionAI on GitHub.', 'Kition 的 kit，源码公开在 GitHub 的 KitionAI 下。')} <a href={`${h('/cases/')}#registry`}>{L('Registry', '登记表')} →</a></p>
+			</li>
+			<li>
+				<p class="mono d-k">{L('Example kit', '示例 kit')}</p>
+				<p>{L('examples/docx-python lives in the specification repository, under the same maintainer.', 'examples/docx-python 在规范仓库里，维护者相同。')}</p>
+			</li>
+		</ul>
+	</Section>
+
+	<Section id="license" eyebrow={L('05 · Licences', '05 · 许可')} title={L('Apache License 2.0', 'Apache License 2.0')}>
+		<div class="lic">
+			<div class="lic-row">
+				<p class="mono lic-k">kitharness/kitharness</p>
+				<p>{L('The specification, conformance tool, example kit and website. Dependencies are installed separately and keep their own licences.', '规范、一致性检查工具、示例 kit 和网站。依赖单独安装，保留各自的许可。')}</p>
+				<a class="mono" href={`${khp}/blob/main/LICENSE`}>LICENSE</a>
+			</div>
+			<div class="lic-row">
+				<p class="mono lic-k">kitharness.org</p>
+				<p>{L('This site’s text and code. Third-party notices are in THIRD_PARTY_LICENSES.txt at the site root.', '本站的文字和代码。第三方声明见站点根目录的 THIRD_PARTY_LICENSES.txt。')}</p>
+				<a class="mono" href="/THIRD_PARTY_LICENSES.txt">THIRD_PARTY_LICENSES.txt</a>
+			</div>
+			<div class="lic-row">
+				<p class="mono lic-k">KitionAI/kition-*</p>
+				<p>{L('The reference kits, each with its own LICENSE file and the license field in its kit.json.', '参考实现的各个 kit，各有自己的 LICENSE 文件，kit.json 里也写了 license 字段。')}</p>
+				<a class="mono" href={`${h('/cases/')}#registry`}>{L('Registry', '登记表')}</a>
+			</div>
+		</div>
+	</Section>
+
+	<Section
+		id="cite"
+		tone="raised"
+		eyebrow={L('06 · Cite', '06 · 引用')}
+		title={L('How to cite', '如何引用')}
+		lead={L(
+			'For now there is no PDF and no DOI. Cite the specification with its version and source commit.',
+			'目前没有 PDF，也没有 DOI。引用规范时写明版本和来源提交。'
+		)}
+	>
+		<div class="cite">
+			<p class="mono cite-label">{L('The specification', '规范')}</p>
+			<pre class="mono cite-box">{citation}</pre>
+		</div>
+	</Section>
+</Site>
+
+<style>
+	.glance {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0;
+		margin-top: var(--space-7);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+		width: fit-content;
+		max-width: 100%;
+		overflow: hidden;
+	}
+	.glance > div {
+		padding: var(--space-3) var(--space-5);
+		border-right: 1px solid var(--color-border);
+	}
+	.glance > div:last-child {
+		border-right: 0;
+	}
+	.glance dt {
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+	.glance dd {
+		margin: 0.2rem 0 0;
+		font-size: var(--fs-sm);
+		color: var(--color-text);
+	}
+	.warn {
+		color: var(--color-warn) !important;
+	}
+
+	.gov {
+		display: grid;
+		gap: var(--space-6);
+	}
+	.quote {
+		margin: 0;
+		padding: var(--space-6);
+		border: 1px solid var(--color-border);
+		border-left: 2px solid var(--color-accent);
+		border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+		background: linear-gradient(90deg, var(--color-accent-soft), transparent 60%);
+	}
+	.quote blockquote {
+		margin: 0;
+	}
+	.q-label {
+		font-size: var(--fs-2xs);
+		color: var(--color-accent);
+	}
+	.q-text {
+		margin-top: var(--space-3);
+		font-size: var(--fs-2xl);
+		line-height: 1.3;
+		font-weight: 560;
+		letter-spacing: -0.02em;
+		color: var(--color-text);
+	}
+	.quote figcaption {
+		margin-top: var(--space-4);
+		font-size: var(--fs-xs);
+	}
+	.gov-cols {
+		display: grid;
+		gap: var(--space-4);
+	}
+	@media (min-width: 52rem) {
+		.gov-cols {
+			grid-template-columns: 1.3fr 1fr;
+		}
+	}
+	.gov-col {
+		padding: var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+	}
+	.gov-col:last-child {
+		border-style: dashed;
+		background: transparent;
+	}
+	.col-label {
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+	}
+	.col-label.ok {
+		color: var(--color-accent);
+	}
+	.col-label.no {
+		color: var(--color-text-faint);
+	}
+	.gov-col ul {
+		margin: var(--space-3) 0 0;
+		padding-left: 1.1rem;
+		display: grid;
+		gap: var(--space-2);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.col-note {
+		margin-top: var(--space-4);
+		font-size: var(--fs-xs);
+		color: var(--color-text-faint);
+	}
+
+	.badge-line {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0;
+		width: fit-content;
+		max-width: 100%;
+		margin-bottom: var(--space-6);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-pill);
+		overflow: hidden;
+		font-size: var(--fs-sm);
+	}
+	.b {
+		padding: 0.5rem 1rem;
+		border-right: 1px solid var(--color-border-strong);
+		color: var(--color-text);
+	}
+	.b:last-child {
+		border-right: 0;
+	}
+	.b1 {
+		background: var(--color-accent-soft);
+		color: var(--color-accent);
+	}
+	.b4 {
+		color: var(--color-warn);
+	}
+	.vers {
+		display: grid;
+		gap: var(--space-4);
+	}
+	@media (min-width: 56rem) {
+		.vers {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+	.vers article {
+		padding: var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg);
+	}
+	.v-tag {
+		font-size: var(--fs-2xs);
+		color: var(--color-accent);
+	}
+	.vers h3 {
+		margin-top: var(--space-3);
+		font-size: var(--fs-lg);
+	}
+	.vers article p:last-child {
+		margin-top: var(--space-2);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.vers-foot {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-5);
+		margin-top: var(--space-5);
+		font-size: var(--fs-sm);
+	}
+
+	.steps {
+		list-style: none;
+		margin: 0 0 var(--space-6);
+		padding: 0;
+		display: grid;
+		gap: var(--space-4);
+	}
+	@media (min-width: 56rem) {
+		.steps {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+	.steps li {
+		display: flex;
+		gap: var(--space-4);
+		padding: var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+	}
+	.step-n {
+		display: inline-grid;
+		place-items: center;
+		flex-shrink: 0;
+		width: 1.75rem;
+		height: 1.75rem;
+		border: 1px solid var(--color-accent-line);
+		border-radius: var(--radius-sm);
+		font-size: var(--fs-xs);
+		color: var(--color-accent);
+	}
+	.steps h3 {
+		font-size: var(--fs-md);
+	}
+	.steps p {
+		margin-top: var(--space-2);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.steps a {
+		display: inline-block;
+		margin-top: var(--space-3);
+		font-size: var(--fs-2xs);
+		overflow-wrap: anywhere;
+	}
+
+	.disc {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--color-border);
+	}
+	.disc li {
+		display: grid;
+		gap: var(--space-1);
+		padding-block: var(--space-4);
+		border-bottom: 1px solid var(--color-border);
+		font-size: var(--fs-sm);
+		color: var(--color-text);
+	}
+	@media (min-width: 40rem) {
+		.disc li {
+			grid-template-columns: 14rem 1fr;
+			gap: var(--space-4);
+		}
+	}
+	.d-k {
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+		padding-top: 0.2rem;
+	}
+	.disc a {
+		margin-left: 0.35rem;
+		white-space: nowrap;
+	}
+
+	.lic {
+		display: grid;
+		gap: var(--space-3);
+	}
+	.lic-row {
+		display: grid;
+		gap: var(--space-2);
+		padding: var(--space-4) var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	@media (min-width: 52rem) {
+		.lic-row {
+			grid-template-columns: 13rem 1fr auto;
+			align-items: baseline;
+			gap: var(--space-5);
+		}
+	}
+	.lic-k {
+		color: var(--color-text);
+	}
+	.lic-row a {
+		font-size: var(--fs-2xs);
+	}
+
+	.cite-label {
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+	.cite-box {
+		margin-top: var(--space-3);
+		padding: var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg);
+		font-size: var(--fs-xs);
+		line-height: 1.7;
+		color: var(--color-text);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+</style>

@@ -1,0 +1,43 @@
+---
+/**
+ * Callout: a short aside in the page flow. `note` (accent rule) or `warn` (amber rule).
+ *   <Callout title="Not on npm yet">Run the checker from a khp checkout.</Callout>
+ *   <Callout kind="warn" title="Pilot results">Few tasks, one model.</Callout>
+ * Props: kind ('note' | 'warn'), title.
+ */
+interface Props {
+	kind?: 'note' | 'warn';
+	title?: string;
+	class?: string;
+}
+const { kind = 'note', title, class: className } = Astro.props;
+---
+
+<aside class:list={['callout', `callout-${kind}`, className]}>
+	{title && <p class="callout-title">{title}</p>}
+	<div class="callout-body"><slot /></div>
+</aside>
+
+<style>
+	.callout {
+		padding: var(--space-4) var(--space-5);
+		border: 1px solid var(--color-border);
+		border-inline-start: 2px solid var(--color-accent);
+		border-radius: 0 var(--radius-md) var(--radius-md) 0;
+		background: var(--color-accent-soft);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.callout-warn {
+		border-inline-start-color: var(--color-warn);
+		background: var(--color-warn-soft);
+	}
+	.callout-title {
+		margin-bottom: var(--space-1);
+		color: var(--color-text);
+		font-weight: 600;
+	}
+	.callout-body :global(p + p) {
+		margin-top: var(--space-2);
+	}
+</style>

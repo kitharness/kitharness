@@ -1,0 +1,41 @@
+---
+// Starlight's page title, with "Copy for AI" beside it and, on spec pages, a source line under it:
+// - on spec pages, where the text comes from (khp commit, date, the file on GitHub);
+// - on every docs page but the 404 page, "Copy for AI" (src/components/docs/CopyForAI.astro).
+// Also loads the docs styles (src/styles/docs.css) and, on spec pages, the requirement links.
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import CopyForAI from '../docs/CopyForAI.astro';
+import RequirementLinks from '../docs/RequirementLinks.astro';
+import { hasMarkdown, mdPath, pagePath } from '../docs/markdown';
+import { langOf } from '../locale';
+import spec from '../../data/spec-source.json';
+import '../../styles/docs.css';
+
+const lang = langOf(Astro);
+const route = Astro.locals.starlightRoute;
+// A Chinese spec page is the English page shown as a fallback: its Markdown is the English one.
+const id: string = route.isFallback ? route.entry.id : route.id;
+const base = id.replace(/^zh-cn\//, '');
+const isSpec = base === 'spec' || base.startsWith('spec/');
+const md = hasMarkdown(id) ? mdPath(pagePath(id)) : null;
+const specFile = isSpec ? `${base === 'spec' ? 'index' : base.slice(5)}.md` : null;
+const zh = lang === 'zh-cn';
+---
+
+<div class="khp-title-row">
+	<Default />
+	{md && <CopyForAI lang={lang} md={md} title={route.entry.data.title} />}
+</div>
+{
+	specFile && (
+		<p class="khp-spec-source">
+			<span class="k">{zh ? '来源' : 'source'}</span>
+			<a href={`https://github.com/kitharness/kitharness/tree/${spec.commit}/spec`}>khp@{spec.commit.slice(0, 7)}</a>
+			<span class="sep" aria-hidden="true">·</span>
+			<time datetime={spec.date}>{spec.date}</time>
+			<span class="sep" aria-hidden="true">·</span>
+			<a href={`https://github.com/kitharness/kitharness/blob/${spec.commit}/spec/${specFile}`}>{zh ? '在 GitHub 上查看' : 'view on GitHub'}</a>
+		</p>
+	)
+}
+{isSpec && <RequirementLinks lang={lang} />}

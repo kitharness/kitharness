@@ -1,0 +1,83 @@
+---
+/**
+ * TierBadges: the three KHP tier badges (public/badges/<level>.svg) side by side, each with its
+ * `level` value. The README snippet sits next to it in the page as a fenced code block.
+ *   <TierBadges lang="en" />
+ * The badges are drawn on their own dark background, so they read on light and dark READMEs.
+ */
+import type { Lang } from '../locale';
+interface Props {
+	lang: Lang;
+}
+const zh = Astro.props.lang === 'zh-cn';
+const tiers = [
+	{ level: 'basic', name: 'Basic' },
+	{ level: 'agent-ready', name: 'Agent-ready' },
+	{ level: 'agent-ready-complete', name: 'Agent-ready complete' },
+];
+---
+
+<ul class="tb not-content" aria-label={zh ? '三个等级的徽章' : 'Badges for the three tiers'}>
+	{
+		tiers.map((t) => (
+			<li>
+				<img src={`/badges/${t.level}.svg`} alt={`KHP: ${t.level.replace('-complete', ' complete')}`} height="20" />
+				<span class="tb-name">{t.name}</span>
+				<code>/badges/{t.level}.svg</code>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.tb {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		gap: 0;
+		margin: 1.25rem 0 0;
+		padding: 0;
+		list-style: none;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+	}
+	li {
+		display: grid;
+		justify-items: start;
+		gap: 0.45rem;
+		margin: 0;
+		padding: 1.1rem 1rem 1rem;
+		border-inline-end: 1px solid var(--color-border);
+		background: var(--color-bg-raised);
+	}
+	li:last-child {
+		border-inline-end: 0;
+	}
+	img {
+		height: 20px;
+		width: auto;
+		margin-bottom: 0.25rem;
+	}
+	.tb-name {
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		color: var(--color-text);
+	}
+	code {
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+		background: none;
+		border: 0;
+		padding: 0;
+	}
+	@media (max-width: 40rem) {
+		li {
+			border-inline-end: 0;
+			border-bottom: 1px solid var(--color-border);
+		}
+		li:last-child {
+			border-bottom: 0;
+		}
+	}
+</style>

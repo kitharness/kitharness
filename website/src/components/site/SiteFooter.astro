@@ -1,0 +1,171 @@
+---
+/**
+ * SiteFooter: the footer of custom pages (Site.astro renders it). Starlight pages keep their own
+ * footer (src/components/overrides/Footer.astro) with the same outbound links.
+ *   <SiteFooter lang="en" />
+ */
+import { docsNav, href, specCommit, specDate, specVersion, t, type Lang } from './i18n';
+import Logo from './Logo.astro';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+
+const columns = [
+	{
+		title: t(lang, 'footer.protocol'),
+		links: [
+			{ label: t(lang, 'nav.why'), href: href(lang, '/why/') },
+			{ label: t(lang, 'nav.innovations'), href: href(lang, '/innovations/') },
+			{ label: t(lang, 'nav.cases'), href: href(lang, '/cases/') },
+		],
+	},
+	{
+		title: t(lang, 'footer.docs'),
+		links: [
+			...docsNav.map((d) => ({ label: t(lang, d.key), href: href(lang, d.path) })),
+			{ label: t(lang, 'nav.spec'), href: href(lang, '/spec/') },
+		],
+	},
+	{
+		title: t(lang, 'footer.project'),
+		links: [
+			{ label: t(lang, 'nav.updates'), href: href(lang, '/updates/') },
+			{ label: t(lang, 'nav.about'), href: href(lang, '/about/') },
+			{ label: 'GitHub', href: 'https://github.com/kitharness/kitharness' },
+		],
+	},
+];
+---
+
+<footer class="site-footer">
+	<div class="container">
+		<div class="top">
+			<div class="about">
+				<a class="brand" href={href(lang, '/')}>
+					<Logo size={28} />
+					<span>{t(lang, 'site.name')}</span>
+				</a>
+				<p class="version mono">
+					{specVersion}<br />
+					{t(lang, 'footer.source')}
+					<a href="https://github.com/kitharness/kitharness/tree/main/spec"><code>{specCommit.slice(0, 7)}</code></a>
+					({specDate})
+				</p>
+			</div>
+			<nav class="cols" aria-label={t(lang, 'footer.nav')}>
+				{
+					columns.map((c) => (
+						<div>
+							<h2>{c.title}</h2>
+							<ul>
+								{c.links.map((l) => (
+									<li>
+										<a href={l.href}>{l.label}</a>
+									</li>
+								))}
+							</ul>
+						</div>
+					))
+				}
+			</nav>
+		</div>
+		<div class="bottom">
+			<nav class="out" aria-label={t(lang, 'footer.nav')}>
+				<a href="https://github.com/kitharness/kitharness">{t(lang, 'footer.spec')}</a>
+				<a href="https://developer.kition.ai">{t(lang, 'footer.ref')}</a>
+			</nav>
+			<p>{t(lang, 'footer.disclosure')}</p>
+			<p>{t(lang, 'footer.licence')} {t(lang, 'footer.notice')}</p>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		margin-top: 0;
+		border-top: 1px solid var(--color-border);
+		background: var(--color-bg-raised);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.top {
+		display: grid;
+		gap: var(--space-6);
+		padding-block: var(--space-7);
+	}
+	@media (min-width: 56rem) {
+		.top {
+			grid-template-columns: 1.2fr 2fr;
+		}
+	}
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		color: var(--color-text);
+		font-weight: 620;
+		text-decoration: none;
+	}
+	.version {
+		margin-top: var(--space-4);
+		font-size: var(--fs-xs);
+		line-height: 1.8;
+		color: var(--color-text-faint);
+	}
+	.version a {
+		color: var(--color-text-muted);
+	}
+	.version code {
+		background: none;
+		border: 0;
+		padding: 0;
+		font-size: inherit;
+	}
+	.cols {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+		gap: var(--space-5);
+	}
+	.cols h2 {
+		margin-bottom: var(--space-3);
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		font-weight: 500;
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+	.cols ul {
+		list-style: none;
+		padding: 0;
+		display: grid;
+		gap: 0.45rem;
+	}
+	.cols a,
+	.out a {
+		color: var(--color-text-muted);
+		text-decoration: none;
+	}
+	.cols a:hover,
+	.out a:hover {
+		color: var(--color-text);
+		text-decoration: underline;
+	}
+	.bottom {
+		display: grid;
+		gap: var(--space-2);
+		padding-block: var(--space-5) var(--space-6);
+		border-top: 1px solid var(--color-border);
+		font-size: var(--fs-xs);
+		color: var(--color-text-faint);
+	}
+	.out {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		margin-bottom: var(--space-2);
+		font-size: var(--fs-sm);
+	}
+</style>

@@ -1,0 +1,138 @@
+---
+title: 实现一个 kit
+description: 一个 basic 级别的 KHP kit 需要什么，一步步来，每一步都对照 khp 公开的 docx-python 示例 kit；怎样用 khp check 测试；Agent-ready 还要求什么。
+editUrl: false
+---
+
+import StepRail from '../../../components/docs/StepRail.astro';
+import SourceExcerpt from '../../../components/docs/SourceExcerpt.astro';
+
+basic 级别的 kit 不需要特定的数据模型、真实预览或编辑器：给现有的文件库包一个遵循规范的 MCP 服务器就够了。这一页是阅读指南，要求本身按编号写在[规范](/zh-cn/spec/agent/)里（英文）。
+
+每一步都能在一个真实的 kit 里找到对应：规范仓库里的
+[`examples/docx-python`](https://github.com/kitharness/kitharness/tree/main/examples/docx-python)。它是一个 basic 级别的 kit，约 600 行 Python，用官方 MCP Python SDK 包装 python-docx，能通过 basic 级别的 `khp check`。下面的摘录取自提交 `{{exampleCommit}}`，每段都链接到 GitHub 上对应的行。
+
+<StepRail lang="zh-cn" steps={[
+	{ href: '#1-给-kit-命名', n: 1, label: '命名', phase: '清单' },
+	{ href: '#2-写清单', n: 2, label: 'kit.json', phase: '清单' },
+	{ href: '#3-通过-mcp-提供基本工具', n: 3, label: '四个工具', phase: '工具' },
+	{ href: '#4-遵守规则', n: 4, label: '错误和安全', phase: '规则' },
+	{ href: '#5-加一致性测试用的样例', n: 5, label: '样例', phase: '检查' },
+	{ href: '#6-测试', n: 6, label: 'khp check', phase: '检查' },
+]} />
+
+## 1. 给 kit 命名
+
+- `id`：kit 唯一的反向域名标识，例如 `com.acme.gantt`（K1）。`kit.<name>` 留给协议维护方发布的 kit。
+- `agent.prefix`：工具前缀。`docx` 对应 `docx_inspect`、`docx_run` 等（A2）。
+
+<SourceExcerpt file="kit.json" lines="2-5" lang="zh-cn" note="org.example 是文档专用的标识；要分发的 kit 请用你自己的域名。" />
+
+## 2. 写清单
+
+`kit.json` 放在 kit 包的根目录（[kit 清单](/zh-cn/spec/manifest/)），写明 kit 能打开、新建、导出哪些文件，面向 agent 的能力有哪些，以及声明的等级。照库的实际能力写：示例没有草稿，也没有对象模型；声明了 `layout`，因为 DOCX 是分页的（它并不排版，basic 也不要求）；声明了 `links`，因为 DOCX 可以引用别的文件（K21）。
+
+<SourceExcerpt file="kit.json" lines="7-29" lang="zh-cn" />
+
+同样的内容也要作为 MCP 资源 `khp://kits/<id>/kit.json` 提供（K20）。只声明 `khp check` 通过了的等级（K19）。规范里的[完整例子](/zh-cn/spec/#4-one-example)有一份 Agent-ready、带草稿的清单。
+
+## 3. 通过 MCP 提供基本工具
+
+服务器在一个工作区文件夹上启动，默认通过 stdio 提供：
+
+| 工具 | 做什么 |
+| --- | --- |
+| `<prefix>_inspect` | 以 JSON 返回文档，包括内容和地址；这一级预览可选 |
+| `<prefix>_commands` | 面向 agent 的命令，每个都带参数 schema，并说明现在能否执行；搜索从不返回空结果（A49） |
+| `<prefix>_run` | 1 到 50 个命令步骤；失败的运行什么都不改（A53） |
+| `<prefix>_check` | 关于文档的诊断；这一级可以返回空列表，且从不改动文件（A21） |
+| `<prefix>_draft_ready`、`<prefix>_draft_reopen` | 只在清单声明了 `agent.drafts` 时提供（A12、A35） |
+
+每个工具都公布 `inputSchema` 和 `outputSchema`，输出 schema 也要能接受错误结果（A18）。完整的参数列表见[第 1.1 节](/zh-cn/spec/agent/#11-arguments)。
+
+示例的 MCP 绑定很薄：工具列表来自一张表，每次调用都交给适配层；参数由适配层自己校验，这样错误的调用也能得到结构化的错误。每个结果都带 `structuredContent`、同样内容的文本，失败时还有 `isError`：
+
+<SourceExcerpt file="server.py" lines="40-50" lang="zh-cn" />
+
+每个输出 schema 都是工具的结果字段加上 `error`，所以同一个 schema 也接受失败结果：
+
+<SourceExcerpt file="schemas.py" lines="87-95" lang="zh-cn" />
+
+## 4. 遵守规则
+
+- **路径。** 每个文件参数都相对于工作区。经过 `..`、绝对路径、符号链接或隐藏段的路径，整次调用以 `not-allowed` 失败，什么都不执行（A29）。新建和导出的文件从不覆盖已有文件（A30、A41）。
+- **错误。** 失败的调用返回 `error: { code, message, index?, retryable? }`，`code` 取 A18 列出的值之一，文件保持原样，并说明怎样恢复（A48）。
+- **草稿。** 没有任何工具能合并或丢弃草稿，只有人能做（A14）。
+- **策略。** agent 的调用和人的编辑适用同样的策略（A9）。
+
+示例在库碰到路径之前先检查它；文件存在与否，拒绝时的回答都一样：
+
+<SourceExcerpt file="workspace.py" lines="35-44" lang="zh-cn" note="之后从工作区的目录句柄出发、每一级都用 O_NOFOLLOW 打开文件，所以即使符号链接是检查之后才出现的，也会被拒绝。" />
+
+一次运行在文档的独立副本上编辑，最后只保存一次。所以中途某一步失败时，文件和会话都保持原样，错误里写明是哪一步：
+
+<SourceExcerpt file="kit.py" lines="182-186" lang="zh-cn" />
+
+## 5. 加一致性测试用的样例
+
+在 `kit.json` 旁边放一个 `conformance/` 文件夹，存 `khp check` 要用的文件（[fixtures](/zh-cn/spec/conformance/#fixtures)）：
+
+| 文件 | 用途 |
+| --- | --- |
+| `basic.<ext>` | 能打开、编辑、保存，且没有 `error` 级诊断的文档 |
+| `edit.json` | `{ "steps": [{ "command", "params" }] }`，会改动 `basic.<ext>` |
+| `links-outside.<ext>` | 声明了 `agent.links` 的 kit 用：链接到工作区之外文件的文档（K21） |
+| `check-<code>.<ext>` | 每个检查目录里的编码一份，检查会在它上面报告该编码（Agent-ready） |
+| `overflow.<ext>` | 排版类 kit 用：文字溢出文本框（Agent-ready） |
+| `golden/` | `basic.<ext>` 的期望预览和容差（Agent-ready） |
+
+示例只提交了 `edit.json`，两份文档由 `generate_fixtures.py` 生成，仓库里不放二进制文件：
+
+<SourceExcerpt file="conformance/edit.json" lines="1-6" lang="zh-cn" />
+
+## 6. 测试
+
+`khp check` 在样例的一份新副本上启动 kit，用启动命令里原样写着的 `{workspace}` 指代这份副本，然后跑该等级的各个阶段：
+
+```sh
+khp check --kit "my-kit --workspace {workspace}" --package ./my-kit --level basic
+```
+
+该等级的每个阶段都通过时退出码为 0。这个工具还没发布到 npm，怎样从 khp 检出目录构建见[等级和 khp check](/zh-cn/conformance/#今天怎样运行)。测示例 kit 时，在检出目录的根目录下运行（虚拟环境沿用[让 agent 接入](/zh-cn/connect/#获取示例-kit)里建的那个）：
+
+```sh
+"$KHP_PYTHON_ENV/bin/python" -B "$REPO_ROOT/examples/docx-python/generate_fixtures.py"
+node tools/conformance/dist/cli.js check \
+  --kit "\"$KHP_PYTHON_ENV/bin/python\" -B \"$REPO_ROOT/examples/docx-python/server.py\" --workspace {workspace} --actor \"Example Owner\"" \
+  --package "$REPO_ROOT/examples/docx-python" \
+  --level basic
+```
+
+通过时退出码为 0。以下是部分输出。
+
+```text
+KHP {{khp}} · org.example.docx-python {{exampleVersion}} · tier basic: passed
+  claim verified: kit.json claims basic; this run tested basic and passed, which verifies the claim (K19)
+  pass  1 manifest
+  pass  2 launch
+  pass  3 tools
+  pass  4 schemas
+  pass  5 act
+  pass  6 verify
+  pass  9 files
+  pass  11 containment
+  pass  12 probes
+  attested by the kit's own tests, not by khp check: A7, A26
+```
+
+同一个 kit 用 `--level agent-ready` 测会失败，这是应该的：它没有检查目录，不报告 agent 调用之外的改动，也不渲染预览。
+
+## 进一步：Agent-ready
+
+Agent-ready 还要求（[第 10 节](/zh-cn/spec/agent/#10-tiers)）：不开编辑器也能工作（A34）；`<prefix>_create` 和 `<prefix>_export`，有对象模型时还有 `<prefix>_query` 和 `<prefix>_batch`（A35）；每个命令都有 schema（A36）；不联网（A37）；带目录 `agent/checks.json` 的真实检查（A38、K17）；真实预览，只在请求时附上（A39、A55）；发现 agent 调用之外对文件的改动（A56）；等等。
+
+## 一个完整的小例子
+
+规范仓库里有一个：
+
+- **[`examples/docx-python`](https://github.com/kitharness/kitharness/tree/main/examples/docx-python)**，就是本页用的 kit：Python，basic 级别。它的 README 分六步讲解适配层。

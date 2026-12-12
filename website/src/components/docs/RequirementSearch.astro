@@ -1,0 +1,142 @@
+---
+/**
+ * RequirementSearch: typing a requirement id (A44, a5b, K2) in the search dialog offers that
+ * requirement first, linked to its anchor on the spec page, and Enter goes there. It reads
+ * /requirements.json (built from the spec pages) the first time an id is typed. Pagefind's own
+ * results stay as they are below it. Needs the built site (Pagefind does not run in `astro dev`,
+ * where the dialog shows no input).
+ *   <RequirementSearch lang={lang} />   (once per page, next to Starlight's <Search />; TopBar has it)
+ */
+import type { Lang } from '../locale';
+interface Props {
+	lang: Lang;
+}
+const zh = Astro.props.lang === 'zh-cn';
+---
+
+<template data-req-search data-prefix={zh ? '/zh-cn' : ''} data-label={zh ? '规范要求' : 'Requirement'} data-enter={zh ? '回车跳转' : 'Enter to open'}></template>
+
+<script>
+	type Req = { id: string; url: string; text: string };
+	const conf = document.querySelector<HTMLTemplateElement>('template[data-req-search]');
+	let index: Promise<Req[]> | null = null;
+	const load = () =>
+		(index ??= fetch('/requirements.json')
+			.then((r) => (r.ok ? r.json() : { requirements: [] }))
+			.then((j) => j.requirements as Req[])
+			.catch(() => []));
+	const ID = /^\s*([AaKk])\s*(\d{1,3})([a-z]?)\s*$/;
+
+	const render = async (input: HTMLInputElement) => {
+		const form = input.closest('form') ?? input.parentElement!;
+		let box = form.querySelector<HTMLElement>('.khp-req-hits');
+		const m = input.value.match(ID);
+		if (!m) {
+			box?.remove();
+			return;
+		}
+		const want = `${m[1].toUpperCase()}${m[2]}${m[3]}`;
+		const all = await load();
+		if (input.value.match(ID)?.slice(1).join('').toUpperCase() !== want.toUpperCase()) return; // typed on
+		const hits = all.filter((r) => r.id === want || (!m[3] && r.id.startsWith(want) && /^[a-z]$/.test(r.id.slice(want.length))));
+		if (!hits.length) {
+			box?.remove();
+			return;
+		}
+		if (!box) {
+			box = document.createElement('div');
+			box.className = 'khp-req-hits';
+			box.setAttribute('role', 'list');
+			const drawer = form.querySelector('.pagefind-ui__drawer');
+			form.insertBefore(box, drawer && drawer.parentNode === form ? drawer : null);
+		}
+		const prefix = conf?.dataset.prefix ?? '';
+		box.replaceChildren(
+			...hits.slice(0, 4).map((r, i) => {
+				const a = document.createElement('a');
+				a.href = prefix + r.url;
+				a.setAttribute('role', 'listitem');
+				a.innerHTML = `<span class="k"></span><strong></strong><span class="t"></span>${i === 0 ? '<kbd></kbd>' : ''}`;
+				a.querySelector('.k')!.textContent = conf?.dataset.label ?? 'Requirement';
+				a.querySelector('strong')!.textContent = r.id;
+				a.querySelector('.t')!.textContent = r.text;
+				const kbd = a.querySelector('kbd');
+				if (kbd) kbd.textContent = conf?.dataset.enter ?? 'Enter';
+				// Close the dialog so a same-page anchor is visible.
+				a.addEventListener('click', () => a.closest('dialog')?.close());
+				return a;
+			}),
+		);
+	};
+
+	document.addEventListener('input', (e) => {
+		const t = e.target as HTMLElement;
+		if (t instanceof HTMLInputElement && t.closest('site-search')) render(t);
+	}, true); // capture: Pagefind's input stops the event from bubbling
+	document.addEventListener('keydown', (e) => {
+		const t = e.target as HTMLElement;
+		if (e.key !== 'Enter' || !(t instanceof HTMLInputElement) || !t.closest('site-search')) return;
+		const first = (t.closest('form') ?? t.parentElement)?.querySelector<HTMLAnchorElement>('.khp-req-hits a');
+		if (first) {
+			e.preventDefault();
+			first.click();
+			location.href = first.href;
+		}
+	}, true);
+</script>
+
+<style is:global>
+	.khp-req-hits {
+		display: grid;
+		gap: 0.25rem;
+		margin-top: 0.75rem;
+	}
+	.khp-req-hits a {
+		display: grid;
+		grid-template-columns: auto auto 1fr auto;
+		align-items: baseline;
+		gap: 0.6rem;
+		padding: 0.7rem 0.9rem;
+		border: 1px solid var(--color-accent-line);
+		border-radius: var(--radius-md);
+		background: var(--color-accent-soft);
+		color: var(--color-text-muted);
+		text-decoration: none;
+		font-size: var(--fs-sm);
+	}
+	.khp-req-hits a:hover,
+	.khp-req-hits a:focus-visible {
+		border-color: var(--color-accent);
+		color: var(--color-text);
+	}
+	.khp-req-hits .k {
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+	.khp-req-hits strong {
+		font-family: var(--font-mono);
+		color: var(--color-accent);
+	}
+	.khp-req-hits .t {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.khp-req-hits kbd {
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	@media (max-width: 40rem) {
+		.khp-req-hits a {
+			grid-template-columns: auto 1fr;
+		}
+		.khp-req-hits .k,
+		.khp-req-hits kbd {
+			display: none;
+		}
+	}
+</style>

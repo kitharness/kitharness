@@ -1,0 +1,835 @@
+---
+// /why/ in either language: symptoms, cause, what each existing route lacks, KHP's answer mapped
+// to the spec, and what KHP does not solve.
+import Site from '../../layouts/Site.astro';
+import PageHero from '../site/PageHero.astro';
+import ProtocolFlow from '../site/ProtocolFlow.astro';
+import Section from '../site/Section.astro';
+import { href, type Lang } from '../site/i18n';
+import CallLog from './CallLog.astro';
+import { reqHref } from './claims';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const zh = lang === 'zh-cn';
+const L = (en: string, cn: string) => (zh ? cn : en);
+const h = (p: string) => href(lang, p);
+const spec = (page: string, anchor = '') => `${h(page === 'index' ? '/spec/' : `/spec/${page}/`)}${anchor ? `#${anchor}` : ''}`;
+
+const symptoms = [
+	{
+		id: 'wrong-target',
+		label: L('Wrong target', '改错地方'),
+		title: L('It edits the wrong slide', '改到了别的页上'),
+		text: L(
+			'The person returns to slide 2. The agent reuses an object id it read earlier, but the editor’s current slide has moved on, so the id names a shape somewhere else.',
+			'人回过头要改第 2 页。agent 用了之前读到的对象 id，可编辑器的“当前页”已经换了，这个 id 指向的是另一页上的形状。'
+		),
+		log: [
+			{ call: L('person', '人'), args: L('“Make the title on slide 2 shorter.”', '“把第 2 页的标题改短一点。”'), status: 'muted' as const },
+			{ call: 'set_text', args: '{ id: 7, text: "Q3 plan" }', result: 'ok' },
+			{
+				call: 'inspect',
+				args: '{ slide: 5 }',
+				result: L('shape 7 on slide 5 changed', '第 5 页的形状 7 被改了'),
+				status: 'bad' as const,
+				note: L('The current slide was 5. Id 7 was unique only within a slide.', '当前页是第 5 页。id 7 只在一页之内唯一。'),
+			},
+		],
+	},
+	{
+		id: 'collateral',
+		label: L('Collateral change', '顺手改坏'),
+		title: L('It changes more than it was asked to', '改了不该改的'),
+		text: L(
+			'Asked to fix one chart label, it rewrites the whole slide, or saves the deck through a library that drops what it does not understand.',
+			'只让它改一个图表标签，它重写了整页，或者用一个不认识某些内容的库把整份文件存了一遍。'
+		),
+		log: [
+			{ call: L('person', '人'), args: L('“Fix the axis label on the revenue chart.”', '“把收入图的坐标轴标签改一下。”'), status: 'muted' as const },
+			{ call: 'write_slide', args: L('{ slide: 4, shapes: [ …all of them… ] }', '{ slide: 4, shapes: [ …整页… ] }'), result: 'ok' },
+			{
+				call: 'diff',
+				args: 'slide 4',
+				result: L('3 other shapes moved', '另外 3 个形状移了位'),
+				status: 'bad' as const,
+				note: L('Nothing in the call said the rest of the slide must stay as it was.', '调用里没有任何东西要求这一页的其他内容保持原样。'),
+			},
+		],
+	},
+	{
+		id: 'blind',
+		label: L('No feedback', '没有反馈'),
+		title: L('It cannot tell that it broke the file', '不知道自己改坏了'),
+		text: L(
+			'The script ran without an error, so the agent reports success. The new title wraps onto two lines and covers the subtitle; nothing rendered the slide, so nothing said so.',
+			'脚本没报错，agent 就说完成了。新标题换成了两行，压住了副标题；没有东西把这一页渲染出来，所以也没有东西告诉它。'
+		),
+		log: [
+			{ call: 'python', args: 'edit_deck.py', result: L('exit 0', '退出码 0') },
+			{
+				call: L('agent', 'agent'),
+				args: L('“Done. The title is updated.”', '“完成了，标题已更新。”'),
+				status: 'bad' as const,
+				note: L('The title now overflows its box. Only a renderer would show it.', '标题已经溢出文本框，只有渲染出来才看得到。'),
+			},
+		],
+	},
+	{
+		id: 'no-way-back',
+		label: L('No way back', '收不回来'),
+		title: L('The edit lands in the file', '改动直接落进文件'),
+		text: L(
+			'Each call writes the person’s file directly. There is no draft to review and no single step to undo, so a bad edit is found later, by someone else.',
+			'每次调用都直接写进人的文件。没有可以审阅的草稿，也没有一步就能撤回的操作，改坏了往往要等别人以后才发现。'
+		),
+		log: [
+			{ call: 'save', args: 'Report.docx', result: L('overwritten', '已覆盖') },
+			{
+				call: L('person', '人'),
+				args: L('“Where did the table go?”', '“表格去哪了？”'),
+				status: 'bad' as const,
+				note: L('No draft, no review, no merge step: the person sees the damage after the fact.', '没有草稿、没有审阅、没有合并这一步：人只能事后看到损坏。'),
+			},
+		],
+	},
+];
+
+const codeHarness = [
+	L('Readable source', '可读的源码'),
+	L('Precise edits', '精确的编辑'),
+	L('Compiler and runtime', '编译器和运行时'),
+	L('Tests and type checks', '测试和类型检查'),
+	L('Version control and review', '版本控制和评审'),
+];
+const fileToday = [
+	L('A format made for storage', '为存储设计的格式'),
+	L('Scripts that guess at the format', '凭猜测改格式的脚本'),
+	L('Layout locked in a desktop app', '排版锁在桌面软件里'),
+	L('Nothing says the edit was right', '没有东西说改得对不对'),
+	L('Edits land in the file', '改动直接落进文件'),
+];
+
+const routes = [
+	{
+		name: L('Plain scripts', '直接写脚本'),
+		eg: 'python-pptx · openpyxl · python-docx',
+		has: [L('The model already knows the libraries', '模型本来就熟悉这些库'), L('Everything the library supports', '库支持的一切都能用')],
+		lacks: [L('No renderer: the agent never sees the page', '没有渲染器：agent 看不到页面'), L('No checks, no drafts, no log of what changed', '没有检查、没有草稿、没有改动记录')],
+		line: { call: 'python edit.py', result: L('exit 0 · not rendered', '退出码 0 · 没渲染过'), warn: true },
+	},
+	{
+		name: L('One MCP tool per command', '一个命令一个 MCP 工具'),
+		eg: 'flat MCP server',
+		has: [L('The kit’s engine and schemas', 'kit 的引擎和 schema'), L('Typed calls instead of guessed scripts', '带类型的调用，不用猜脚本')],
+		lacks: [
+			L('One tool per command: the tool definitions grow with every command and every kit', '一个命令一个工具：工具定义随每个命令、每个 kit 增长'),
+			L('No shared meaning for observe, verify, and recover', '观察、验证、恢复没有统一的含义'),
+		],
+		line: { call: 'tools/list', result: L('one tool per command', '一个命令一个工具'), warn: true },
+	},
+	{
+		name: L('A hidden “current page”', '依赖隐藏的“当前页”'),
+		eg: L('goto_slide, then edit', '先 goto_slide，再编辑'),
+		has: [L('Short calls that look natural', '调用很短，看起来很自然'), L('Works while the conversation stays on one page', '对话一直停在同一页时没问题')],
+		lacks: [L('An address means different things as the session moves', '同一个地址在会话推进后指向不同的东西'), L('Breaks when the person comes back to an earlier page', '人回头改前面的页时就出错')],
+		line: { call: 'set_text { id: 7 }', result: L('wrong slide', '改错页'), warn: true },
+	},
+];
+
+const answers = [
+	{
+		cap: L('Observe', '观察'),
+		does: L('The document as JSON with every part’s address, and a preview the kit’s engine renders on request.', '文档的 JSON，每个部分都带地址；按需附上由 kit 引擎渲染的预览。'),
+		tools: ['_inspect', '_query', '_hit'],
+		reqs: ['A3', 'A52', 'A55'],
+		link: spec('agent', '2-observe'),
+		where: L('Tools page, section 2', '工具页第 2 节'),
+	},
+	{
+		cap: L('Act', '操作'),
+		does: L('A searchable catalogue of commands with schemas; runs that apply all steps or none; addresses that never depend on a current page.', '可搜索、带 schema 的命令目录；一次运行要么全做要么不做；地址从不依赖“当前页”。'),
+		tools: ['_commands', '_run', '_batch'],
+		reqs: ['A5', 'A46', 'A53'],
+		link: spec('agent', '3-act'),
+		where: L('Tools page, sections 1.5 and 3', '工具页第 1.5、3 节'),
+	},
+	{
+		cap: L('Execute', '执行'),
+		does: L('The kit’s own engine recalculates, lays out, and renders, with no editor window open.', 'kit 自己的引擎重新计算、排版、渲染，不需要打开编辑器窗口。'),
+		tools: [L('engine', '引擎')],
+		reqs: ['A34', 'A26'],
+		link: spec('agent', '4-execute'),
+		where: L('Tools page, section 4', '工具页第 4 节'),
+	},
+	{
+		cap: L('Verify', '验证'),
+		does: L('Diagnostics with stable codes, a target, and an optional fix the agent may choose to run.', '带稳定编码和目标的诊断，可附修复提示，由 agent 决定是否执行。'),
+		tools: ['_check'],
+		reqs: ['A21', 'A22', 'A38'],
+		link: spec('agent', '5-verify'),
+		where: L('Tools page, section 5', '工具页第 5 节'),
+	},
+	{
+		cap: L('Recover', '恢复'),
+		does: L('Drafts beside the file. The agent can only ask for review; a person merges or discards.', '文件旁的草稿。agent 只能请求审阅；合并或丢弃由人决定。'),
+		tools: ['_draft_ready', '_draft_reopen'],
+		reqs: ['A12', 'A14', 'A27'],
+		link: spec('agent', '6-recover'),
+		where: L('Tools page, section 6', '工具页第 6 节'),
+	},
+];
+
+const notSolved = [
+	{
+		t: L('Better first drafts', '更好的第一版'),
+		d: L('KHP is about revising a file safely. It is not meant to make an agent better at writing a first version.', 'KHP 管的是安全地修改文件，不是为了让 agent 把第一版写得更好。'),
+		href: null,
+	},
+	{
+		t: L('The kit’s fidelity', 'kit 的保真度'),
+		d: L('How well a kit renders or preserves a format is the kit’s own quality. KHP fixes the interface, not the engine.', 'kit 渲染和保留格式的好坏是 kit 自己的质量。KHP 规定接口，不规定引擎。'),
+		href: null,
+	},
+	{
+		t: L('What the person meant', '人到底指的是哪个'),
+		d: L('A kit can make sure an edit lands on what the agent observed. It cannot know which object the person had in mind.', 'kit 能保证一次修改落在 agent 看到的对象上，但不知道人心里指的是哪一个。'),
+		href: null,
+	},
+	{
+		t: L('The model’s judgement', '模型的判断'),
+		d: L('khp check tests what it can observe. Model reasoning and resistance to instructions hidden in documents are reported as not checked.', 'khp check 只测它能观察到的东西。模型的推理、能否抵抗文档里藏着的指令，都报告为“未检查”。'),
+		href: `${spec('conformance', 'agent-harnesses')}`,
+	},
+	{
+		t: L('The review screen', '审阅界面'),
+		d: L('KHP requires that only a person merges. How the comparison is shown to them is left to each harness or host.', 'KHP 要求只有人能合并。比较结果怎样展示给人看，由各自的 harness 或宿主决定。'),
+		href: spec('agent', '6-recover'),
+	},
+];
+---
+
+<Site
+	lang={lang}
+	title={L('Why KHP', '为什么需要 KHP')}
+	description={L(
+		'Agents write a first version of a file well enough and break things when they come back to revise it. Why that happens, what existing routes lack, and what KHP changes.',
+		'agent 写文件的第一版还行，回头修改就容易出错。为什么会这样，现有的做法缺什么，KHP 改变了什么。'
+	)}
+>
+	<PageHero
+		eyebrow={L('Why KHP', '为什么需要 KHP')}
+		title={L('Agents write the first version. Coming back is where files break.', 'agent 能写出第一版，回头修改时文件才出问题。')}
+		lead={L(
+			'Revising a real file over several turns needs what revising code has: a way to see it, change only what was meant, check the result, and undo. KHP specifies that layer for any kind of file.',
+			'在多轮对话里修改一个真实文件，需要的正是修改代码时已有的东西：看得见、只改该改的、检查结果、能撤回。KHP 为任何一类文件规定了这一层。'
+		)}
+		actions={[
+			{ label: L('Read the spec', '阅读规范'), href: h('/spec/') },
+			{ label: L('What is new', '创新点'), href: h('/innovations/') },
+		]}
+	>
+		<ol class="hero-index mono" aria-label={L('On this page', '本页内容')}>
+			<li><a href="#symptoms"><span>01</span>{L('Symptoms', '现象')}</a></li>
+			<li><a href="#cause"><span>02</span>{L('Cause', '原因')}</a></li>
+			<li><a href="#routes"><span>03</span>{L('Existing routes', '现有做法')}</a></li>
+			<li><a href="#answer"><span>04</span>{L('KHP’s answer', 'KHP 的回答')}</a></li>
+			<li><a href="#limits"><span>05</span>{L('Not solved', '不解决什么')}</a></li>
+		</ol>
+	</PageHero>
+
+	<!-- 01 Symptoms -->
+	<Section
+		id="symptoms"
+		eyebrow={L('01 · Symptoms', '01 · 现象')}
+		title={L('Four ways a revision goes wrong', '修改出错的四种方式')}
+		lead={L(
+			'Each one is quiet: the call succeeds, and the damage shows up later. The logs below are drawn to explain, not recorded.',
+			'这四种错都很安静：调用本身是成功的，损坏要过一阵才看得出来。下面的调用记录是为了说明而画的，不是录制。'
+		)}
+	>
+		<div class="symptoms">
+			{
+				symptoms.map((s, i) => (
+					<article class="symptom" id={s.id}>
+						<header>
+							<p class="mono sym-label">
+								<span class="sym-num">{String(i + 1).padStart(2, '0')}</span>
+								{s.label}
+							</p>
+							<h3>{s.title}</h3>
+							<p class="sym-text">{s.text}</p>
+						</header>
+						<CallLog lang={lang} lines={s.log} />
+					</article>
+				))
+			}
+		</div>
+	</Section>
+
+	<!-- 02 Cause -->
+	<Section
+		id="cause"
+		tone="raised"
+		eyebrow={L('02 · Cause', '02 · 原因')}
+		title={L('Code has a harness. Files do not.', '代码有 harness，文件没有。')}
+		lead={L(
+			'A coding agent works well because everything around the model is built for revision. Slides, spreadsheets, documents, drawings, and video projects have formats made for storage and engines locked inside desktop applications.',
+			'编程 agent 好用，是因为模型周围的一切都是为修改而建的。幻灯片、表格、文档、图纸和视频工程的格式是为存储设计的，引擎锁在桌面软件里。'
+		)}
+	>
+		<div class="stacks">
+			<div class="stack">
+				<p class="mono stack-head">{L('A coding agent has', '编程 agent 有')}</p>
+				<ol>
+					{codeHarness.map((x, i) => <li style={`--i:${i}`}><span class="mono ok" aria-hidden="true">✓</span>{x}</li>)}
+				</ol>
+			</div>
+			<div class="stack-arrow mono" aria-hidden="true">
+				<span>{L('the same model', '同一个模型')}</span>
+			</div>
+			<div class="stack dim">
+				<p class="mono stack-head">{L('An agent on a file has', '处理文件的 agent 只有')}</p>
+				<ol>
+					{fileToday.map((x, i) => <li style={`--i:${i}`}><span class="mono no" aria-hidden="true">×</span>{x}</li>)}
+				</ol>
+			</div>
+		</div>
+		<p class="cause-foot">
+			{L(
+				'The model is the same in both. What differs is the environment it acts in. A kit is that environment for one kind of file.',
+				'两边的模型是同一个，不同的是它所处的环境。kit 就是某一类文件的这个环境。'
+			)}
+			<a href={spec('index', '1-the-harness-for-real-files')}>{L('Spec, section 1', '规范第 1 节')} →</a>
+		</p>
+	</Section>
+
+	<!-- 03 Routes -->
+	<Section
+		id="routes"
+		eyebrow={L('03 · Existing routes', '03 · 现有做法')}
+		title={L('What each route gives, and what it lacks', '每种做法给了什么，缺什么')}
+		lead={L(
+			'All three are reasonable and in use today. Each covers part of the harness.',
+			'这三种做法都合理，今天也都有人在用。每一种都只覆盖了 harness 的一部分。'
+		)}
+	>
+		<div class="routes">
+			{
+				routes.map((r) => (
+					<article class="route">
+						<p class="mono route-eg">{r.eg}</p>
+						<h3>{r.name}</h3>
+						<ul class="has">
+							{r.has.map((x) => (
+								<li><span class="mono ok" aria-hidden="true">+</span>{x}</li>
+							))}
+						</ul>
+						<ul class="lacks">
+							{r.lacks.map((x) => (
+								<li><span class="mono no" aria-hidden="true">−</span>{x}</li>
+							))}
+						</ul>
+						<p class="route-line mono">
+							<span>{r.line.call}</span>
+							<span class="arrow" aria-hidden="true">→</span>
+							<span class="warn">{r.line.result}</span>
+						</p>
+					</article>
+				))
+			}
+		</div>
+	</Section>
+
+	<!-- 04 Answer -->
+	<Section
+		id="answer"
+		tone="raised"
+		eyebrow={L('04 · KHP’s answer', '04 · KHP 的回答')}
+		title={L('Five capabilities, each written down as rules', '五种能力，每一种都写成了规则')}
+		lead={L(
+			'A kit is an MCP server for one kind of file that follows KHP’s tool conventions. Any MCP-capable agent can use it. Each capability below links to the section of the specification that defines it.',
+			'kit 是遵循 KHP 工具约定、面向某一类文件的 MCP 服务器，任何支持 MCP 的 agent 都能用。下面每种能力都链接到规范里定义它的那一节。'
+		)}
+	>
+		<ol class="answers">
+			{
+				answers.map((a, i) => (
+					<li class="answer" style={`--i:${i}`}>
+						<p class="ans-cap">
+							<span class="mono ans-num">{String(i + 1).padStart(2, '0')}</span>
+							{a.cap}
+						</p>
+						<p class="ans-does">{a.does}</p>
+						<p class="ans-tools mono">
+							{a.tools.map((t) => (
+								<code>{t}</code>
+							))}
+						</p>
+						<p class="ans-reqs mono">
+							{a.reqs.map((r) => (
+								<a href={reqHref(lang, r)}>{r}</a>
+							))}
+						</p>
+						<a class="ans-link" href={a.link}>
+							{a.where} <span aria-hidden="true">→</span>
+						</a>
+					</li>
+				))
+			}
+		</ol>
+		<div class="flow">
+			<ProtocolFlow lang={lang} />
+		</div>
+	</Section>
+
+	<!-- 05 Not solved -->
+	<Section
+		id="limits"
+		eyebrow={L('05 · Limits', '05 · 边界')}
+		title={L('What KHP does not solve', 'KHP 不解决什么')}
+		lead={L(
+			'A standard is also defined by what it leaves out. These are outside KHP.',
+			'一个标准也由它不管的事情来定义。下面这些不在 KHP 的范围内。'
+		)}
+	>
+		<ul class="limits">
+			{
+				notSolved.map((n) => (
+					<li>
+						<p class="lim-title">
+							<span class="mono lim-x" aria-hidden="true">∅</span>
+							{n.t}
+						</p>
+						<p class="lim-text">{n.d}</p>
+						{n.href && (
+							<a class="lim-link mono" href={n.href}>
+								{L('source', '出处')} →
+							</a>
+						)}
+					</li>
+				))
+			}
+		</ul>
+	</Section>
+
+	<!-- Next -->
+	<section class="next">
+		<div class="container next-inner">
+			<p class="mono next-label">{L('Next', '接下来')}</p>
+			<div class="next-links">
+				<a href={h('/innovations/')}><span class="mono">/innovations</span>{L('What is new in KHP', 'KHP 有什么新东西')}</a>
+				<a href={h('/cases/')}><span class="mono">/cases</span>{L('What it looks like in use', '用起来是什么样')}</a>
+				<a href={h('/connect/')}><span class="mono">/connect</span>{L('Connect an agent', '让 agent 接入')}</a>
+			</div>
+		</div>
+	</section>
+</Site>
+
+<style>
+	.hero-index {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin-top: var(--space-7);
+		padding: 0;
+		list-style: none;
+	}
+	.hero-index a {
+		display: inline-flex;
+		gap: 0.55rem;
+		padding: 0.4rem 0.75rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-pill);
+		background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-muted);
+		text-decoration: none;
+	}
+	.hero-index a:hover {
+		border-color: var(--color-accent-line);
+		color: var(--color-text);
+	}
+	.hero-index span {
+		color: var(--color-accent);
+	}
+
+	/* Symptoms */
+	.symptoms {
+		display: grid;
+		gap: var(--space-5);
+	}
+	@media (min-width: 60rem) {
+		.symptoms {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	.symptom {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		padding: var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+	}
+	.sym-label {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-warn);
+	}
+	.sym-num {
+		color: var(--color-text-faint);
+	}
+	.symptom h3 {
+		margin-top: var(--space-2);
+		font-size: var(--fs-lg);
+	}
+	.sym-text {
+		margin-top: var(--space-2);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+
+	/* Cause */
+	.stacks {
+		display: grid;
+		gap: var(--space-4);
+		align-items: center;
+	}
+	@media (min-width: 52rem) {
+		.stacks {
+			grid-template-columns: 1fr auto 1fr;
+			gap: var(--space-5);
+		}
+	}
+	.stack {
+		padding: var(--space-5);
+		border: 1px solid var(--color-accent-line);
+		border-radius: var(--radius-lg);
+		background: linear-gradient(180deg, var(--color-accent-soft), transparent 70%);
+	}
+	.stack.dim {
+		border-style: dashed;
+		border-color: var(--color-border-strong);
+		background: repeating-linear-gradient(135deg, transparent 0 7px, var(--color-grid) 7px 8px);
+	}
+	.stack-head {
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-accent);
+		margin-bottom: var(--space-4);
+	}
+	.dim .stack-head {
+		color: var(--color-text-faint);
+	}
+	.stack ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.4rem;
+	}
+	.stack li {
+		display: flex;
+		gap: 0.75rem;
+		align-items: center;
+		padding: 0.6rem 0.8rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-bg);
+		font-size: var(--fs-sm);
+		color: var(--color-text);
+	}
+	.dim li {
+		color: var(--color-text-muted);
+		background: transparent;
+	}
+	.ok {
+		color: var(--color-accent);
+	}
+	.no {
+		color: var(--color-warn);
+	}
+	.stack-arrow {
+		display: grid;
+		place-items: center;
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+		text-align: center;
+	}
+	.stack-arrow span {
+		padding: 0.35rem 0.7rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-pill);
+		background: var(--color-bg);
+	}
+	.cause-foot {
+		margin-top: var(--space-6);
+		max-width: 46rem;
+		font-size: var(--fs-md);
+		color: var(--color-text);
+	}
+	.cause-foot a {
+		margin-left: 0.4rem;
+		font-size: var(--fs-sm);
+		white-space: nowrap;
+	}
+
+	/* Routes */
+	.routes {
+		display: grid;
+		gap: var(--space-4);
+	}
+	@media (min-width: 64rem) {
+		.routes {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+	.route {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		padding: var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+	}
+	.route-eg {
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.route h3 {
+		font-size: var(--fs-lg);
+	}
+	.route ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.35rem;
+		font-size: var(--fs-sm);
+	}
+	.route li {
+		display: grid;
+		grid-template-columns: 1rem 1fr;
+		gap: 0.4rem;
+	}
+	.has {
+		color: var(--color-text);
+	}
+	.lacks {
+		padding-top: var(--space-3) !important;
+		border-top: 1px solid var(--color-border);
+		color: var(--color-text-muted);
+	}
+	.route-line {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: auto;
+		padding: 0.5rem 0.65rem;
+		border: 1px solid var(--color-border);
+		border-left: 2px solid var(--color-warn);
+		border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+		background: var(--color-bg);
+		font-size: 0.7rem;
+		color: var(--color-text);
+	}
+	.route-line .arrow {
+		color: var(--color-text-faint);
+	}
+	.route-line .warn {
+		color: var(--color-warn);
+	}
+
+	/* Answer */
+	.answers {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: var(--space-3);
+	}
+	@media (min-width: 64rem) {
+		.answers {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+			gap: 0;
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius-lg);
+			background: var(--color-bg);
+			overflow: hidden;
+		}
+		.answer + .answer {
+			border-left: 1px solid var(--color-border);
+		}
+		.answer {
+			border: 0 !important;
+			border-radius: 0 !important;
+		}
+	}
+	.answer {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		padding: var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg);
+	}
+	.ans-cap {
+		display: flex;
+		gap: 0.6rem;
+		align-items: baseline;
+		font-size: var(--fs-md);
+		font-weight: 640;
+		color: var(--color-text);
+	}
+	.ans-num {
+		font-size: var(--fs-2xs);
+		font-weight: 500;
+		color: var(--color-text-faint);
+	}
+	.ans-does {
+		flex: 1;
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.ans-tools {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+	}
+	.ans-tools code {
+		padding: 0.15rem 0.45rem;
+		border: 1px solid var(--color-accent-line);
+		border-radius: var(--radius-sm);
+		background: transparent;
+		color: var(--color-accent);
+		font-size: var(--fs-2xs);
+	}
+	.ans-reqs a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.ans-reqs a:hover {
+		color: var(--color-accent);
+		text-decoration: underline;
+	}
+	.ans-reqs {
+		display: flex;
+		gap: 0.5rem;
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.ans-link {
+		font-size: var(--fs-xs);
+		font-weight: 560;
+		text-decoration: none;
+	}
+	.ans-link:hover {
+		text-decoration: underline;
+	}
+	.flow {
+		margin-top: var(--space-7);
+	}
+
+	/* Limits */
+	.limits {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		border-top: 1px solid var(--color-border);
+	}
+	@media (min-width: 48rem) {
+		.limits {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: var(--space-7);
+		}
+	}
+	@media (min-width: 72rem) {
+		.limits {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+	.limits li {
+		padding: var(--space-5) 0;
+		border-bottom: 1px solid var(--color-border);
+	}
+	.lim-title {
+		display: flex;
+		gap: 0.6rem;
+		align-items: baseline;
+		font-weight: 620;
+		color: var(--color-text);
+	}
+	.lim-x {
+		color: var(--color-text-faint);
+	}
+	.lim-text {
+		margin-top: var(--space-2);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.lim-link {
+		display: inline-block;
+		margin-top: var(--space-2);
+		font-size: var(--fs-2xs);
+		text-decoration: none;
+	}
+
+	/* Next */
+	.next {
+		padding-block: var(--space-8);
+		border-top: 1px solid var(--color-border);
+		background: var(--color-bg-raised);
+	}
+	.next-inner {
+		display: grid;
+		gap: var(--space-4);
+	}
+	.next-label {
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+	.next-links {
+		display: grid;
+		gap: var(--space-3);
+	}
+	@media (min-width: 48rem) {
+		.next-links {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+	.next-links a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		padding: var(--space-4) var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg);
+		font-size: var(--fs-md);
+		font-weight: 600;
+		color: var(--color-text);
+		text-decoration: none;
+	}
+	.next-links a:hover {
+		border-color: var(--color-accent-line);
+	}
+	.next-links .mono {
+		font-size: var(--fs-2xs);
+		font-weight: 400;
+		color: var(--color-accent);
+	}
+</style>

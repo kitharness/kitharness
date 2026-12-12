@@ -1,0 +1,17 @@
+---
+// Starlight's theme bootstrap, with the site's default: dark unless the reader chose light.
+// The key is Starlight's (`starlight-theme`), shared with the custom pages (Site.astro, TopBar).
+---
+
+{/* Inlined to avoid a flash of the wrong theme. */}
+<script is:inline>
+	window.StarlightThemeProvider = (() => {
+		let stored = null;
+		try {
+			stored = localStorage.getItem('starlight-theme');
+		} catch {}
+		document.documentElement.dataset.theme = stored === 'light' ? 'light' : 'dark';
+		// Starlight's own theme select is not rendered on this site; keep its hook harmless.
+		return { updatePickers() {} };
+	})();
+</script>

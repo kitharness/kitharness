@@ -1,0 +1,20 @@
+{
+	// kitharness.org: the prerendered site (dist/) as Cloudflare Workers Static Assets, with no
+	// Worker script: Cloudflare serves every file, and asset requests are not billed as Worker
+	// requests. www.kitharness.org is sent to kitharness.org (301, path and query kept) by a
+	// Redirect Rule of the kitharness.org zone in the Cloudflare dashboard, which runs before the
+	// assets. Deploy: npm run build && npx wrangler deploy (needs CLOUDFLARE_API_TOKEN and
+	// CLOUDFLARE_ACCOUNT_ID in the environment; never commit them).
+	"name": "kitharness-org",
+	"compatibility_date": "2026-10-30",
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [
+		{ "pattern": "kitharness.org", "custom_domain": true },
+		{ "pattern": "www.kitharness.org", "custom_domain": true }
+	],
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page"
+	}
+}

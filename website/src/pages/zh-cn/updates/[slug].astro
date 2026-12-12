@@ -1,0 +1,10 @@
+---
+import UpdateEntry from '../../../components/narrative/UpdateEntry.astro';
+import { updates } from '../../../components/narrative/updates';
+
+export function getStaticPaths() {
+	return updates('zh-cn').map((u) => ({ params: { slug: u.slug } }));
+}
+---
+
+<UpdateEntry lang="zh-cn" slug={Astro.params.slug} />

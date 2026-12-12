@@ -170,7 +170,8 @@ kition agent add claude           # or codex, cursor: registers Kition's kits MC
 Kition SDK, Apache-2.0).</sub>
 
 The protocol is maintained by Kition and is meant to move to a neutral foundation later. Its site is
-[kitharness.org](https://kitharness.org).
+[kitharness.org](https://kitharness.org). The [website source](website/README.md) builds the
+English and Chinese pages from this checkout.
 
 ## Specification
 
@@ -216,13 +217,16 @@ Use Node.js 22.18 or later and pnpm 10. From the repository root:
 pnpm --dir tools/conformance install --frozen-lockfile
 pnpm --dir tools/conformance build
 pnpm --dir tools/conformance typecheck
-pnpm --dir tools/conformance test
 ```
 
 The build writes `tools/conformance/dist/`. From a checkout, run the CLI as
 `node tools/conformance/dist/cli.js check ...`. To inspect the npm archive locally, run
 `pnpm --dir tools/conformance pack --pack-destination /tmp/khp-pack`; packing rebuilds the
 compiled output and does not publish it.
+
+To build the website and check its links, examples and Markdown exports, run
+`npm ci --prefix website` and `npm run check --prefix website`. The
+[website guide](website/README.md) explains how to preview changes.
 
 ## Repository
 
@@ -231,6 +235,7 @@ compiled output and does not publish it.
 | [spec/](spec/index.md) | The four specification pages |
 | [tools/conformance/](tools/conformance/README.md) | `khp check`, the conformance checker (`@kitharness/conformance`) |
 | [examples/docx-python/](examples/docx-python/README.md) | A basic-tier kit wrapping python-docx |
+| [website/](website/README.md) | The official site, built from this repository’s specification, change log and DOCX example |
 | [CHANGES.md](CHANGES.md) | Version history |
 
 The repository's home is [github.com/kitharness/kitharness](https://github.com/kitharness/kitharness).
@@ -238,6 +243,6 @@ Its packages are named in the `@kitharness/*` scope; none is published to npm ye
 
 ## License
 
-The specification, tool, and example are licensed under Apache-2.0; see [LICENSE](LICENSE).
+The specification, tool, example and website share the [Apache-2.0 license](LICENSE).
 Dependencies are installed separately and retain their upstream licenses. The screenshot
 `assets/readme/kition-agent-mcp.png` comes from the Kition SDK, also Apache-2.0.

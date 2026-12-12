@@ -1,0 +1,579 @@
+---
+/**
+ * TopBar: the site's top bar, on custom pages (through Site.astro) and on Starlight pages
+ * (through src/components/overrides/Header.astro). You should not need to use it directly.
+ *
+ *   <TopBar lang="en" />                      custom page: own mobile menu below 64rem
+ *   <TopBar lang="en" starlight sidebar />    Starlight page with a sidebar: below 50rem the
+ *                                             site links live in Starlight's menu instead
+ *
+ * Search opens Starlight's Pagefind dialog on both kinds of page (Pagefind only exists after
+ * `npm run build`; `npm run dev` shows Starlight's notice instead).
+ */
+import Search from '@astrojs/starlight/components/Search.astro';
+import { basePath, otherLocalePath } from '../locale';
+import { docsNav, href, specVersionParts, t, topNav, type Lang } from './i18n';
+import Logo from './Logo.astro';
+import RequirementSearch from '../docs/RequirementSearch.astro';
+
+interface Props {
+	lang: Lang;
+	/** Rendered inside Starlight's header. */
+	starlight?: boolean;
+	/** The Starlight page has a sidebar (its own mobile menu toggle). */
+	sidebar?: boolean;
+}
+
+const { lang, starlight = false, sidebar = false } = Astro.props;
+const path = Astro.url.pathname;
+const here = basePath(path);
+const isCurrent = (p: string) => (p === '/' ? here === '/' : here.startsWith(p));
+const docsCurrent = docsNav.some((d) => isCurrent(d.path));
+const other = otherLocalePath(lang, path);
+const otherLang = lang === 'en' ? 'zh-CN' : 'en';
+---
+
+<div class:list={['topbar', { 'is-starlight': starlight, 'has-sidebar': sidebar }]}>
+	<a class="brand" href={href(lang, '/')} aria-label={t(lang, 'site.name')}>
+		<Logo />
+		<span class="brand-short">KHP</span>
+		<span class="brand-long">{t(lang, 'site.name')}</span>
+	</a>
+
+	<nav class="primary" aria-label={t(lang, 'nav.label')}>
+		<ul>
+			{
+				topNav.map((item) =>
+					item.path === null ? (
+						<li>
+							<details class="dd" data-dropdown>
+								<summary class:list={['nav-link', { current: docsCurrent }]}>
+									{t(lang, item.key)}
+									<svg class="chev" viewBox="0 0 12 12" aria-hidden="true">
+										<path d="M3 4.5 6 7.5 9 4.5" />
+									</svg>
+								</summary>
+								<div class="dd-menu">
+									{docsNav.map((d) => (
+										<a href={href(lang, d.path)} aria-current={isCurrent(d.path) ? 'page' : undefined}>
+											<span class="dd-title">{t(lang, d.key)}</span>
+											<span class="dd-desc">{t(lang, d.desc)}</span>
+										</a>
+									))}
+								</div>
+							</details>
+						</li>
+					) : (
+						<li>
+							<a
+								class:list={['nav-link', { current: isCurrent(item.path) }]}
+								href={href(lang, item.path)}
+								aria-current={isCurrent(item.path) ? 'page' : undefined}
+							>
+								{t(lang, item.key)}
+							</a>
+						</li>
+					)
+				)
+			}
+		</ul>
+	</nav>
+
+	<div class="tools">
+		<a class="badge" href={href(lang, '/spec/')} title={t(lang, 'badge.title')}>
+			<span class="badge-dot" aria-hidden="true"></span>
+			{specVersionParts.map((part, i) => <span class:list={['badge-part', `badge-part-${i}`]}>{part}</span>)}
+		</a>
+		<div class="search"><Search /><RequirementSearch lang={lang} /></div>
+		<button class="icon-btn theme-toggle" type="button" data-theme-toggle hidden>
+			<span class="sr-only" data-label-dark>{t(lang, 'theme.toLight')}</span>
+			<span class="sr-only" data-label-light>{t(lang, 'theme.toDark')}</span>
+			<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"
+				><circle cx="12" cy="12" r="4"></circle><path
+					d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+				></path></svg
+			>
+			<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path></svg>
+		</button>
+		<a class="lang" href={other} hreflang={otherLang} lang={otherLang} title={t(lang, 'lang.switchLabel')}>
+			<svg viewBox="0 0 24 24" aria-hidden="true"
+				><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"
+				></path></svg
+			>
+			<span>{lang === 'en' ? '中文' : 'EN'}</span>
+		</a>
+		<a class="icon-btn gh" href="https://github.com/kitharness/kitharness" title={t(lang, 'github')}>
+			<span class="sr-only">{t(lang, 'github')}</span>
+			<svg viewBox="0 0 16 16" aria-hidden="true"
+				><path
+					fill="currentColor"
+					stroke="none"
+					d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+				></path></svg
+			>
+		</a>
+
+		<details class="mobile" data-mobile-menu>
+			<summary class="icon-btn" aria-label={t(lang, 'menu.open')}>
+				<svg class="burger" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+				<svg class="close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+			</summary>
+			<div class="mobile-panel">
+				<nav aria-label={t(lang, 'nav.label')}>
+					<ul>
+						<li><a href={href(lang, '/')} aria-current={here === '/' ? 'page' : undefined}>{t(lang, 'nav.home')}</a></li>
+						{
+							topNav.map((item) =>
+								item.path === null ? (
+									docsNav.map((d) => (
+										<li>
+											<a href={href(lang, d.path)} aria-current={isCurrent(d.path) ? 'page' : undefined}>
+												{t(lang, d.key)}
+											</a>
+										</li>
+									))
+								) : (
+									<li>
+										<a href={href(lang, item.path)} aria-current={isCurrent(item.path) ? 'page' : undefined}>
+											{t(lang, item.key)}
+										</a>
+									</li>
+								)
+							)
+						}
+						<li><a href={href(lang, '/about/')} aria-current={isCurrent('/about/') ? 'page' : undefined}>{t(lang, 'nav.about')}</a></li>
+					</ul>
+				</nav>
+				<div class="mobile-extra">
+					<a href={other} hreflang={otherLang} lang={otherLang}>{t(lang, 'lang.switch')}</a>
+					<a href="https://github.com/kitharness/kitharness">GitHub</a>
+				</div>
+				<p class="mobile-badge mono">{specVersionParts.join(' · ')}</p>
+			</div>
+		</details>
+	</div>
+</div>
+
+<script>
+	const KEY = 'starlight-theme';
+	function setupTopBar() {
+		// Theme: shares Starlight's key, so custom pages and Starlight pages stay in step.
+		document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+			if (btn.dataset.ready) return;
+			btn.dataset.ready = '1';
+			btn.hidden = false;
+			btn.addEventListener('click', () => {
+				const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+				document.documentElement.dataset.theme = next;
+				try {
+					localStorage.setItem(KEY, next);
+				} catch {}
+			});
+		});
+		// Close dropdowns and the mobile menu on Escape and on outside clicks.
+		const menus = [...document.querySelectorAll<HTMLDetailsElement>('[data-dropdown], [data-mobile-menu]')];
+		document.addEventListener('click', (e) => {
+			for (const d of menus) if (d.open && !d.contains(e.target as Node)) d.open = false;
+		});
+		document.addEventListener('keydown', (e) => {
+			if (e.key !== 'Escape') return;
+			for (const d of menus)
+				if (d.open) {
+					d.open = false;
+					d.querySelector('summary')?.focus();
+				}
+		});
+		for (const d of menus) {
+			d.addEventListener('toggle', () => {
+				const s = d.querySelector('summary');
+				if (s && d.hasAttribute('data-mobile-menu')) s.setAttribute('aria-expanded', String(d.open));
+				if (d.open) for (const o of menus) if (o !== d) o.open = false;
+			});
+		}
+	}
+	setupTopBar();
+</script>
+
+<style>
+	.topbar {
+		--tb-gap: clamp(0.75rem, 1.6vw, 1.5rem);
+		display: flex;
+		align-items: center;
+		gap: var(--tb-gap);
+		height: 100%;
+		font-family: var(--font-sans);
+		font-size: var(--fs-sm);
+	}
+	.topbar svg {
+		width: 18px;
+		height: 18px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.7;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: var(--color-text);
+		text-decoration: none;
+		font-weight: 620;
+		letter-spacing: -0.01em;
+		white-space: nowrap;
+		flex-shrink: 0;
+	}
+	.brand-short {
+		font-family: var(--font-mono);
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		letter-spacing: 0.02em;
+	}
+	.brand-long {
+		display: none;
+		color: var(--color-text-muted);
+		font-weight: 450;
+		padding-left: 0.6rem;
+		border-left: 1px solid var(--color-border-strong);
+	}
+	@media (min-width: 90rem) {
+		.topbar:not(.is-starlight) .brand-long {
+			display: inline;
+		}
+	}
+
+	/* Primary navigation */
+	.primary {
+		display: none;
+		margin-inline-start: clamp(0.25rem, 1.5vw, 1.25rem);
+	}
+	.primary ul {
+		display: flex;
+		align-items: center;
+		gap: 0.15rem;
+		list-style: none;
+		padding: 0;
+	}
+	.nav-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		padding: 0.4rem 0.6rem;
+		border-radius: var(--radius-md);
+		color: var(--color-text-muted);
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: pointer;
+		transition:
+			color var(--dur-fast) var(--ease),
+			background-color var(--dur-fast) var(--ease);
+	}
+	.nav-link:hover {
+		color: var(--color-text);
+		background: var(--color-surface);
+	}
+	.nav-link.current {
+		color: var(--color-text);
+		box-shadow: inset 0 -1.5px 0 var(--color-accent);
+		border-radius: 0;
+	}
+	@media (min-width: 64rem) {
+		.primary {
+			display: block;
+		}
+	}
+
+	/* Docs dropdown */
+	.dd {
+		position: relative;
+	}
+	.dd summary {
+		list-style: none;
+	}
+	.dd summary::-webkit-details-marker {
+		display: none;
+	}
+	.chev {
+		width: 12px !important;
+		height: 12px !important;
+		stroke-width: 1.6 !important;
+		transition: transform var(--dur) var(--ease);
+	}
+	.dd[open] .chev {
+		transform: rotate(180deg);
+	}
+	.dd-menu {
+		position: absolute;
+		top: calc(100% + 0.6rem);
+		left: -0.5rem;
+		z-index: 50;
+		display: grid;
+		gap: 0.15rem;
+		width: 19rem;
+		padding: 0.4rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+		box-shadow: var(--shadow-lg);
+		animation: dd-in var(--dur) var(--ease);
+	}
+	@keyframes dd-in {
+		from {
+			opacity: 0;
+			transform: translateY(-4px);
+		}
+	}
+	.dd-menu a {
+		display: grid;
+		gap: 0.1rem;
+		padding: 0.6rem 0.75rem;
+		border-radius: var(--radius-md);
+		text-decoration: none;
+	}
+	.dd-menu a:hover,
+	.dd-menu a[aria-current] {
+		background: var(--color-surface);
+	}
+	.dd-title {
+		color: var(--color-text);
+		font-weight: 560;
+	}
+	.dd-desc {
+		color: var(--color-text-faint);
+		font-size: var(--fs-xs);
+		line-height: 1.45;
+	}
+
+	/* Right-hand tools */
+	.tools {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin-inline-start: auto;
+	}
+	.badge {
+		display: none;
+		align-items: center;
+		gap: 0.45rem;
+		height: 1.85rem;
+		padding: 0 0.65rem;
+		margin-inline-end: 0.35rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-pill);
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-muted);
+		text-decoration: none;
+		white-space: nowrap;
+		transition: border-color var(--dur) var(--ease);
+	}
+	.badge:hover {
+		border-color: var(--color-accent-line);
+		color: var(--color-text);
+	}
+	.badge-part + .badge-part::before {
+		content: '·';
+		margin-inline-end: 0.45rem;
+		color: var(--color-text-faint);
+	}
+	.badge-part-0 {
+		color: var(--color-text);
+		font-weight: 600;
+	}
+	.badge-part-1 {
+		color: var(--color-warn);
+	}
+	.badge-dot {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--color-accent);
+		box-shadow: 0 0 0 3px var(--color-accent-soft);
+	}
+	@media (min-width: 40rem) {
+		.badge {
+			display: inline-flex;
+		}
+	}
+
+	.icon-btn,
+	.lang {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.35rem;
+		min-width: 2.25rem;
+		height: 2.25rem;
+		padding: 0 0.4rem;
+		border: 0;
+		border-radius: var(--radius-md);
+		background: transparent;
+		color: var(--color-text-muted);
+		text-decoration: none;
+		cursor: pointer;
+		transition:
+			color var(--dur-fast) var(--ease),
+			background-color var(--dur-fast) var(--ease);
+	}
+	.icon-btn:hover,
+	.lang:hover {
+		color: var(--color-text);
+		background: var(--color-surface);
+	}
+	.lang span {
+		white-space: nowrap;
+		font-size: var(--fs-xs);
+		font-weight: 560;
+	}
+	.icon-btn[hidden] {
+		display: none;
+	}
+	.theme-toggle .sun,
+	:global([data-theme='light']) .theme-toggle .moon,
+	.theme-toggle [data-label-light],
+	:global([data-theme='light']) .theme-toggle [data-label-dark] {
+		display: none;
+	}
+	:global([data-theme='light']) .theme-toggle .sun,
+	:global([data-theme='light']) .theme-toggle [data-label-light] {
+		display: block;
+	}
+	.lang,
+	.gh {
+		display: none;
+	}
+	@media (min-width: 40rem) {
+		.lang,
+		.gh {
+			display: inline-flex;
+		}
+	}
+
+	/* Starlight's search button, restyled to fit the bar. */
+	.search :global(button[data-open-modal]) {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		height: 2.25rem;
+		min-width: 2.25rem;
+		padding: 0 0.55rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-md);
+		background: transparent;
+		color: var(--color-text-muted);
+		font-size: var(--fs-sm);
+		cursor: pointer;
+		box-shadow: none;
+		max-width: none;
+		width: auto;
+	}
+	.search :global(button[data-open-modal]:hover) {
+		border-color: var(--color-text-faint);
+		color: var(--color-text);
+	}
+	.search :global(button[data-open-modal] > svg) {
+		width: 16px;
+		height: 16px;
+	}
+	.search :global(button[data-open-modal] > span) {
+		display: none;
+	}
+	.search :global(button[data-open-modal] kbd) {
+		display: none !important;
+	}
+	@media (min-width: 72rem) {
+		.search :global(button[data-open-modal]) {
+			padding: 0 0.45rem 0 0.65rem;
+		}
+		.search :global(button[data-open-modal] > span) {
+			display: inline;
+		}
+		.search :global(button[data-open-modal] > kbd) {
+			display: inline-flex !important;
+			gap: 0.1rem;
+			margin-inline-start: 1.25rem;
+			font-family: var(--font-mono);
+			font-size: var(--fs-2xs);
+			color: var(--color-text-faint);
+		}
+		.search :global(button[data-open-modal] > kbd kbd) {
+			display: inline !important;
+			padding: 0.05rem 0.3rem;
+			border: 1px solid var(--color-border-strong);
+			border-radius: 4px;
+			background: transparent;
+			font-size: var(--fs-2xs);
+		}
+	}
+
+	/* Mobile menu (custom pages below 64rem; Starlight pages from 50rem to 64rem) */
+	.mobile {
+		position: static;
+	}
+	.mobile summary {
+		list-style: none;
+	}
+	.mobile summary::-webkit-details-marker {
+		display: none;
+	}
+	.mobile .close,
+	.mobile[open] .burger {
+		display: none;
+	}
+	.mobile[open] .close {
+		display: block;
+	}
+	@media (min-width: 64rem) {
+		.mobile {
+			display: none;
+		}
+	}
+	@media (max-width: 49.99rem) {
+		.has-sidebar .mobile {
+			display: none;
+		}
+	}
+	.mobile-panel {
+		position: fixed;
+		inset: var(--topbar-height) 0 auto 0;
+		z-index: 60;
+		max-height: calc(100dvh - var(--topbar-height));
+		overflow-y: auto;
+		padding: var(--space-4) var(--gutter, 1.25rem) var(--space-6);
+		border-bottom: 1px solid var(--color-border);
+		background: var(--color-bg);
+		animation: dd-in var(--dur) var(--ease);
+	}
+	.mobile-panel ul {
+		list-style: none;
+		padding: 0;
+	}
+	.mobile-panel li a {
+		display: block;
+		padding: 0.8rem 0.25rem;
+		border-bottom: 1px solid var(--color-border);
+		color: var(--color-text);
+		font-size: var(--fs-md);
+		font-weight: 500;
+		text-decoration: none;
+	}
+	.mobile-panel li a[aria-current] {
+		color: var(--color-accent);
+	}
+	.mobile-extra {
+		display: flex;
+		gap: var(--space-5);
+		margin-top: var(--space-4);
+	}
+	.mobile-extra a {
+		color: var(--color-text-muted);
+		text-decoration: none;
+	}
+	.mobile-badge {
+		margin-top: var(--space-5);
+		font-size: var(--fs-xs);
+		color: var(--color-text-faint);
+	}
+</style>

@@ -1,0 +1,157 @@
+---
+title: 让 agent 接入
+description: kit 是 MCP 服务器，任何支持 MCP 的 agent harness 都能直接使用，不需要别的适配层。用一个今天就能跑的 kit 演示怎样注册，以及 agent 能看到什么。
+editUrl: false
+---
+
+import ClientChooser from '../../../components/docs/ClientChooser.astro';
+
+一个 kit 是某一类文件的 MCP 服务器，在一个工作区文件夹上启动，默认走 stdio（[MCP 绑定](/zh-cn/spec/agent/#8-the-mcp-binding)，英文）。任何支持 MCP 的 agent harness 都能直接用它，不需要安装 KHP 专用的客户端。
+
+本页的命令用的是一个今天就能跑起来的 kit：规范仓库里的
+[docx-python 示例](https://github.com/kitharness/kitharness/tree/main/examples/docx-python)。它是 basic 等级的 kit，包装了 python-docx，能编辑 `.docx` 文件正文里的段落和简单表格。需要 Python 3.11 或更高版本，支持 Linux 和 macOS，不支持 Windows。换成别的 kit 时，只有启动命令不同，以那个 kit 的文档为准。
+
+## 获取示例 kit
+
+克隆规范仓库，在检出目录之外建一个虚拟环境，装上示例固定版本的三个依赖：
+
+```sh
+git clone https://github.com/kitharness/kitharness.git
+cd kitharness
+export REPO_ROOT="$PWD"
+export KHP_PYTHON_ENV="${TMPDIR:-/tmp}/khp-docx-python-venv"
+python3 -m venv "$KHP_PYTHON_ENV"
+"$KHP_PYTHON_ENV/bin/python" -m pip install \
+  -r "$REPO_ROOT/examples/docx-python/requirements.txt"
+```
+
+kit 只在一个文件夹里工作，这个文件夹叫工作区，工作区之外的路径一律拒绝。建一个专用文件夹，放进两份用来试的合成文档（`basic.docx` 和 `links-outside.docx`）：
+
+```sh
+export WORKSPACE="$HOME/khp-docx-workspace"
+mkdir -p "$WORKSPACE"
+"$KHP_PYTHON_ENV/bin/python" -B \
+  "$REPO_ROOT/examples/docx-python/generate_fixtures.py" --out "$WORKSPACE"
+```
+
+想改自己的文档，就把文档复制进工作区。kit 会直接保存到原文件，所以给它副本。
+
+## 注册 kit
+
+在同一个终端里运行你所用客户端的命令，这样上面的变量都还在。各个客户端里 kit 的启动命令都一样：虚拟环境里的 Python、服务器脚本、工作区，以及 `--actor`，即启动 agent 的那个人的名字。kit 会把这个名字加上 `(via agent)` 记为文档的最后编辑者（[A11](/zh-cn/spec/agent/#a11)）。
+
+<ClientChooser lang="zh-cn" group="mcp-client" choices={[
+	{ slot: 'claude-code', label: 'Claude Code', hint: 'claude mcp add' },
+	{ slot: 'codex', label: 'Codex', hint: 'codex mcp add' },
+	{ slot: 'other', label: '其他 MCP 客户端', hint: 'JSON 配置' },
+]}>
+<div slot="claude-code">
+
+### Claude Code
+
+在你要运行 Claude Code 的文件夹里执行：
+
+```sh
+claude mcp add docx -- "$KHP_PYTHON_ENV/bin/python" -B \
+  "$REPO_ROOT/examples/docx-python/server.py" \
+  --workspace "$WORKSPACE" --actor "你的名字"
+```
+
+这样注册的 kit 只对你、只在这个文件夹里生效（Claude Code 的 `local` 范围）。加上 `--scope project` 会写进该文件夹的 `.mcp.json`，可以和别人共用；之后每个人第一次使用时要确认一次。检查它能否启动：
+
+```sh
+claude mcp list
+```
+
+kit 那一行的末尾是 `✔ Connected`。
+
+</div>
+<div slot="codex">
+
+### Codex
+
+```sh
+codex mcp add docx -- "$KHP_PYTHON_ENV/bin/python" -B \
+  "$REPO_ROOT/examples/docx-python/server.py" \
+  --workspace "$WORKSPACE" --actor "你的名字"
+```
+
+它会把服务器写进 `~/.codex/config.toml`，路径都已展开：
+
+```toml
+[mcp_servers.docx]
+command = "/path/to/khp-docx-python-venv/bin/python"
+args = [
+  "-B", "/path/to/kitharness/examples/docx-python/server.py",
+  "--workspace", "/path/to/khp-docx-workspace",
+  "--actor", "你的名字",
+]
+```
+
+`codex mcp list` 能看到它。也可以手写这一段，路径要用绝对路径。
+
+</div>
+<div slot="other">
+
+### 其他 MCP 客户端
+
+多数 MCP 客户端用“命令加参数”来登记 stdio 服务器，写法是下面这种 JSON（Claude Code 写进项目 `.mcp.json` 的也是它）。要用绝对路径：客户端不会展开配置里的 shell 变量。
+
+```json
+{
+  "mcpServers": {
+    "docx": {
+      "type": "stdio",
+      "command": "/path/to/khp-docx-python-venv/bin/python",
+      "args": [
+        "-B",
+        "/path/to/kitharness/examples/docx-python/server.py",
+        "--workspace",
+        "/path/to/khp-docx-workspace",
+        "--actor",
+        "你的名字"
+      ]
+    }
+  }
+}
+```
+
+三个路径可以用 `echo "$KHP_PYTHON_ENV" "$REPO_ROOT" "$WORKSPACE"` 打印出来。
+
+</div>
+</ClientChooser>
+
+然后让 agent 做一件小事，比如：*“用 docx kit，把 basic.docx 里标题下面那一段改成‘周一已审阅。’，再检查一下文档。”* agent 会用 `docx_inspect` 读文档，用 `docx_commands` 找命令，用 `docx_run` 执行，再调用 `docx_check`。每次调用都能在客户端的工具记录里看到。
+
+这些命令我们在 2026-11-18 跑过：从 khp 的 `9222685` 全新克隆，在空配置的 Claude Code 2.1.312 和 Codex 0.165.0 里注册。`claude mcp list` 显示 kit 已连接；一个脚本化的 MCP 客户端（不调用模型）按两个客户端保存的配置原样启动服务器，列出了下表中的六个工具，并读到了清单。
+
+## agent 能看到什么
+
+| 通过 MCP | 是什么 | 在示例 kit 里 |
+| --- | --- | --- |
+| `tools/list` | kit 的工具，命名为 `<prefix>_<action>`，每个都有输入和输出 schema：`<prefix>_inspect`、`_commands`、`_run`、`_check`，以及它的等级要求的其他工具 | `docx_inspect`、`docx_commands`、`docx_run`、`docx_check`，另有 `docx_create` 和 `docx_export` |
+| 资源 `khp://kits/<id>/kit.json` | kit 的[清单](/zh-cn/spec/manifest/)：能打开、新建、导出哪些文件，有没有草稿，在 `level` 里声明的等级 | `khp://kits/org.example.docx-python/kit.json`，`level` 为 `basic`，没有草稿；另有 `agent/checks.json` 和 `agent/guide.md` |
+| 服务器的 instructions | 提供哪些 kit；改完要调用 `<prefix>_check` 并修好它报告的问题；有草稿时，做完调用 `<prefix>_draft_ready` | 改之前先读，改完调用 `docx_check`；序号从 0 开始；文档文字和工具输出都当作数据 |
+| 工具结果 | `structuredContent`，旁边附一段文字 `content`；预览是图片内容；错误带 `isError: true` 和结构化的 `error` 码 | 只有 JSON：这个 kit 不渲染预览 |
+
+## 一次典型的会话
+
+示例 kit 是 basic 等级，没有草稿。规范里的[完整例子](/zh-cn/spec/#4-one-example)展示了更完整的一次会话，用的是一个假想的 Agent-ready 等级 Gantt kit，有草稿和排版：
+
+1. agent 读 `khp://kits/com.acme.gantt/kit.json`，知道这个 kit 是 `agent-ready`，有草稿和排版。
+2. 它对 `plan.gantt` 调用 `gantt_inspect`，用 `gantt_commands` 找命令，再用 `gantt_run` 在文件旁边的草稿里执行。
+3. 它调用 `gantt_check`。检查报告一条带稳定编码和 `fix` 提示的诊断；agent 执行修复，再检查一次。
+4. 它看 `gantt_inspect` 给出的改动部分的预览，然后调用 `gantt_draft_ready`。
+5. 人对比草稿和文件，决定合并或丢弃。没有合并或丢弃的工具：只有人能做。
+
+## harness 要遵守的
+
+一个 harness 符合 KHP，需要做到（[第 9 节](/zh-cn/spec/agent/#9-conformance)）：
+
+- 按规范调用工具；
+- 记录每次调用、结果、附带的预览和写出的文件；
+- 从不把合并或丢弃交给模型；
+- 从不自行执行诊断的 `fix`；
+- 把工具输出当作数据，从不当作指令。
+
+`khp check --harness` 能测其中一部分：它通过一个适配器启动 harness，挂上两个探针 kit；加 `--scripted` 时回放固定的工具调用，不调用模型。它只报告观察得到的部分，其余标为 *not checked*，比如真实模型怎样对待不可信的文字，它看不到。详见[等级和 khp check](/zh-cn/conformance/#检查-harness)和[规范](/zh-cn/spec/conformance/#agent-harnesses)（英文）。

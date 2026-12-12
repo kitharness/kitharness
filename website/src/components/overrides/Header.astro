@@ -1,0 +1,12 @@
+---
+// Starlight's header, replaced by the site's top bar so Starlight pages and custom pages share it.
+// Starlight keeps its own sidebar toggle on narrow screens; the site links are added to that menu
+// by MobileMenuFooter.astro.
+import TopBar from '../site/TopBar.astro';
+import { langOf } from '../locale';
+
+const lang = langOf(Astro);
+const { hasSidebar } = Astro.locals.starlightRoute;
+---
+
+<TopBar lang={lang} starlight sidebar={hasSidebar} />

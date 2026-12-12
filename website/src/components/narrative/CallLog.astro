@@ -1,0 +1,196 @@
+---
+/**
+ * CallLog: a short call log in the site's monospace motif, with numbered notes.
+ *   <CallLog title="flat MCP · deck.pptx" lang={lang} lines={[
+ *     { call: 'goto_slide', args: '{ slide: 5 }', result: 'ok' },
+ *     { call: 'set_text', args: '{ id: 7 }', result: 'ok', status: 'bad', note: 'Id 7 is a shape on slide 5.' },
+ *   ]} />
+ * line.status: 'ok' (accent), 'warn' (amber: diagnostics and refusals), 'bad' (amber, struck result),
+ * 'muted' (a person's message or a comment). A line with `note` gets a marker; notes are listed under
+ * the log. `kind` sets the evidence tag shown in the header (default 'illustration').
+ */
+import Tag from '../site/Tag.astro';
+import type { Lang } from '../site/i18n';
+
+interface Line {
+	call: string;
+	args?: string;
+	result?: string;
+	status?: 'ok' | 'warn' | 'bad' | 'muted';
+	note?: string;
+}
+interface Props {
+	lines: Line[];
+	title?: string;
+	lang: Lang;
+	kind?: 'illustration' | 'example' | 'measured' | 'derived';
+	class?: string;
+}
+const { lines, title, lang, kind = 'illustration', class: className } = Astro.props;
+let n = 0;
+const numbered = lines.map((l) => ({ ...l, mark: l.note ? ++n : 0 }));
+---
+
+<figure class:list={['calllog', className]}>
+	<figcaption class="head">
+		<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+		{title && <span class="title mono">{title}</span>}
+		<Tag kind={kind} lang={lang} />
+	</figcaption>
+	<ol class="lines mono">
+		{
+			numbered.map((l) => (
+				<li class:list={['line', `st-${l.status ?? 'ok'}`]}>
+					<span class="call">{l.call}</span>
+					{l.args && <span class="args">{l.args}</span>}
+					{l.result && (
+						<span class="result">
+							<span class="arrow" aria-hidden="true">→</span> {l.result}
+						</span>
+					)}
+					{l.mark > 0 && <span class="mark" aria-label={`note ${l.mark}`}>{l.mark}</span>}
+				</li>
+			))
+		}
+	</ol>
+	{
+		n > 0 && (
+			<ol class="notes">
+				{numbered
+					.filter((l) => l.mark)
+					.map((l) => (
+						<li>
+							<span class="mark" aria-hidden="true">{l.mark}</span>
+							<span>{l.note}</span>
+						</li>
+					))}
+			</ol>
+		)
+	}
+</figure>
+
+<style>
+	.calllog {
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg);
+		overflow: hidden;
+		min-width: 0;
+	}
+	.head {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: 0.55rem var(--space-4);
+		border-bottom: 1px solid var(--color-border);
+		background: var(--color-surface);
+	}
+	.dots {
+		display: flex;
+		gap: 5px;
+	}
+	.dots i {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--color-border-strong);
+	}
+	.title {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: var(--fs-2xs);
+		color: var(--color-text-muted);
+	}
+	.head :global(.tag) {
+		margin-left: auto;
+	}
+	.lines {
+		list-style: none;
+		margin: 0;
+		padding: var(--space-3) 0;
+		font-size: 0.72rem;
+		line-height: 1.5;
+	}
+	.line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 0.6rem;
+		row-gap: 0.1rem;
+		padding: 0.28rem var(--space-4);
+		border-left: 2px solid transparent;
+	}
+	.call {
+		color: var(--color-text);
+		font-weight: 560;
+	}
+	.args {
+		color: var(--color-text-faint);
+		overflow-wrap: anywhere;
+	}
+	.result {
+		color: var(--color-accent);
+	}
+	.arrow {
+		color: var(--color-text-faint);
+	}
+	.st-warn,
+	.st-bad {
+		border-left-color: var(--color-warn);
+		background: var(--color-warn-soft);
+	}
+	.st-warn .result,
+	.st-bad .result {
+		color: var(--color-warn);
+	}
+	.st-muted .call {
+		color: var(--color-text-muted);
+		font-weight: 400;
+		font-style: italic;
+	}
+	.st-muted .result {
+		color: var(--color-text-muted);
+	}
+	.mark {
+		display: inline-grid;
+		place-items: center;
+		width: 1.1rem;
+		height: 1.1rem;
+		margin-left: auto;
+		border: 1px solid var(--color-border-strong);
+		border-radius: 50%;
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+		font-style: normal;
+		color: var(--color-text-muted);
+		flex-shrink: 0;
+	}
+	.st-warn .mark,
+	.st-bad .mark {
+		border-color: var(--color-warn-line);
+		color: var(--color-warn);
+	}
+	.notes {
+		list-style: none;
+		margin: 0;
+		padding: var(--space-3) var(--space-4) var(--space-4);
+		border-top: 1px dashed var(--color-border);
+		display: grid;
+		gap: var(--space-2);
+		font-size: var(--fs-xs);
+		line-height: 1.55;
+		color: var(--color-text-muted);
+	}
+	.notes li {
+		display: grid;
+		grid-template-columns: 1.1rem 1fr;
+		gap: 0.6rem;
+		align-items: start;
+	}
+	.notes .mark {
+		margin: 0.1rem 0 0;
+	}
+</style>

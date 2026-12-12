@@ -1,0 +1,1000 @@
+{
+	"id": "sheet",
+	"kind": "recording",
+	"recorded": "2026-11-18",
+	"driver": "scripted",
+	"driverNote": {
+		"en": "Every call was made by a fixed script (scripts/record-kits.py), not chosen by a model. Kit Sheet 0.1.0, served over MCP by kition 0.3.0 (the Kition SDK’s command line).",
+		"zh-cn": "每次调用都由固定脚本（scripts/record-kits.py）发出，不是模型选的。kit：Sheet 0.1.0，由 kition 0.3.0（Kition SDK 的命令行）通过 MCP 提供。"
+	},
+	"kit": {
+		"id": "kit.sheet",
+		"name": "Sheet",
+		"version": "0.1.0",
+		"level": "basic",
+		"interface": "khp/2 kit.sheet@0.1.0",
+		"repo": "KitionAI/kition-sheet",
+		"build": "source",
+		"commit": "99a871bb025a9375c669a09d3171186784e0942b",
+		"source": "https://github.com/KitionAI/kition-sheet/tree/99a871bb025a9375c669a09d3171186784e0942b",
+		"server": "kition-kits 0.1.0",
+		"sdk": "kition 0.3.0 (kit protocol kition-kit/2, index format 1)",
+		"tools": [
+			"sheet_inspect",
+			"sheet_commands",
+			"sheet_run",
+			"sheet_draft_ready",
+			"sheet_draft_reopen",
+			"sheet_query",
+			"sheet_batch",
+			"sheet_check",
+			"sheet_export",
+			"sheet_create"
+		]
+	},
+	"file": "Budget.xlsx",
+	"fixture": {
+		"en": "A five-line event budget with formulas for the remaining amounts and the totals, written by this script with the kit’s own commands before the session starts.",
+		"zh-cn": "一份五行的活动预算，剩余金额和合计都是公式，由本脚本在会话开始前用 kit 自己的命令写好。"
+	},
+	"steps": [
+		{
+			"tool": "sheet_inspect",
+			"args": {
+				"path": "Budget.xlsx",
+				"target": {
+					"range": "A1:E7"
+				},
+				"preview": true,
+				"scale": 2
+			},
+			"status": "ok",
+			"summary": "Opened `Budget.xlsx`: 1926 × 1921",
+			"note": {
+				"en": "Open the workbook and look at the budget: cells and formulas as JSON, and the range as the kit renders it.",
+				"zh-cn": "打开工作簿看预算表：单元格和公式以 JSON 列出，再加上 kit 渲染出来的这一块区域。"
+			},
+			"preview": {
+				"image": "/sessions/sheet/0.webp",
+				"width": 954,
+				"height": 308,
+				"alt": {
+					"en": "The budget as the kit rendered it: five items with planned, spent and remaining amounts, and a total row.",
+					"zh-cn": "kit 渲染的预算表：五个项目的计划、已花和剩余金额，以及合计行。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"content": {
+					"columns": [
+						"A",
+						"B",
+						"C",
+						"D",
+						"E"
+					],
+					"range": "A1:E7",
+					"rows": [
+						[
+							1,
+							"Item",
+							"Planned",
+							"Spent",
+							"Remaining",
+							null
+						],
+						[
+							2,
+							"Venue",
+							4000.0,
+							3600.0,
+							400.0,
+							null
+						],
+						[
+							3,
+							"Catering",
+							2500.0,
+							2650.0,
+							-150.0,
+							null
+						],
+						[
+							4,
+							"Travel",
+							1800.0,
+							1200.0,
+							600.0,
+							null
+						],
+						[
+							5,
+							"Printing",
+							600.0,
+							540.0,
+							60.0,
+							null
+						],
+						[
+							6,
+							"Equipment",
+							0.0,
+							380.0,
+							-380.0,
+							null
+						],
+						[
+							7,
+							"Total",
+							8900.0,
+							8370.0,
+							530.0,
+							null
+						]
+					],
+					"sheet": "Sheet1"
+				},
+				"details": {
+					"focusCell": false,
+					"focusColor": "#FBE9C6",
+					"formulaBar": true,
+					"sheets": [
+						"Sheet1"
+					],
+					"tabs": [
+						{
+							"color": null,
+							"hidden": false,
+							"name": "Sheet1",
+							"protected": false
+						}
+					],
+					"workbook": {
+						"sheets": [
+							{
+								"drawings": "[…]",
+								"hidden": false,
+								"id": 1,
+								"index": 0,
+								"name": "Sheet1",
+								"toolId": "sheet:1",
+								"used": "A1:D7"
+							}
+						]
+					}
+				},
+				"dirty": false,
+				"interface": "khp/2 kit.sheet@0.1.0",
+				"path": "Budget.xlsx",
+				"preview": {
+					"capped": false,
+					"cells": 35,
+					"height": 308,
+					"maxCells": 5000,
+					"mimeType": "image/png",
+					"range": "A1:E7",
+					"scale": 2.0,
+					"sheet": "Sheet1",
+					"sheetId": "sheet:1",
+					"width": 954
+				},
+				"revision": "uug1",
+				"summary": "1926 × 1921"
+			}
+		},
+		{
+			"tool": "sheet_commands",
+			"args": {
+				"path": "Budget.xlsx",
+				"query": "set values percentage format"
+			},
+			"status": "ok",
+			"summary": "No command has every word of `set values percentage format`; 181 have some of them; showing the best 12.",
+			"note": {
+				"en": "Search the kit’s command catalogue for writing a block of cells and a percentage format.",
+				"zh-cn": "在 kit 的命令目录里搜索写入一块单元格和设置百分比格式的命令。"
+			},
+			"result": {
+				"allWords": 0,
+				"commands": [
+					{
+						"id": "format.numberFormat",
+						"title": "Number Format",
+						"description": "Sets how numbers in a range display: a named format (Currency, Percentage, Short Date, Text…) or a custom format code such as 0.00%."
+					},
+					{
+						"id": "range.setValues",
+						"title": "Set Values",
+						"description": "Writes a block of values starting at the range's top-left cell, one inner list per row; strings starting with = become formulas."
+					},
+					{
+						"id": "pivot.valueSettings",
+						"title": "Value Field Settings",
+						"description": "Changes a pivot table value field's summary function, caption or show-as calculation (percent of total, running total…)."
+					},
+					{
+						"id": "conditionalFormat.apply",
+						"title": "Conditional Formatting",
+						"description": "Adds a conditional formatting rule to a range (cell value with an operator, formula, text, duplicates, top/bottom, dates, data bar, colour…"
+					},
+					{
+						"id": "chart.formatSelection",
+						"title": "Format Selection",
+						"description": "Sets the colour of one series of a chart, by its 0-based index."
+					}
+				],
+				"total": 181
+			}
+		},
+		{
+			"tool": "sheet_run",
+			"args": {
+				"path": "Budget.xlsx",
+				"draft": true,
+				"steps": [
+					{
+						"command": "range.setValues",
+						"params": {
+							"range": "E1",
+							"values": [
+								[
+									"Used"
+								],
+								[
+									"=C2/B2"
+								],
+								[
+									"=C3/B3"
+								],
+								[
+									"=C4/B4"
+								],
+								[
+									"=C5/B5"
+								],
+								[
+									"=C6/B6"
+								],
+								[
+									"=C7/B7"
+								]
+							]
+						}
+					},
+					{
+						"command": "format.bold",
+						"params": {
+							"range": "E1",
+							"on": true
+						}
+					},
+					{
+						"command": "format.fillColor",
+						"params": {
+							"range": "E1",
+							"color": "#DCEFF3"
+						}
+					},
+					{
+						"command": "format.numberFormat",
+						"params": {
+							"range": "E2:E7",
+							"code": "0%"
+						}
+					}
+				]
+			},
+			"status": "diagnostics",
+			"summary": "Ran 4 commands on your draft of `Budget.xlsx`; the file is unchanged until the person merges the draft.",
+			"note": {
+				"en": "The request: add a column with the share of each plan already spent. The formulas go to a draft; the file stays as it was until a person merges.",
+				"zh-cn": "要求是：加一列，显示每项计划已经花掉的比例。公式写进草稿，在有人合并之前文件不变。"
+			},
+			"result": {
+				"changes": {
+					"changed": [
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"cells"
+							],
+							"id": "sheet:1",
+							"type": "Sheet"
+						},
+						{
+							"edits": [
+								"{…}",
+								"{…}"
+							],
+							"fields": [
+								"styleObjects",
+								"styles.8d9861d2e1605162cdc0d32f",
+								"~computed"
+							],
+							"id": "workbook",
+							"type": "Workbook"
+						}
+					],
+					"created": [
+						{
+							"fields": [
+								"address",
+								"by",
+								"key",
+								"label",
+								"style",
+								"text"
+							],
+							"id": "cell:1!E1",
+							"type": "Cell",
+							"values": {
+								"address": "1!E1",
+								"by": "7ffa3f7af57ca6fa",
+								"key": "pe52066e252a35e6c025260def7619a75:pbf90798d358608c36bb85745f548e2c3",
+								"label": "sheet:1!E1",
+								"style": "f9cc43e78e90347c68026bfd",
+								"text": "Used"
+							}
+						},
+						{
+							"fields": [
+								"address",
+								"by",
+								"input",
+								"key",
+								"label",
+								"style"
+							],
+							"id": "cell:1!E2",
+							"type": "Cell",
+							"values": {
+								"address": "1!E2",
+								"by": "7ffa3f7af57ca6fa",
+								"input": "{…}",
+								"key": "p8c501b46c4207832f51851c5a27ae116:pbf90798d358608c36bb85745f548e2c3",
+								"label": "sheet:1!E2",
+								"style": "8d9861d2e1605162cdc0d32f"
+							}
+						},
+						{
+							"fields": [
+								"address",
+								"by",
+								"input",
+								"key",
+								"label",
+								"style"
+							],
+							"id": "cell:1!E3",
+							"type": "Cell",
+							"values": {
+								"address": "1!E3",
+								"by": "7ffa3f7af57ca6fa",
+								"input": "{…}",
+								"key": "p8466b0cad2a1764e45838918e2279708:pbf90798d358608c36bb85745f548e2c3",
+								"label": "sheet:1!E3",
+								"style": "8d9861d2e1605162cdc0d32f"
+							}
+						},
+						{
+							"fields": [
+								"address",
+								"by",
+								"input",
+								"key",
+								"label",
+								"style"
+							],
+							"id": "cell:1!E4",
+							"type": "Cell",
+							"values": {
+								"address": "1!E4",
+								"by": "7ffa3f7af57ca6fa",
+								"input": "{…}",
+								"key": "pff61c346ed16c44b79b3b448945d1d29:pbf90798d358608c36bb85745f548e2c3",
+								"label": "sheet:1!E4",
+								"style": "8d9861d2e1605162cdc0d32f"
+							}
+						},
+						{
+							"fields": [
+								"address",
+								"by",
+								"input",
+								"key",
+								"label",
+								"style"
+							],
+							"id": "cell:1!E5",
+							"type": "Cell",
+							"values": {
+								"address": "1!E5",
+								"by": "7ffa3f7af57ca6fa",
+								"input": "{…}",
+								"key": "p60f299341806796b69696d881fc007f2:pbf90798d358608c36bb85745f548e2c3",
+								"label": "sheet:1!E5",
+								"style": "8d9861d2e1605162cdc0d32f"
+							}
+						},
+						{
+							"fields": [
+								"address",
+								"by",
+								"input",
+								"key",
+								"label",
+								"style"
+							],
+							"id": "cell:1!E6",
+							"type": "Cell",
+							"values": {
+								"address": "1!E6",
+								"by": "7ffa3f7af57ca6fa",
+								"input": "{…}",
+								"key": "pd0d215cad26306d3ca9a38efb41b8196:pbf90798d358608c36bb85745f548e2c3",
+								"label": "sheet:1!E6",
+								"style": "8d9861d2e1605162cdc0d32f"
+							}
+						},
+						{
+							"fields": [
+								"address",
+								"by",
+								"input",
+								"key",
+								"label",
+								"style"
+							],
+							"id": "cell:1!E7",
+							"type": "Cell",
+							"values": {
+								"address": "1!E7",
+								"by": "7ffa3f7af57ca6fa",
+								"input": "{…}",
+								"key": "p401e704dbc578bd83f15beaba7225a6c:pbf90798d358608c36bb85745f548e2c3",
+								"label": "sheet:1!E7",
+								"style": "8d9861d2e1605162cdc0d32f"
+							}
+						},
+						{
+							"at": {
+								"field": "styleObjects",
+								"index": 4,
+								"parent": "workbook"
+							},
+							"fields": [
+								"key",
+								"value"
+							],
+							"id": "style:8d9861d2e1605162cdc0d32f",
+							"type": "Style",
+							"values": {
+								"key": "8d9861d2e1605162cdc0d32f",
+								"value": "{…}"
+							}
+						}
+					],
+					"deleted": [],
+					"moved": []
+				},
+				"completed": [
+					{
+						"command": "range.setValues",
+						"result": {
+							"cells": 7
+						}
+					},
+					{
+						"command": "format.bold",
+						"result": {
+							"on": true
+						}
+					},
+					{
+						"command": "format.fillColor"
+					},
+					{
+						"command": "format.numberFormat"
+					}
+				],
+				"diagnostics": {
+					"new": [
+						{
+							"code": "sheet.formula-error",
+							"message": "Sheet1!E6 evaluates to #DIV/0!: =C6/B6",
+							"severity": "error",
+							"target": {
+								"cell": "E6",
+								"sheet": "Sheet1"
+							}
+						}
+					],
+					"resolved": []
+				},
+				"document": {
+					"canRedo": false,
+					"canUndo": false,
+					"details": {
+						"focusCell": false,
+						"focusColor": "#FBE9C6",
+						"formulaBar": true,
+						"sheets": [
+							"Sheet1"
+						],
+						"tabs": [
+							{
+								"color": null,
+								"hidden": false,
+								"name": "Sheet1",
+								"protected": false
+							}
+						],
+						"workbook": {
+							"sheets": [
+								"{…}"
+							]
+						}
+					},
+					"dirty": true,
+					"draft": true,
+					"path": "Budget.xlsx",
+					"summary": "1926 × 1921"
+				},
+				"draft": true,
+				"revision": "cjz1",
+				"saved": false
+			}
+		},
+		{
+			"tool": "sheet_inspect",
+			"args": {
+				"path": "Budget.xlsx",
+				"target": {
+					"range": "A1:E7"
+				},
+				"draft": true,
+				"preview": true,
+				"scale": 2
+			},
+			"status": "ok",
+			"summary": "Opened your draft of `Budget.xlsx`: 1926 × 1921",
+			"note": {
+				"en": "Look at the draft: Equipment was never planned, so its share divides by zero.",
+				"zh-cn": "看草稿：Equipment 这一项没有计划金额，比例的公式除以了零。"
+			},
+			"preview": {
+				"image": "/sessions/sheet/3.webp",
+				"width": 954,
+				"height": 308,
+				"alt": {
+					"en": "The draft with the new Used column: percentages for four items, and #DIV/0! for Equipment, which has no planned amount.",
+					"zh-cn": "加了 Used 列的草稿：四项显示百分比，没有计划金额的 Equipment 显示 #DIV/0!。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"content": {
+					"columns": [
+						"A",
+						"B",
+						"C",
+						"D",
+						"E"
+					],
+					"range": "A1:E7",
+					"rows": [
+						[
+							1,
+							"Item",
+							"Planned",
+							"Spent",
+							"Remaining",
+							"Used"
+						],
+						[
+							2,
+							"Venue",
+							4000.0,
+							3600.0,
+							400.0,
+							0.9
+						],
+						[
+							3,
+							"Catering",
+							2500.0,
+							2650.0,
+							-150.0,
+							1.06
+						],
+						[
+							4,
+							"Travel",
+							1800.0,
+							1200.0,
+							600.0,
+							0.6666666666666666
+						],
+						[
+							5,
+							"Printing",
+							600.0,
+							540.0,
+							60.0,
+							0.9
+						],
+						[
+							6,
+							"Equipment",
+							0.0,
+							380.0,
+							-380.0,
+							{
+								"error": "#DIV/0!"
+							}
+						],
+						[
+							7,
+							"Total",
+							8900.0,
+							8370.0,
+							530.0,
+							0.9404494382022472
+						]
+					],
+					"sheet": "Sheet1"
+				},
+				"details": {
+					"focusCell": false,
+					"focusColor": "#FBE9C6",
+					"formulaBar": true,
+					"sheets": [
+						"Sheet1"
+					],
+					"tabs": [
+						{
+							"color": null,
+							"hidden": false,
+							"name": "Sheet1",
+							"protected": false
+						}
+					],
+					"workbook": {
+						"sheets": [
+							{
+								"drawings": "[…]",
+								"hidden": false,
+								"id": 1,
+								"index": 0,
+								"name": "Sheet1",
+								"toolId": "sheet:1",
+								"used": "A1:E7"
+							}
+						]
+					}
+				},
+				"dirty": true,
+				"draft": true,
+				"interface": "khp/2 kit.sheet@0.1.0",
+				"path": "Budget.xlsx",
+				"preview": {
+					"capped": false,
+					"cells": 35,
+					"height": 308,
+					"maxCells": 5000,
+					"mimeType": "image/png",
+					"range": "A1:E7",
+					"scale": 2.0,
+					"sheet": "Sheet1",
+					"sheetId": "sheet:1",
+					"width": 954
+				},
+				"revision": "cjz1",
+				"summary": "1926 × 1921"
+			}
+		},
+		{
+			"tool": "sheet_check",
+			"args": {
+				"path": "Budget.xlsx",
+				"draft": true
+			},
+			"status": "diagnostics",
+			"summary": "Checked your draft of `Budget.xlsx`: 1 error, no warnings, no notes.",
+			"note": {
+				"en": "Check the draft. The kit reports the formula error with a stable code and the cell it is in.",
+				"zh-cn": "检查草稿。kit 用稳定的编码报告这个公式错误，并指明所在的单元格。"
+			},
+			"result": {
+				"diagnostics": [
+					{
+						"code": "sheet.formula-error",
+						"message": "Sheet1!E6 evaluates to #DIV/0!: =C6/B6",
+						"severity": "error",
+						"target": {
+							"cell": "E6",
+							"sheet": "Sheet1"
+						}
+					}
+				]
+			}
+		},
+		{
+			"tool": "sheet_run",
+			"args": {
+				"path": "Budget.xlsx",
+				"draft": true,
+				"steps": [
+					{
+						"command": "cell.set",
+						"params": {
+							"cell": "E6",
+							"input": "=IF(B6=0,\"unplanned\",C6/B6)"
+						}
+					}
+				]
+			},
+			"status": "ok",
+			"summary": "Ran 1 commands on your draft of `Budget.xlsx`; the file is unchanged until the person merges the draft.",
+			"note": {
+				"en": "Guard the formula instead of deleting it: an item with no plan says so. The answer says the error is resolved.",
+				"zh-cn": "给公式加上保护，而不是删掉它：没有计划的项目直接写明。返回结果说这个错误已经解决。"
+			},
+			"result": {
+				"changes": {
+					"changed": [
+						{
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"input"
+							],
+							"id": "cell:1!E6",
+							"type": "Cell"
+						},
+						{
+							"carries": {
+								"count": 1,
+								"what": "computed cell values"
+							},
+							"edits": [
+								"{…}"
+							],
+							"fields": [
+								"~computed"
+							],
+							"id": "workbook",
+							"type": "Workbook"
+						}
+					],
+					"created": [],
+					"deleted": [],
+					"moved": []
+				},
+				"completed": [
+					{
+						"command": "cell.set",
+						"result": {
+							"cell": "E6",
+							"value": "unplanned"
+						}
+					}
+				],
+				"diagnostics": {
+					"new": [],
+					"resolved": [
+						{
+							"code": "sheet.formula-error",
+							"message": "Sheet1!E6 evaluates to #DIV/0!: =C6/B6",
+							"severity": "error",
+							"target": {
+								"cell": "E6",
+								"sheet": "Sheet1"
+							}
+						}
+					]
+				},
+				"document": {
+					"canRedo": false,
+					"canUndo": false,
+					"details": {
+						"focusCell": false,
+						"focusColor": "#FBE9C6",
+						"formulaBar": true,
+						"sheets": [
+							"Sheet1"
+						],
+						"tabs": [
+							{
+								"color": null,
+								"hidden": false,
+								"name": "Sheet1",
+								"protected": false
+							}
+						],
+						"workbook": {
+							"sheets": [
+								"{…}"
+							]
+						}
+					},
+					"dirty": true,
+					"draft": true,
+					"path": "Budget.xlsx",
+					"summary": "1926 × 1921"
+				},
+				"draft": true,
+				"revision": "cjz2",
+				"saved": false
+			}
+		},
+		{
+			"tool": "sheet_inspect",
+			"args": {
+				"path": "Budget.xlsx",
+				"target": {
+					"range": "A1:E7"
+				},
+				"draft": true,
+				"preview": true,
+				"scale": 2
+			},
+			"status": "ok",
+			"summary": "Opened your draft of `Budget.xlsx`: 1926 × 1921",
+			"note": {
+				"en": "Look at the draft again as rendered now.",
+				"zh-cn": "再看一遍现在渲染出来的草稿。"
+			},
+			"preview": {
+				"image": "/sessions/sheet/6.webp",
+				"width": 954,
+				"height": 308,
+				"alt": {
+					"en": "The draft after the fix: the Used column shows percentages, and “unplanned” for Equipment.",
+					"zh-cn": "修正后的草稿：Used 列显示百分比，Equipment 显示 unplanned。"
+				}
+			},
+			"result": {
+				"canRedo": false,
+				"canUndo": false,
+				"content": {
+					"columns": [
+						"A",
+						"B",
+						"C",
+						"D",
+						"E"
+					],
+					"range": "A1:E7",
+					"rows": [
+						[
+							1,
+							"Item",
+							"Planned",
+							"Spent",
+							"Remaining",
+							"Used"
+						],
+						[
+							2,
+							"Venue",
+							4000.0,
+							3600.0,
+							400.0,
+							0.9
+						],
+						[
+							3,
+							"Catering",
+							2500.0,
+							2650.0,
+							-150.0,
+							1.06
+						],
+						[
+							4,
+							"Travel",
+							1800.0,
+							1200.0,
+							600.0,
+							0.6666666666666666
+						],
+						[
+							5,
+							"Printing",
+							600.0,
+							540.0,
+							60.0,
+							0.9
+						],
+						[
+							6,
+							"Equipment",
+							0.0,
+							380.0,
+							-380.0,
+							"unplanned"
+						],
+						[
+							7,
+							"Total",
+							8900.0,
+							8370.0,
+							530.0,
+							0.9404494382022472
+						]
+					],
+					"sheet": "Sheet1"
+				},
+				"details": {
+					"focusCell": false,
+					"focusColor": "#FBE9C6",
+					"formulaBar": true,
+					"sheets": [
+						"Sheet1"
+					],
+					"tabs": [
+						{
+							"color": null,
+							"hidden": false,
+							"name": "Sheet1",
+							"protected": false
+						}
+					],
+					"workbook": {
+						"sheets": [
+							{
+								"drawings": "[…]",
+								"hidden": false,
+								"id": 1,
+								"index": 0,
+								"name": "Sheet1",
+								"toolId": "sheet:1",
+								"used": "A1:E7"
+							}
+						]
+					}
+				},
+				"dirty": true,
+				"draft": true,
+				"interface": "khp/2 kit.sheet@0.1.0",
+				"path": "Budget.xlsx",
+				"preview": {
+					"capped": false,
+					"cells": 35,
+					"height": 308,
+					"maxCells": 5000,
+					"mimeType": "image/png",
+					"range": "A1:E7",
+					"scale": 2.0,
+					"sheet": "Sheet1",
+					"sheetId": "sheet:1",
+					"width": 954
+				},
+				"revision": "cjz2",
+				"summary": "1926 × 1921"
+			}
+		},
+		{
+			"tool": "sheet_draft_ready",
+			"args": {
+				"path": "Budget.xlsx"
+			},
+			"status": "ok",
+			"summary": "Your draft of `Budget.xlsx` is ready for review; the person will merge or discard it.",
+			"note": {
+				"en": "Hand the draft to the person, who merges or discards it.",
+				"zh-cn": "把草稿交给人，由人合并或丢弃。"
+			},
+			"result": {
+				"path": "Budget.xlsx",
+				"state": "ready"
+			}
+		}
+	]
+}

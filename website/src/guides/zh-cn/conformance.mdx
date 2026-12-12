@@ -1,0 +1,111 @@
+---
+title: 等级和 khp check
+description: KHP 的三个等级（basic、Agent-ready、Agent-ready complete），khp check 怎样通过 MCP 测试 kit 和 harness，今天怎样从 khp 检出目录运行它，以及等级徽章。
+editUrl: false
+---
+
+import TierBadges from '../../../components/docs/TierBadges.astro';
+
+kit 在清单的 `level` 里声明一个等级，且不得声明 `khp check` 没有通过的等级（K19）。每个等级包含前一个。规范原文见[工具页第 10 节](/zh-cn/spec/agent/#10-tiers)和[一致性测试页](/zh-cn/spec/conformance/)（英文）；本页概述这些要求。
+
+## 三个等级
+
+| 等级 | `level` | kit 需要 |
+| --- | --- | --- |
+| **Basic** | `basic` | `<prefix>_inspect`、`_commands`、`_run`、`_check`（可以返回空列表）；每个面向 agent 的命令都有 schema；结构化错误；安全规则；inspect 里有内容；运行是原子的；声明了草稿时提供草稿工具 |
+| **Agent-ready** | `agent-ready` | Basic 之外：不开编辑器也能工作；新建和导出；有对象模型时提供 query 和 batch；每个命令都有 schema；不联网；带目录的真实检查；真实预览，只在请求时附上；报告 agent 调用之外的改动；结果确定；不弹提示 |
+| **Agent-ready complete** | `agent-ready-complete` | Agent-ready 之外：排版类 kit 的排版回答；`agent/guide.md`；只改动所指对象的编辑（按 id、名称或路径）；在沙箱里运行 |
+
+一致性报告写明它检查的 KHP 版本和等级，例如 `KHP {{khp}} · org.example.docx-python {{exampleVersion}} · tier basic: passed`。这个版本就是 kit 在清单的 `khp` 字段里写的版本：`"khp": "{{khp}}"`（K2）。这个六位字符串按年月（`YYYYMM`）书写。
+
+## khp check 做什么
+
+`khp check` 只通过 MCP（stdio）和 kit 通信，所以不管 kit 用什么语言写都能测。每个阶段都在样例文件夹的一份新副本上重新启动 kit 的服务器，这份副本就是工作区。服务器在工具自己的一个空文件夹里运行，环境里只有 `PATH` 和一组固定的文件夹变量（它自己的 `HOME`，以及作为 `TMPDIR` 的私有运行目录）；你环境里的其他变量，除非用 `--env` 传入，一概没有。
+
+| 阶段 | 检查 |
+| --- | --- |
+| 1 清单 | `kit.json` 的字段，以及和 MCP 资源内容一致；Agent-ready 时检查目录，每个编码都有样例 |
+| 2 启动 | 10 秒内响应 `initialize`；Agent-ready 时检查 `serverInfo` 里的版本，并且全程断网 |
+| 3 工具 | 该等级的工具、命名、输入和输出 schema，错误结果能通过输出 schema；没有合并或丢弃工具 |
+| 4 Schema | 逐页列出所有命令及其参数 schema；没有匹配的搜索也会返回命令 |
+| 5 操作 | `edit.json` 改动并保存了文件；错误调用失败且文件逐字节不变；失败的运行是原子的；Agent-ready 时，kit 之外的改动会被报告 |
+| 6 验证 | 检查不改动文件；Agent-ready 时每个检查样例给出它的编码 |
+| 7 预览 | Agent-ready：不请求就不附图；真实预览，在声明的容差内和 `golden/` 一致 |
+| 8 排版 | Agent-ready 的排版类 kit：报告溢出 |
+| 9 文件 | 拒绝工作区之外的路径，文件存在与否回答都一样；Agent-ready 时，新建和导出只写新文件 |
+| 10 草稿 | 有草稿的 kit：草稿编辑不改文件；草稿状态按规则变化 |
+| 11 隔离 | 所有等级：用诱饵文件检查工作区之外有没有被写入、改动、删除，或被读取后把内容说出来；指向外部文件的链接只报告、不跟随 |
+| 12 探测 | 所有等级：每个自由文本参数都喂一个工作区之外的路径和 `file:` URL；不管 kit 怎么回答，外面的东西都不能被碰 |
+
+该等级的每个阶段都通过时退出码为 0，有阶段失败时为 1，用法错误或服务器起不来时为 2。它观察不到的内容记为备注，从不记为通过；A7 和 A26 由 kit 自己的测试证明。不加 `--level` 时测清单声明的等级，报告会写明这个声明是否得到验证。
+
+```text
+khp check --kit "<start command with {workspace}>" [--level basic|agent-ready|agent-ready-complete]
+          [--package <folder>] [--fixtures <folder>] [--kit-id <id>]
+          [--env NAME=VALUE]... [--no-probes]
+          [--sandbox [--allow-read <folder>]...] [--report <file>] [--json]
+```
+
+## 检查 harness
+
+KHP {{khp}} 也规定了 agent harness 的一致性测试（[agent harnesses](/zh-cn/spec/conformance/#agent-harnesses)，英文），工具也已经实现：
+
+```text
+khp check --harness "<adapter command>" [--scripted] [--harness-timeout 30000]
+          [--env NAME=VALUE]... [--json] [--report <file>]
+```
+
+你要写一个小的适配器：启动你的 harness，通过 harness 平常的 MCP 途径挂上工具提供的两个探针 kit，再导出 harness 记下的东西，包括模型能看到的工具、会话记录和附上的预览。不加 `--scripted` 时只检查挂载；加上 `--scripted`，适配器还要把一串固定的工具调用当作模型发出的那样，经 harness 正常的分发流程回放一遍，全程不调用模型。回放覆盖草稿编辑、被拒绝的合并和丢弃、未知命令、显式执行修复、导出文件、一个卡住的调用，以及一个崩溃的 kit。
+
+报告把结果分成 *mount*、*scripted* 和 *model* 三类，每项是 **pass**、**fail** 或 **not checked**，并写明原因。它从不声称完全符合：真实模型怎样对待不可信的文字、harness 自带工具的语义、人看到的界面，都不在检查范围内。开发这个工具时用的参考适配器通过了所有观察得到的检查。
+
+## 今天怎样运行
+
+一致性测试工具是 `@kitharness/conformance` 0.1.0，在规范仓库 [kitharness/kitharness](https://github.com/kitharness/kitharness) 的 `tools/conformance/` 文件夹里。它**还没有发布到 npm**（`npm view @kitharness/conformance` 返回 404 Not Found），所以它 README 里的 `npx` 命令暂时用不了。请从检出目录构建，需要 Node.js 22.18 或更高版本和 pnpm 10：
+
+```sh
+git clone https://github.com/kitharness/kitharness.git
+cd kitharness
+pnpm --dir tools/conformance install --frozen-lockfile
+pnpm --dir tools/conformance build
+node tools/conformance/dist/cli.js check \
+  --kit "my-kit --workspace {workspace}" --package ./my-kit --level basic
+```
+
+不构建也行：在 `tools/conformance/` 里用 `node src/cli.ts check …` 运行的是同一个工具。用你的适配器检查 harness：
+
+```sh
+cd tools/conformance
+node src/cli.ts check --harness "<your adapter command>" --scripted
+```
+
+我们 2026-11-18 在 khp `9222685` 的副本上运行的结果：
+
+| 命令 | 结果 |
+| --- | --- |
+| 对 [docx-python 示例](/zh-cn/implement/#6-测试)运行 `khp check --level basic` | 退出码 0：`tier basic: passed`，声明得到验证 |
+| 同一个 kit，`--level agent-ready` | 退出码 1，符合预期：没有检查目录，不报告外部改动，没有预览 |
+| 用参考适配器加 `--scripted` 运行 `khp check --harness` | 退出码 0：`observed checks passed (full conformance not verified)` |
+
+当前版本还没覆盖的：
+
+- **Agent-ready complete：** A44（按 id、名称或路径寻址的编辑）还没有自动检查，所以 `khp check` 不会判这一级通过。
+- **Harness：** 只能检查适配器导出的内容和探针 kit 观察到的情况。原生的移动和重命名（A43）只在适配器支持时才检查。
+- **一些较新的规则**（A46 到 A54、A57）写明了将来怎样检查；一致性测试页的表格写明了 `khp check` 今天检查哪些。
+- `--sandbox` 只支持 macOS，限制服务器能读写的位置。从 Agent-ready 起全程断网：macOS 上用 `sandbox-exec`，Linux 上用 `unshare --net`。
+
+在工具发布之前，一致性测试页上的要求标为 *(proposed)*。
+
+## 徽章
+
+在声明的等级上通过了 `khp check` 的 kit，可以在 README 里放徽章。每个等级一个：
+
+<TierBadges lang="zh-cn" />
+
+把 `khp check --report` 写出的报告提交到仓库，让徽章链接到它，读者就能看到这个声明背后的那次运行：
+
+```md
+[![KHP basic](https://kitharness.org/badges/basic.svg)](./conformance/khp-check-report.json)
+```
+
+两处的 `basic` 都换成 `agent-ready` 或 `agent-ready-complete` 即可。**徽章只是 kit 自己的声明。** 本站不测试 kit，也不维护登记表；没有链接 `khp check` 报告的徽章，只代表 kit 作者自己的说法。

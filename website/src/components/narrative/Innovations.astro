@@ -1,0 +1,575 @@
+---
+// /innovations/ in either language: six protocol decisions, each checked against the spec text, and
+// the mechanisms KHP uses but did not invent.
+import Site from '../../layouts/Site.astro';
+import PageHero from '../site/PageHero.astro';
+import Section from '../site/Section.astro';
+import { href, type Lang } from '../site/i18n';
+import { reqHref } from './claims';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const zh = lang === 'zh-cn';
+const L = (en: string, cn: string) => (zh ? cn : en);
+const h = (p: string) => href(lang, p);
+const spec = (page: string, anchor = '') => `${h(`/spec/${page}/`)}${anchor ? `#${anchor}` : ''}`;
+
+interface Link {
+	label: string;
+	href: string;
+}
+interface Point {
+	id: string;
+	title: string;
+	reqs: string[];
+	before: string;
+	khp: string;
+	evidence: Link[];
+	notClaimed: string;
+	specimen: string;
+}
+
+const points: Point[] = [
+	{
+		id: 'addresses',
+		title: L('Stable addresses, no hidden current state', '稳定的地址，没有隐藏的“当前状态”'),
+		reqs: ['A46', 'A47', 'A54', 'A57'],
+		before: L(
+			'Editor interfaces resolve “shape 7” or “slide 3” against a current slide, a selection, or an earlier call. When the session moves, the same address names something else.',
+			'编辑器接口按“当前页”、选区或上一次调用来解析“形状 7”“第 3 页”。会话一推进，同一个地址就指向了别的东西。'
+		),
+		khp: L(
+			'Every address a tool answers or takes means the same thing whatever the session’s state, in one id space. A run names the part it acts on as its target, and part ids survive another program rewriting the file.',
+			'工具给出和接受的每个地址，不管会话处于什么状态，含义都不变，而且只有一个 id 空间。一次运行用 target 写明它作用的部分；别的程序改写文件之后，部分的 id 也不变。'
+		),
+		evidence: [
+			{ label: L('Spec · 1.5 Addresses, ids, and indexes', '规范 · 1.5 地址、id 和索引'), href: spec('agent', '15-addresses-ids-and-indexes') },
+		],
+		notClaimed: L(
+			'That only KHP can do this. The advantage belongs to the rule, which any server can follow. Versioned handles are not new either.',
+			'不主张只有 KHP 能做到。优势属于这条规则，任何服务器都能遵守。带版本的句柄也不是新东西。'
+		),
+		specimen: `slide_run {
+  path:   "deck.pptx",
+  target: { slideId: "257" },
+  steps:  [{ command: "text.set",
+             params: { id: "s257-7", … } }]
+}
+<span class="c"># the same id, whatever slide is current</span>`,
+	},
+	{
+		id: 'catalogue',
+		title: L('A fixed tool set and a searchable command catalogue', '固定的一组工具，加一个可搜索的命令目录'),
+		reqs: ['A3', 'A5a', 'A5c', 'A49'],
+		before: L(
+			'An MCP server exposes one tool per command. The tool list, and the definitions the model carries in every request, grow with the kit’s feature set and with each kit added.',
+			'MCP 服务器一个命令一个工具。工具列表，以及模型每次请求都要带着的工具定义，随 kit 的功能和 kit 的数量一起增长。'
+		),
+		khp: L(
+			'Every kit offers the same few tools. Its commands live behind one of them, listed in pages and found by search, with full schemas on request. A search that matches nothing still answers the nearest commands.',
+			'每个 kit 都提供同样几个工具，命令放在其中一个工具后面：分页列出、可以搜索、需要时给完整 schema。搜不到时也会给出最接近的命令。'
+		),
+		evidence: [
+			{ label: L('Spec · 1 Tools, A5a to A5c, A49', '规范 · 1 工具，A5a 至 A5c，A49'), href: spec('agent', '1-tools') },
+		],
+		notClaimed: L(
+			'A saving in every setup: a client’s tool search also shortens a long flat tool list. A small tool set with a catalogue is an established pattern.',
+			'不主张在所有设置下都能节省：客户端的工具搜索也能缩短很长的扁平工具列表。“少量工具加目录”本身是已有的做法。'
+		),
+		specimen: `slide_commands { query: "align" }
+→ text.align        {align: left|center|right}
+  shape.distribute  {ids: string[], axis?: x|y}
+<span class="c"># ${L('tools in the context', '上下文里的工具')}: inspect · commands · run
+#   check · create · export · draft_ready · …</span>`,
+	},
+	{
+		id: 'observation',
+		title: L('Observation rendered by the kit’s own engine', '由 kit 自己的引擎渲染出来的观察'),
+		reqs: ['A39', 'A55', 'A40', 'A52'],
+		before: L(
+			'An agent edits structure it cannot see: XML or a library’s object tree. Whether the title still fits is decided by a renderer it has no access to.',
+			'agent 改的是它看不见的结构：XML 或某个库的对象树。标题放不放得下，由一个它碰不到的渲染器决定。'
+		),
+		khp: L(
+			'Inspect answers the content with addresses and, on request, a real preview drawn by the same engine that lays the file out: framed to the content, never blank, with substituted fonts reported. Layout kits also answer where every object landed and what overflows.',
+			'inspect 回答带地址的内容，需要时附上一张真实的预览，由给文件排版的同一个引擎画出：按内容取景、不能是空白图，替换了字体要报告。排版类 kit 还要回答每个对象落在哪里、哪里溢出。'
+		),
+		evidence: [
+			{ label: L('Spec · 10.3 A real preview, 10.4 Layout', '规范 · 10.3 真实预览，10.4 排版观察'), href: spec('agent', '103-a-real-preview') },
+		],
+		notClaimed: L(
+			'That KHP’s previews beat other renders. Rendering in the loop is not new.',
+			'不主张 KHP 的预览比别的渲染更好。把渲染放进循环也不是新东西。'
+		),
+		specimen: `slide_inspect {
+  path: "deck.pptx", target: { slide: 3 },
+  preview: true
+}
+→ { slides: [ … ] } + image/png
+<span class="c"># ${L('drawn by the kit’s engine', '由 kit 的引擎画出')}</span>`,
+	},
+	{
+		id: 'diagnostics',
+		title: L('Diagnostics with stable codes and fix hints', '带稳定编码和修复提示的诊断'),
+		reqs: ['A21', 'A22', 'A38'],
+		before: L(
+			'The only signal an agent gets is whether its call threw. A broken document that saved fine looks like success.',
+			'agent 唯一能拿到的信号是调用有没有抛错。一份存得好好的坏文档，看起来就是成功。'
+		),
+		khp: L(
+			'Every kit has a check tool that never changes the document. It answers diagnostics with a stable code, a severity, a target, and an optional fix the agent may run as an ordinary step. From Agent-ready on, every code is listed in a catalogue with a fixture that triggers it.',
+			'每个 kit 都有一个不改动文档的检查工具。它回答诊断：稳定的编码、严重程度、目标，以及一个可选的修复提示，agent 可以把它当普通步骤执行。从 Agent-ready 起，每个编码都列在目录里，并附一个能触发它的样例文件。'
+		),
+		evidence: [{ label: L('Spec · 5 Verify, 10.2 A real check', '规范 · 5 验证，10.2 真实的检查'), href: spec('agent', '5-verify') }],
+		notClaimed: L(
+			'That diagnostics alone make an agent succeed more often. Agents match on codes, not messages, and a kit never runs a fix on its own. Stable diagnostic codes are an established idea.',
+			'不主张诊断本身就能让 agent 更常成功。agent 按编码匹配，不看消息文字；kit 从不自己执行修复。稳定的诊断编码本身是已有的做法。'
+		),
+		specimen: `slide_check { path: "deck.pptx" }
+→ <span class="w">slide.text-overflow</span>  error
+  target { slide: 3, objectId: "s257-7" }
+  fix    { command: "text.fit", params: { … } }`,
+	},
+	{
+		id: 'drafts',
+		title: L('Drafts only a person merges', '只有人能合并的草稿'),
+		reqs: ['A12', 'A13', 'A14', 'A27'],
+		before: L(
+			'Each call writes the person’s file. Undo, if any, lives in an editor the agent never opened, and there is no step where a person approves the result.',
+			'每次调用都写进人的文件。要撤回，只能靠 agent 根本没打开过的编辑器；也没有让人批准结果的那一步。'
+		),
+		khp: L(
+			'A kit may let the agent work on a draft, beside the file or inside the engine. The agent can only mark it ready or reopen it. Merge and discard are never agent tools: a person compares and decides, and a merge over a file that changed meanwhile is refused as stale.',
+			'kit 可以让 agent 在草稿上工作，草稿放在文件旁边或引擎内部都行。agent 只能把它标成待审或重新打开。合并和丢弃从来不是 agent 的工具：由人比较后决定；文件在此期间被改过的，合并会以 stale 拒绝。'
+		),
+		evidence: [{ label: L('Spec · 6 Recover', '规范 · 6 恢复'), href: spec('agent', '6-recover') }],
+		notClaimed: L(
+			'A review screen. How the comparison is shown is up to each harness or host.',
+			'不规定审阅界面，比较结果怎么展示由各自的 harness 或宿主决定。'
+		),
+		specimen: `slide_draft_ready { path: "deck.pptx" }
+→ { state: "ready" }
+<span class="c"># ${L('no merge tool exists for the model', '模型没有合并工具')}</span>
+${L('person', '人')}: merge  <span class="c">→ ${L('one change, attributed', '一次改动，记在人名下')}</span>`,
+	},
+	{
+		id: 'tiers',
+		title: L('Cumulative tiers, checked by khp check', '累积的等级，由 khp check 检查'),
+		reqs: ['K19', 'A34', 'A44'],
+		before: L(
+			'“Supports AI” is a claim anyone can make. There is no shared test that says what a file tool does, or does not, guarantee.',
+			'“支持 AI”谁都可以说。没有一套共同的测试来说明一个文件工具保证了什么、没保证什么。'
+		),
+		khp: L(
+			'Three tiers, each including the one before. A kit names its tier in kit.json, and khp check tests it over MCP, whatever language the kit is written in. A duty the tool cannot observe is reported as not checked, never as a pass.',
+			'三个等级，每级包含前一级。kit 在 kit.json 里写明等级，khp check 通过 MCP 测试它，不管 kit 用什么语言写。工具观察不到的义务报告为“未检查”，从不算通过。'
+		),
+		evidence: [
+			{ label: L('Spec · 10 Tiers; Conformance', '规范 · 10 等级；一致性'), href: spec('agent', '10-tiers') },
+			{ label: L('khp check passes the docx-python example at basic (see Cases)', 'khp check 在 basic 等级通过 docx-python 示例（见案例）'), href: `${h('/cases/')}#registry` },
+		],
+		notClaimed: L(
+			'That a pass proves every duty. A passing observed check does not establish an untested one, and the complete tier cannot pass today because A44 has no automated check. The checker is not on npm yet.',
+			'不主张通过就证明了所有义务。观察到的检查通过，不等于没测的义务也成立；完整等级今天还通不过，因为 A44 还没有自动检查。检查工具还没有发布到 npm。'
+		),
+		specimen: `khp check --kit "… {workspace}" --level basic
+  pass  1 manifest
+  pass  5 act
+  pass 11 containment
+  <span class="c"># ${L('attested by the kit, not by khp check', '由 kit 自证，不是 khp check 测的')}: A7 A26</span>`,
+	},
+];
+
+const notNew = [
+	L('Handles that carry a version, and writes refused when the version is stale', '带版本的句柄，以及版本过时就拒绝的写入'),
+	L('Conditional writes, at any granularity', '任何粒度的条件写入'),
+	L('A small fixed tool set with a searchable catalogue', '少量固定工具加可搜索的目录'),
+	L('Rendering in the loop, and diagnostics with stable codes', '把渲染放进循环，以及带稳定编码的诊断'),
+];
+---
+
+<Site
+	lang={lang}
+	title={L('Innovations', '创新点')}
+	description={L(
+		'What is new in KHP: six protocol decisions, each with what came before, where the specification defines it, and what is not claimed.',
+		'KHP 有什么新东西：六个协议层面的决定，每个都写明以前怎样、规范里在哪定义、不主张什么。'
+	)}
+>
+	<PageHero
+		eyebrow={L('Innovations', '创新点')}
+		title={L('What is new in KHP', 'KHP 新在哪里')}
+		lead={L(
+			'Most mechanisms KHP uses are old. What is new is which of them a file protocol makes mandatory. Every point names the part of the specification that defines it and what it does not claim.',
+			'KHP 用到的机制大多是老的。新的是：一个文件协议把其中哪些定为必须。每一点都写明规范里定义它的地方，也写明不主张什么。'
+		)}
+		actions={[
+			{ label: L('The six decisions', '六个决定'), href: '#protocol' },
+			{ label: L('Read the spec', '阅读规范'), href: h('/spec/') },
+		]}
+	>
+		<div class="legend">
+			<span class="legend-note">{L('Code on this page is illustrative: it follows the spec, but was not recorded.', '本页的代码是示意：按规范写出，不是录制的。')}</span>
+		</div>
+	</PageHero>
+
+	<Section
+		id="protocol"
+		eyebrow={L('Protocol', '协议')}
+		title={L('Six decisions in the specification', '规范里的六个决定')}
+		lead={L(
+			'All six are in the specification today. Each card says what a file interface usually does, what KHP requires, where the specification says so, and what is not claimed.',
+			'这六条今天都写在规范里。每张卡片写明：文件接口通常怎么做，KHP 要求什么，规范里在哪，不主张什么。'
+		)}
+	>
+		<ol class="points">
+			{
+				points.map((p, i) => (
+					<li class="point" id={p.id}>
+						<header class="point-head">
+							<span class="mono point-num">{String(i + 1).padStart(2, '0')}</span>
+							<h3>{p.title}</h3>
+							<p class="reqs mono">
+								{p.reqs.map((r) => (
+									<a href={reqHref(lang, r)}>{r}</a>
+								))}
+							</p>
+						</header>
+						<div class="point-body">
+							<pre class="specimen mono" set:html={p.specimen} />
+							<dl class="cells">
+								<div class="cell before">
+									<dt class="mono">{L('Before', '以前')}</dt>
+									<dd>{p.before}</dd>
+								</div>
+								<div class="cell khp">
+									<dt class="mono">KHP</dt>
+									<dd>{p.khp}</dd>
+								</div>
+								<div class="cell evidence">
+									<dt class="mono">{L('In the spec', '规范出处')}</dt>
+									<dd>
+										<ul>
+											{p.evidence.map((e) => (
+												<li>
+													<a href={e.href}>{e.label}</a>
+												</li>
+											))}
+										</ul>
+									</dd>
+								</div>
+								<div class="cell not">
+									<dt class="mono">{L('Not claimed', '不主张')}</dt>
+									<dd>{p.notClaimed}</dd>
+								</div>
+							</dl>
+						</div>
+					</li>
+				))
+			}
+		</ol>
+
+		<div class="not-new">
+			<div>
+				<p class="mono not-new-label">{L('What is not new', '哪些不是新的')}</p>
+				<p class="not-new-lead">
+					{L(
+						'Listed so that nothing here is mistaken for a claim on them. KHP uses them; it did not invent them.',
+						'列出来，免得被误以为是这里的主张。KHP 用了它们，但不是它发明的。'
+					)}
+				</p>
+			</div>
+			<ul>
+				{notNew.map((x) => <li>{x}</li>)}
+			</ul>
+		</div>
+	</Section>
+
+	<section class="next">
+		<div class="container next-inner">
+			<p class="mono next-label">{L('See it in use', '看看实际用起来')}</p>
+			<div class="next-links">
+				<a href={h('/cases/')}><span class="mono">/cases</span>{L('Cases and implementations', '案例和实现')}</a>
+				<a href={h('/why/')}><span class="mono">/why</span>{L('Why KHP', '为什么需要 KHP')}</a>
+				<a href={h('/spec/')}><span class="mono">/spec</span>{L('KHP in one page', '一页看懂 KHP')}</a>
+			</div>
+		</div>
+	</section>
+</Site>
+
+<style>
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3) var(--space-5);
+		margin-top: var(--space-7);
+		font-size: var(--fs-xs);
+		color: var(--color-text-muted);
+	}
+	.legend > span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.legend-note {
+		flex-basis: 100%;
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.legend-label {
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+
+	/* Protocol points */
+	.points {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: var(--space-6);
+		counter-reset: p;
+	}
+	.point {
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+		overflow: hidden;
+	}
+	.point-head {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: baseline;
+		gap: var(--space-2) var(--space-4);
+		padding: var(--space-5) var(--space-5) var(--space-4);
+		border-bottom: 1px solid var(--color-border);
+	}
+	.point-num {
+		font-size: var(--fs-sm);
+		color: var(--color-accent);
+	}
+	.point-head h3 {
+		font-size: var(--fs-xl);
+		line-height: 1.25;
+	}
+	.reqs {
+		grid-column: 2;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+	.reqs a:hover {
+		border-color: var(--color-accent-line);
+		color: var(--color-accent);
+	}
+	.reqs a {
+		text-decoration: none;
+		padding: 0.1rem 0.45rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-sm);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-muted);
+	}
+	@media (min-width: 60rem) {
+		.point-head {
+			grid-template-columns: 2.5rem 1fr auto;
+		}
+		.reqs {
+			grid-column: 3;
+		}
+	}
+	.point-body {
+		display: grid;
+	}
+	@media (min-width: 64rem) {
+		.point-body {
+			grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr);
+		}
+	}
+	.specimen {
+		margin: 0;
+		padding: var(--space-5);
+		background: var(--color-bg);
+		border-bottom: 1px solid var(--color-border);
+		font-size: 0.72rem;
+		line-height: 1.75;
+		color: var(--color-text);
+		white-space: pre;
+		overflow-x: auto;
+	}
+	@media (min-width: 64rem) {
+		.specimen {
+			border-bottom: 0;
+			border-right: 1px solid var(--color-border);
+		}
+	}
+	.specimen :global(.c) {
+		color: var(--color-text-faint);
+	}
+	.specimen :global(.w) {
+		color: var(--color-warn);
+	}
+	.cells {
+		display: grid;
+		margin: 0;
+	}
+	@media (min-width: 44rem) {
+		.cells {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	.cell {
+		padding: var(--space-4) var(--space-5);
+		border-bottom: 1px solid var(--color-border);
+	}
+	@media (min-width: 44rem) {
+		.cell:nth-child(odd) {
+			border-right: 1px solid var(--color-border);
+		}
+		.cell:nth-child(n + 3) {
+			border-bottom: 0;
+		}
+	}
+	.cell:last-child {
+		border-bottom: 0;
+	}
+	.cell dt {
+		margin-bottom: 0.35rem;
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+	.cell dd {
+		margin: 0;
+		font-size: var(--fs-sm);
+		line-height: 1.6;
+		color: var(--color-text-muted);
+	}
+	.cell.before dd {
+		color: var(--color-text-faint);
+	}
+	.cell.khp {
+		background: linear-gradient(180deg, var(--color-accent-soft), transparent);
+	}
+	.cell.khp dt {
+		color: var(--color-accent);
+	}
+	.cell.khp dd {
+		color: var(--color-text);
+	}
+	.evidence ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.45rem;
+	}
+	.evidence li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.evidence a {
+		font-size: var(--fs-sm);
+	}
+	.cell.not dt {
+		color: var(--color-warn);
+	}
+
+	.not-new {
+		display: grid;
+		gap: var(--space-5);
+		margin-top: var(--space-7);
+		padding: var(--space-5);
+		border: 1px dashed var(--color-border-strong);
+		border-radius: var(--radius-lg);
+	}
+	@media (min-width: 52rem) {
+		.not-new {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+		}
+	}
+	.not-new-label {
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+	.not-new-lead {
+		margin-top: var(--space-2);
+		font-size: var(--fs-sm);
+		color: var(--color-text-muted);
+	}
+	.not-new ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		gap: 0.4rem;
+	}
+	.not-new li {
+		padding-left: 1.2rem;
+		position: relative;
+		font-size: var(--fs-sm);
+		color: var(--color-text);
+	}
+	.not-new li::before {
+		content: '·';
+		position: absolute;
+		left: 0.3rem;
+		color: var(--color-text-faint);
+	}
+
+	/* Next */
+	.next {
+		padding-block: var(--space-8);
+		border-top: 1px solid var(--color-border);
+	}
+	.next-inner {
+		display: grid;
+		gap: var(--space-4);
+	}
+	.next-label {
+		font-size: var(--fs-2xs);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+		color: var(--color-text-faint);
+	}
+	.next-links {
+		display: grid;
+		gap: var(--space-3);
+	}
+	@media (min-width: 48rem) {
+		.next-links {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+	.next-links a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		padding: var(--space-4) var(--space-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+		font-size: var(--fs-md);
+		font-weight: 600;
+		color: var(--color-text);
+		text-decoration: none;
+	}
+	.next-links a:hover {
+		border-color: var(--color-accent-line);
+	}
+	.next-links .mono {
+		font-size: var(--fs-2xs);
+		font-weight: 400;
+		color: var(--color-accent);
+	}
+</style>

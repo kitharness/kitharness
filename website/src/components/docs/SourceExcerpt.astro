@@ -1,0 +1,115 @@
+---
+/**
+ * The guide templates use <SourceExcerpt file="server.py" lines="40-50" lang="en" />.
+ * prepare-docs.mjs expands each tag with the selected lines as a fenced code block.
+ * The Markdown export keeps the code and links to the same Git revision as the page.
+ */
+import example from '../../data/example-kit.json';
+import type { Lang } from '../locale';
+
+interface Props {
+	file: string;
+	lines?: string;
+	lang: Lang;
+	note?: string;
+}
+const { file, lines, lang, note } = Astro.props;
+const zh = lang === 'zh-cn';
+const href = `https://github.com/${example.repo}/blob/${example.commit}/${example.path}/${file}${lines ? `#L${lines.replace('-', '-L')}` : ''}`;
+---
+
+<figure class="se">
+	<figcaption>
+		<span class="se-kind">{zh ? '示例 kit' : 'Example kit'}</span>
+		<a href={href}>
+			<span class="se-path">{example.path}/<strong>{file}</strong></span>
+			{lines && <span class="se-lines">{zh ? `第 ${lines.replace('-', '–')} 行` : `lines ${lines.replace('-', '–')}`}</span>}
+			<span class="se-at">@{example.commit.slice(0, 7)}</span>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+		</a>
+	</figcaption>
+	<div class="se-code"><slot /></div>
+	{note && <p class="se-note">{note}</p>}
+</figure>
+
+<style>
+	.se {
+		margin: 1.25rem 0 0;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-bg-raised);
+		overflow: hidden;
+	}
+	figcaption {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 2.4rem;
+		padding: 0.35rem 0.8rem;
+		border-bottom: 1px solid var(--color-border);
+		font-family: var(--font-mono);
+		font-size: var(--fs-2xs);
+		color: var(--color-text-faint);
+	}
+	.se-kind {
+		flex-shrink: 0;
+		padding: 0.1rem 0.4rem;
+		border: 1px solid var(--color-accent-line);
+		border-radius: var(--radius-sm);
+		color: var(--color-accent);
+		text-transform: uppercase;
+		letter-spacing: var(--tracking-label);
+	}
+	figcaption a {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.15rem 0.6rem;
+		min-width: 0;
+		color: var(--color-text-muted);
+		text-decoration: none;
+	}
+	figcaption a:hover {
+		color: var(--color-accent);
+	}
+	.se-path strong {
+		color: var(--color-text);
+		font-weight: 600;
+	}
+	a:hover .se-path strong {
+		color: var(--color-accent);
+	}
+	.se-lines,
+	.se-at {
+		color: var(--color-text-faint);
+	}
+	figcaption svg {
+		width: 12px;
+		height: 12px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+	}
+	.se-code :global(.expressive-code) {
+		margin: 0 !important;
+	}
+	.se-code :global(.expressive-code .frame) {
+		border: 0 !important;
+		border-radius: 0 !important;
+		box-shadow: none !important;
+	}
+	.se-code :global(.expressive-code .frame pre) {
+		border: 0 !important;
+		border-radius: 0 !important;
+	}
+	.se-code :global(.expressive-code .header) {
+		display: none;
+	}
+	.se-note {
+		margin: 0 !important;
+		padding: 0.55rem 0.9rem 0.65rem;
+		border-top: 1px solid var(--color-border);
+		font-size: var(--fs-xs);
+		color: var(--color-text-faint);
+	}
+</style>

@@ -1,0 +1,56 @@
+---
+// The bottom of Starlight's mobile menu (below 50rem): the site's top-bar links, language and
+// GitHub, so a reader on a phone can leave the docs for the rest of the site. Theme switching is in
+// the top bar itself.
+import { otherLocalePath } from '../locale';
+import { langOf } from '../locale';
+import { href, t, topNav } from '../site/i18n';
+
+const lang = langOf(Astro);
+const links = [
+	{ label: t(lang, 'nav.home'), path: '/' },
+	...topNav.filter((i) => i.path && i.path !== '/spec/').map((i) => ({ label: t(lang, i.key), path: i.path as string })),
+	{ label: t(lang, 'nav.about'), path: '/about/' },
+];
+---
+
+<nav class="khp-mobile-site" aria-label={t(lang, 'nav.label')}>
+	<ul>
+		{links.map((l) => <li><a href={href(lang, l.path)}>{l.label}</a></li>)}
+	</ul>
+	<div class="row">
+		<a href={otherLocalePath(lang, Astro.url.pathname)}>{t(lang, 'lang.switch')}</a>
+		<a href="https://github.com/kitharness/kitharness">GitHub</a>
+	</div>
+</nav>
+
+<style>
+	.khp-mobile-site {
+		border-top: 1px solid var(--color-border);
+		padding: 1rem 0 1.5rem;
+	}
+	ul {
+		list-style: none;
+		padding: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.25rem 1rem;
+	}
+	a {
+		display: block;
+		padding: 0.4rem 0;
+		color: var(--color-text-muted);
+		text-decoration: none;
+		font-size: var(--fs-sm);
+	}
+	a:hover {
+		color: var(--color-text);
+	}
+	.row {
+		display: flex;
+		gap: 1.5rem;
+		margin-top: 0.75rem;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--color-border);
+	}
+</style>

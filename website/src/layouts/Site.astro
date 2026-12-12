@@ -1,0 +1,123 @@
+---
+/**
+ * Site: the layout of every custom page (src/pages/). Head (title, description, canonical, Open
+ * Graph, hreflang), the top bar, the footer, theme and page transitions.
+ *
+ *   ---
+ *   import Site from '../layouts/Site.astro';
+ *   ---
+ *   <Site lang="en" title="Why KHP" description="One sentence for search engines and link previews.">
+ *     <PageHero ... />
+ *     ...
+ *   </Site>
+ *
+ * The page in the other language must exist at the mirrored path (/x/ <-> /zh-cn/x/): the
+ * language switch and the hreflang links point there. See src/components/site/README.md.
+ */
+import '../styles/starlight-compat.css';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import { basePath } from '../components/locale';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import TopBar from '../components/site/TopBar.astro';
+import { t, type Lang } from '../components/site/i18n';
+
+interface Props {
+	lang: Lang;
+	/** The page title; " | Kit Harness Protocol" is appended unless `bareTitle`. */
+	title: string;
+	description?: string;
+	bareTitle?: boolean;
+	/** Index the page for site search (default true). */
+	search?: boolean;
+}
+
+const { lang, title, description = t(lang, 'site.description'), bareTitle = false, search = true } = Astro.props;
+const site = Astro.site ?? new URL('https://kitharness.org');
+const fullTitle = bareTitle ? title : `${title} | ${t(lang, 'site.name')}`;
+const canonical = new URL(Astro.url.pathname, site).href;
+const base = basePath(Astro.url.pathname);
+const enURL = new URL(base, site).href;
+const zhURL = new URL(`/zh-cn${base}`, site).href;
+const htmlLang = lang === 'zh-cn' ? 'zh-CN' : 'en';
+const ogImage = new URL('/og.png', site).href;
+---
+
+<!doctype html>
+<html lang={htmlLang} dir="ltr" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="alternate" hreflang="en" href={enURL} />
+		<link rel="alternate" hreflang="zh-CN" href={zhURL} />
+		<link rel="alternate" hreflang="x-default" href={enURL} />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<meta name="theme-color" content="#0a0c10" />
+		<meta property="og:title" content={title} />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:locale" content={lang === 'zh-cn' ? 'zh_CN' : 'en'} />
+		<meta property="og:description" content={description} />
+		<meta property="og:site_name" content={t(lang, 'site.name')} />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={t(lang, 'site.name')} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:image" content={ogImage} />
+		<!-- Same key and default as the Starlight pages (ThemeProvider override): dark unless chosen light. -->
+		<script is:inline>
+			try {
+				document.documentElement.dataset.theme = localStorage.getItem('starlight-theme') === 'light' ? 'light' : 'dark';
+			} catch {}
+		</script>
+		<slot name="head" />
+	</head>
+	<body>
+		<a class="skip" href="#main">{t(lang, 'skip')}</a>
+		<header class="site-header">
+			<div class="container">
+				<TopBar lang={lang} />
+			</div>
+		</header>
+		<main id="main" data-pagefind-body={search ? '' : undefined}>
+			<slot />
+		</main>
+		<SiteFooter lang={lang} />
+	</body>
+</html>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 40;
+		height: var(--topbar-height);
+		border-bottom: 1px solid var(--color-border);
+		background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+		backdrop-filter: saturate(1.4) blur(12px);
+		-webkit-backdrop-filter: saturate(1.4) blur(12px);
+		view-transition-name: khp-topbar;
+	}
+	.site-header .container {
+		height: 100%;
+		max-width: none;
+	}
+	.skip {
+		position: absolute;
+		left: 1rem;
+		top: -3rem;
+		z-index: 100;
+		padding: 0.5rem 1rem;
+		border-radius: var(--radius-md);
+		background: var(--color-accent);
+		color: var(--color-accent-ink);
+	}
+	.skip:focus {
+		top: 0.75rem;
+	}
+</style>
