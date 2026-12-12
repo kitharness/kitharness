@@ -19,7 +19,7 @@ import { a18Problems, commandParameters, isFreeString, minimalValue, parameterPr
 import { KitSession, splitCommand, type CallResult } from './session.ts'
 
 /** The KHP version this tool checks, what a kit's manifest names in `khp` (K2). */
-export const KHP_VERSION = '1.0'
+export const KHP_VERSION = '202612'
 export const TOOL = { name: 'khp', version: '0.1.0' }
 export const LEVELS = ['basic', 'agent-ready', 'agent-ready-complete'] as const
 export type Level = (typeof LEVELS)[number]
@@ -505,7 +505,7 @@ const EXTENSION = /^[a-z0-9][a-z0-9.+-]*$/
 
 function manifestProblems(manifest: Json): string[] {
   const problems: string[] = []
-  if (typeof manifest.khp !== 'string' || !/^\d+\.\d+$/.test(manifest.khp)) problems.push(`khp is ${stable(manifest.khp)}, not major.minor (K2)`)
+  if (typeof manifest.khp !== 'string' || !/^[0-9]{4}(?:0[1-9]|1[0-2])$/.test(manifest.khp)) problems.push(`khp is ${stable(manifest.khp)}, expected a YYYYMM string with month 01 through 12 (K2)`)
   else if (manifest.khp !== KHP_VERSION) problems.push(`khp is ${manifest.khp}; it names the KHP version the kit conforms to, and this tool checks KHP ${KHP_VERSION} (K2)`)
   if (typeof manifest.id !== 'string' || !KIT_ID.test(manifest.id)) problems.push(`id ${stable(manifest.id)} is not a reverse-domain identifier (K1)`)
   if (typeof manifest.name !== 'string' || !manifest.name) problems.push('name is missing')

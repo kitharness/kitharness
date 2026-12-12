@@ -7,7 +7,7 @@ import * as path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 
-import { TOOL, UsageError } from './check.ts'
+import { KHP_VERSION, TOOL, UsageError } from './check.ts'
 import { harnessTurns, type HarnessConfig, type HarnessEvidence } from './harness-protocol.ts'
 import { splitCommand } from './session.ts'
 
@@ -103,7 +103,7 @@ export async function runHarnessCheck(options: HarnessOptions): Promise<{ report
   const timeoutMs = options.timeoutMs ?? 30_000
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new UsageError('harness timeout must be positive')
   const root = fs.realpathSync(fs.mkdtempSync(path.join(options.tempDir ?? os.tmpdir(), 'khp-harness-')))
-  const report: HarnessReport = { khp: '1.1', mode: 'harness', tool: TOOL, platform: `${os.arch()}-${os.platform()}`, passed: false, fullyChecked: false, environment: [], findings: [] }
+  const report: HarnessReport = { khp: KHP_VERSION, mode: 'harness', tool: TOOL, platform: `${os.arch()}-${os.platform()}`, passed: false, fullyChecked: false, environment: [], findings: [] }
   const finding = (requirement: string, scope: HarnessFinding['scope'], status: HarnessFinding['status'], reason: string) => report.findings.push({ requirement, scope, status, reason })
   try {
     const workspace = path.join(root, 'workspace')

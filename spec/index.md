@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Version | KHP 0.1, edition 2026.11, draft: the version a kit names in its manifest's `khp` (K2) |
+| Version | KHP 202612, draft |
 | Status | Open-source protocol draft |
 | Home | [github.com/kitharness/kitharness](https://github.com/kitharness/kitharness); npm `@kitharness/*`; [kitharness.org](https://kitharness.org) |
 | Maintainer | Kition (kition.ai). The protocol is meant to move to a neutral foundation later |
@@ -63,14 +63,14 @@ is built inside (its engine, data model, editor, or storage) is its own.
 | **Agent-ready** | `agent-ready` | Works with no editor open; real previews and checks with a catalogue; create and export; `_query` and `_batch` when the kit has an object model; no network |
 | **Agent-ready complete** | `agent-ready-complete` | The layout answer for paginated kits; a guide for models; edits that address only what they change, by id, name, or path (A44); runs sandboxed |
 
-### 3.2 Versions and editions
+### 3.2 Protocol versions
 
-- KHP is versioned `major.minor`. A minor version only adds members (a
-  tool, an optional argument, an error code, a diagnostic field); a change
-  that removes or changes a member bumps the major version.
-- An **edition** is a dated release of the text. The version and edition
-  of this text are stated once, in the table at the top of this page; rule
-  ids are kept and never reused.
+- Each KHP version identifies the month of the specification in six digits
+  (`YYYYMM`). The first four digits give the year and the last two give
+  the month, from `01` through `12`. For December 2026 the version is `202612`.
+- The table above identifies the version of this text. See the
+  [change log](../CHANGES.md) for changes to requirements. Rule ids
+  stay stable and are never reused.
 - A kit names the KHP version it follows in its manifest's `khp` (K2)
   and the tier it claims in `level` ([manifest](manifest.md)). Agents rely
   on those, never on a kit's product version.

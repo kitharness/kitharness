@@ -9,7 +9,7 @@
 <text class="m cmd" x="48" y="82" xml:space="preserve">$ node tools/conformance/dist/cli.js check \</text>
 <text class="m cmd" x="48" y="102" xml:space="preserve">    --kit "\"$KHP_PYTHON_ENV/bin/python\" -B \"$REPO_ROOT/examples/docx-python/server.py\" --workspace {workspace} --actor \"Example Owner\"" \</text>
 <text class="m cmd" x="48" y="122" xml:space="preserve">    --package "$REPO_ROOT/examples/docx-python" --fixtures "$REPO_ROOT/examples/docx-python/conformance" --level basic</text>
-<text class="m ok" x="48" y="142" xml:space="preserve">KHP 1.0 · org.example.docx-python 0.1.0 · tier basic: passed</text>
+<text class="m ok" x="48" y="142" xml:space="preserve">KHP 202612 · org.example.docx-python 0.1.0 · tier basic: passed</text>
 <text class="m out" x="48" y="162" xml:space="preserve">  claim verified: kit.json claims basic; this run tested basic and passed, which verifies the claim (K19)</text>
 <text class="m ok" x="48" y="182" xml:space="preserve">  pass  1 manifest</text>
 <text class="m ok" x="48" y="202" xml:space="preserve">  pass  2 launch</text>

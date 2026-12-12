@@ -9,7 +9,7 @@ the way a coding agent works on code: look, edit, run, check, and hand the resul
 
 [kitharness.org](https://kitharness.org) · [Specification](spec/index.md) · [Conformance checker](tools/conformance/README.md) · [Example kit](examples/docx-python/README.md) · [Changes](CHANGES.md)
 
-KHP 0.1 · edition 2026.11 · draft · Apache-2.0
+KHP 202612 · draft · Apache-2.0
 
 </div>
 
@@ -97,7 +97,7 @@ a small Python MCP server around python-docx.
 
 A kit claims one tier in its manifest's `level`, and the conformance checker, `khp check`, tests
 it against the kit's running MCP server. A conformance report names the version and the tier, for
-example "KHP 1.0, Agent-ready". The complete tier cannot pass today: one of its requirements (A44)
+example "KHP 202612, Agent-ready". The complete tier cannot pass today: one of its requirements (A44)
 has no automated check yet.
 
 ## Try it in five minutes
@@ -131,7 +131,7 @@ node tools/conformance/dist/cli.js check \
 Keep `{workspace}` literal: the checker starts the kit afresh on a copy of the fixtures for every
 phase. This is the real output of that command:
 
-<img src="assets/readme/conformance.svg" alt="Terminal output of khp check against the DOCX example at the basic tier: KHP 1.0, org.example.docx-python 0.1.0, tier basic: passed; the claim is verified (K19); phases 1 manifest, 2 launch, 3 tools, 4 schemas, 5 act, 6 verify, 9 files, 11 containment and 12 probes pass; A7 and A26 are attested by the kit's own tests, not by khp check; exit status 0." width="100%" />
+<img src="assets/readme/conformance.svg" alt="Terminal output of khp check against the DOCX example at the basic tier: KHP 202612, org.example.docx-python 0.1.0, tier basic: passed; the claim is verified (K19); phases 1 manifest, 2 launch, 3 tools, 4 schemas, 5 act, 6 verify, 9 files, 11 containment and 12 probes pass; A7 and A26 are attested by the kit's own tests, not by khp check; exit status 0." width="100%" />
 
 To use the kit from an agent, register it as an MCP stdio server in your harness, started on a
 folder of your own `.docx` files (`$WORKSPACE`), with the name of the person the agent works for:
@@ -174,7 +174,7 @@ The protocol is maintained by Kition and is meant to move to a neutral foundatio
 
 ## Specification
 
-Start with [spec/index.md](spec/index.md), which states the protocol version and edition. The
+Start with [spec/index.md](spec/index.md), which states the protocol version. The
 specification has four pages:
 
 | Page | Contents |
@@ -184,9 +184,9 @@ specification has four pages:
 | [spec/manifest.md](spec/manifest.md) | The minimal `kit.json` manifest and its MCP resource (requirements K) |
 | [spec/conformance.md](spec/conformance.md) | Fixtures, conformance checks, harness adapter contract, and reports |
 
-The current version is KHP 0.1, edition 2026.11, a draft. Kits name the KHP version they follow
-in their manifest's `khp` field.
-A minor version only adds; a change that removes or changes a requirement bumps the major version.
+KHP 202612 is the December 2026 draft. Each version uses the year and month (`YYYYMM`).
+A kit declares the protocol in its manifest as `"khp": "202612"`. Its `version` field
+identifies the kit's own release.
 See [CHANGES.md](CHANGES.md) for version changes.
 
 ## Conformance

@@ -10,7 +10,7 @@ described in RFC 2119.
 
 ```json
 {
-  "khp": "1.0",
+  "khp": "202612",
   "id": "com.acme.gantt",
   "name": "Gantt",
   "version": "0.3.0",
@@ -48,8 +48,9 @@ Requirements:
 - **K1** `id` MUST be a reverse-domain-style identifier unique to the kit
   (`kit.<name>` is reserved for kits published by the protocol's maintainer;
   others use their own domain, `com.acme.gantt`).
-- **K2** `khp` MUST name the KHP version the kit conforms to, as
-  `major.minor`, stated at the top of the [index](index.md).
+- **K2** `khp` MUST be the six-digit string `YYYYMM` naming the protocol
+  version at the top of the [index](index.md). The month runs from `01`
+  through `12`. A kit following this draft writes `"khp": "202612"`.
 - **K4** Every extension in `formats` with role `edit` is a file the kit
   owns: it opens it and saves it in place.
 - **K5** Every extension in `exports` is a file the kit writes as a new file

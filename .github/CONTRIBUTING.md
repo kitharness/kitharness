@@ -16,8 +16,8 @@ checker (`tools/conformance/`), and an example kit (`examples/docx-python/`).
 - Everything is written in English. Requirements use the RFC 2119 keywords and keep their ids
   (A, K): never renumber an id or reuse a skipped one
   ([spec/index.md](../spec/index.md#51-where-each-requirement-lives) lists them).
-- A minor version of KHP only adds. A change that removes or changes a requirement bumps the
-  major version and is recorded in [CHANGES.md](../CHANGES.md).
+- Name each KHP version by the year and month of the specification (`YYYYMM`). Record added,
+  changed and removed requirements in [CHANGES.md](../CHANGES.md).
 - A specification page is readable alone and stays implementation-neutral: no product notes,
   private repositories, or local paths in `spec/`.
 - Never write a local username, home directory, absolute path, secret, or token into a file.

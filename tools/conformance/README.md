@@ -224,8 +224,9 @@ means observed checks passed, 1 an observed violation/replay failure, and
 data, native tool semantics, unsupported moves/renames (A43), person-facing UI,
 and privacy from unrelated child processes remain unverified. POSIX
 adapter process groups are cleaned up; detached descendants and Windows
-descendant cleanup are not attested. Kit-mode checks report KHP 1.0, the
-version kits name in `khp` (K2).
+descendant cleanup are not attested. Kit and harness reports both name
+KHP 202612 in `khp`. This six-digit string (`YYYYMM`) matches the
+protocol version in the kit manifest (K2).
 
 ## Checks
 

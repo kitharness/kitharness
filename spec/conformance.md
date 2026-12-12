@@ -335,7 +335,7 @@ whether it ran sandboxed, and the result of every phase:
 
 ```json
 {
-  "khp": "1.0",
+  "khp": "202612",
   "kit": { "id": "com.acme.gantt", "version": "0.3.0" },
   "level": "agent-ready",
   "passed": true,

@@ -592,7 +592,7 @@ tests it. Each tier includes the one before.
 A basic kit needs no object model, no real preview, and no editor: wrapping
 an existing file library (python-docx, openpyxl) in an MCP server that
 follows this page makes one. A conformance report names the version and
-the tier: "KHP 1.0, Agent-ready".
+the tier: "KHP 202612, Agent-ready".
 
 ### 10.1 Works without an editor, and tools
 
