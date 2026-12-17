@@ -18,3 +18,5 @@ and sync are outside its scope.
 - The minimal manifest, its MCP resource, and the basic, Agent-ready, and
   Agent-ready complete conformance tiers.
 - Kit conformance and harness conformance with `khp check`.
+- A harness may lend a kit the fonts installed where it runs (section 10.6;
+  A37 and A39 name them beside the fonts the kit ships).

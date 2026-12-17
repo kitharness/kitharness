@@ -619,7 +619,8 @@ the tier: "KHP 202612, Agent-ready".
   never a crash, and MUST leave the file unchanged when it fails.
 - **A37** *No network.* An Agent-ready kit MUST NOT open network
   connections while it serves tools; everything it needs, fonts included,
-  ships with it. `khp check` runs it with the network denied.
+  ships with it or is lent by its harness (section 10.6). `khp check` runs
+  it with the network denied.
 
 ### 10.2 Verify
 
@@ -669,7 +670,8 @@ the tier: "KHP 202612, Agent-ready".
     object id;
   - at a `scale` up to 2 (device pixels per document unit, default 1), and
     at most `maxSize` pixels on the longer side, up to 4096;
-  - with the fonts it ships. When the engine substitutes a font the document
+  - with the fonts it ships and the fonts its harness lends it (section
+    10.6). When the engine substitutes a font the document
     names, the check MUST report it as an `info` diagnostic
     `<kit>.font-substituted`, so the agent knows the preview may differ from
     the application the file was made in.
@@ -736,6 +738,11 @@ the tier: "KHP 202612, Agent-ready".
   and other files it ships, and the platform's own files a process needs to
   run), and it keeps its runtime state in its private runtime folder (A58).
   Outside these it reads, writes, and deletes nothing.
+- A kit server reads no font folder of the machine. A harness MAY lend it
+  the fonts installed where the harness runs, as it lends files: the harness
+  finds and reads them, and the kit gets their bytes. A harness that lends
+  fonts lends the same ones to the kit's editor, so a document lays out the
+  same with its editor open or not (A26); `khp check` lends none.
 - An Agent-ready kit opens no network connections (A37).
 - At Agent-ready complete the kit passes `khp check` under the platform's
   sandbox, with the file system denied except its workspace, its own
